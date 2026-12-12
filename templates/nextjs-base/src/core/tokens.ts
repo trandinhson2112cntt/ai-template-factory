@@ -13,6 +13,7 @@ export interface ThemeTokens {
   space: number[];
   radius: { sm: number; md: number; lg: number; pill: number };
   elevation: { level: number; y: number; blur: number; color: string }[];
+  motion: { fast: number; normal: number; slow: number; easing: string; intensity: "none" | "subtle" | "moderate" | "expressive" };
 }
 
 const DEFAULT_TYPE: ThemeTokens["type"] = {
@@ -115,12 +116,27 @@ export function resolveTokens(t: IrDesignTokens): ThemeTokens {
     elevation: t.elevation.length
       ? [...t.elevation].sort((a, b) => a.level - b.level)
       : [{ level: 1, y: 1, blur: 3, color: "rgba(0,0,0,0.12)" }, { level: 2, y: 8, blur: 24, color: "rgba(0,0,0,0.12)" }],
+    motion: {
+      fast: t.motion?.fast_ms ?? 150,
+      normal: t.motion?.normal_ms ?? 250,
+      slow: t.motion?.slow_ms ?? 500,
+      easing: safeEasing(t.motion?.easing),
+      intensity: t.motion?.intensity ?? "subtle",
+    },
   };
+}
+
+/** Only accept easings every platform can express: CSS keywords or cubic-bezier with 4 numbers. */
+export function safeEasing(e: string | undefined): string {
+  const v = (e ?? "").trim();
+  if (/^(linear|ease|ease-in|ease-out|ease-in-out)$/.test(v)) return v;
+  if (/^cubic-bezier\(\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\)$/.test(v)) return v;
+  return "cubic-bezier(0.16, 1, 0.3, 1)";
 }
 
 /** "color.surface" -> "--color-surface", "space.6" -> "--space-6". Same rule everywhere. */
 export function tokenVar(ref: string): string | null {
-  const m = /^(color|space|radius|elevation|typography|type|font)\.([a-z0-9_]+)$/i.exec(ref.trim());
+  const m = /^(color|space|radius|elevation|typography|type|font|motion)\.([a-z0-9_]+)$/i.exec(ref.trim());
   if (!m) return null;
   return `--${m[1]}-${m[2].replace(/_/g, "-")}`;
 }

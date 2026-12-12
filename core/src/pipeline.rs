@@ -66,12 +66,40 @@ pub fn prepare(crawl_dir: &Path, report: &mut Report) -> Result<PathBuf> {
     let boxes = shots::normalize(boxes, page_h);
     let (sections, sstats) = shots::crop_sections(&crawl_dir.join("screenshot.png"), &boxes, &crawl_dir.join("sections"), &shots::ShotOptions::default())?;
 
+    // Motion (optional: older crawls have no motion.json)
+    let motion_raw: Value = std::fs::read_to_string(crawl_dir.join("motion.json")).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
+    let motion = crate::motion::summarize(&motion_raw, &nodes);
+    let mut sections_json = serde_json::to_value(&sections)?;
+    for s in sections_json.as_array_mut().unwrap() {
+        let (y, h) = (s["y"].as_u64().unwrap_or(0) as u32, s["h"].as_u64().unwrap_or(0) as u32);
+        s["motion_observed"] = crate::motion::for_section(&motion_raw, y, h);
+    }
+    // Hero frames: resize like section shots so Claude sees the intro motion cheaply.
+    let mut hero_frames = Vec::new();
+    for (i, f) in motion.hero_frames.iter().enumerate() {
+        let img = image::open(f)?;
+        let small = img.resize(1000, 1000, image::imageops::FilterType::Triangle);
+        let p = crawl_dir.join("sections").join(format!("hero-frame-{i}.jpg"));
+        small.to_rgb8().save_with_format(&p, image::ImageFormat::Jpeg)?;
+        report.est_input_tokens += (small.width() as u64 * small.height() as u64) / 750;
+        hero_frames.push(p);
+    }
+
     let payload = json!({
         "schema_version": SCHEMA_VERSION,
         "meta": { "url": meta["url"], "title": meta["title"], "lang": meta["lang"], "pageHeight": page_h, "viewport": format!("{}x{}", meta["viewport"]["width"], meta["viewport"]["height"]) },
         "tokens": toks,
         "dom": outline,
-        "sections": sections,
+        "sections": sections_json,
+        "motion": {
+            "tokens": motion.tokens,
+            "libraries": motion.libraries,
+            "respects_reduced_motion": motion.respects_reduced_motion,
+            "keyframes": motion.keyframes,
+            "hovers": motion.hovers,
+            "hero_frame_change": motion.hero_frame_change,
+            "hero_frames": hero_frames,
+        },
     });
     let payload_path = crawl_dir.join("payload.json");
     std::fs::write(&payload_path, serde_json::to_vec_pretty(&payload)?)?;
@@ -85,7 +113,7 @@ pub fn prepare(crawl_dir: &Path, report: &mut Report) -> Result<PathBuf> {
     report.sections = sections.len();
     report.images = sstats.images;
     // ~3.5 bytes per text token, plus ~1.5k for system prompt + schema.
-    report.est_input_tokens = sstats.est_image_tokens + ((dstats.output_bytes + tokens_json_bytes) as u64 * 10 / 35) + 1500;
+    report.est_input_tokens += sstats.est_image_tokens + ((dstats.output_bytes + tokens_json_bytes) as u64 * 10 / 35) + 1500;
     Ok(payload_path)
 }
 

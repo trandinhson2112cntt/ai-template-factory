@@ -1,0 +1,261 @@
+//! MVP orchestration: 1 URL -> project -> edit -> preview -> export.
+//!
+//! Layout under data_dir:
+//!   projects/<id>/project.json   metadata
+//!   projects/<id>/ir.json        UI IR (design_tokens are edited here: colours, fonts, radius, motion)
+//!   projects/<id>/site.json      page content (edited by the editor / AI copywriter)
+//!   projects/<id>/tokens.css, theme.json   generated from ir.json by the template's apply-ir
+//!   runtime/nextjs-base/         one shared copy of the template with node_modules (preview + static build)
+//!   exports/                     zips
+use crate::{export, pipeline, secrets, sidecar::Sidecar};
+use anyhow::{bail, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// Files a project owns, and where they live inside the template.
+pub const PROJECT_FILES: &[(&str, &str)] = &[
+    ("site.json", "src/content/site.json"),
+    ("tokens.css", "src/theme/tokens.css"),
+    ("theme.json", "src/theme/theme.json"),
+];
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct ProjectMeta {
+    pub id: String,
+    pub name: String,
+    pub source_url: Option<String>,
+    pub created_at: u64,
+    pub updated_at: u64,
+}
+
+pub struct StudioConfig {
+    pub data_dir: PathBuf,
+    pub template_dir: PathBuf,
+    pub sidecar_dir: PathBuf,
+    pub node: String,
+    pub model: String,
+    pub effort: String,
+    pub preview_port: u16,
+}
+
+pub struct Studio {
+    pub cfg: StudioConfig,
+    sidecar: Sidecar,
+    runtime_ready: bool,
+}
+
+fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// Fold Vietnamese (and common Latin) diacritics: "Cà phê Đà Lạt" -> "ca phe da lat".
+fn fold(c: char) -> char {
+    const GROUPS: &[(&str, char)] = &[
+        ("àáạảãâầấậẩẫăằắặẳẵäå", 'a'), ("èéẹẻẽêềếệểễë", 'e'), ("ìíịỉĩïî", 'i'),
+        ("òóọỏõôồốộổỗơờớợởỡöø", 'o'), ("ùúụủũưừứựửữüû", 'u'), ("ỳýỵỷỹÿ", 'y'), ("đ", 'd'), ("ç", 'c'), ("ñ", 'n'),
+    ];
+    GROUPS.iter().find(|(g, _)| g.contains(c)).map(|(_, b)| *b).unwrap_or(c)
+}
+
+fn slugify(s: &str) -> String {
+    let s: String = s.to_lowercase().chars().map(fold).map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
+    let s = s.split('-').filter(|p| !p.is_empty()).collect::<Vec<_>>().join("-");
+    if s.is_empty() { "project".into() } else { s.chars().take(32).collect() }
+}
+
+/// Default template location: STUDIO_TEMPLATE_DIR, else the repo's templates/nextjs-base.
+pub fn default_template_dir() -> PathBuf {
+    if let Ok(d) = std::env::var("STUDIO_TEMPLATE_DIR") {
+        return PathBuf::from(d);
+    }
+    for c in ["templates/nextjs-base", "../templates/nextjs-base"] {
+        let p = PathBuf::from(c);
+        if p.join("template.json").exists() {
+            return std::fs::canonicalize(p).unwrap();
+        }
+    }
+    PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../templates/nextjs-base"))
+}
+
+impl Studio {
+    pub fn new(cfg: StudioConfig) -> Result<Self> {
+        std::fs::create_dir_all(cfg.data_dir.join("projects"))?;
+        let sidecar = Sidecar::spawn(&cfg.node, &cfg.sidecar_dir)?;
+        Ok(Self { cfg, sidecar, runtime_ready: false })
+    }
+
+    pub fn runtime_dir(&self) -> PathBuf {
+        self.cfg.data_dir.join("runtime").join("nextjs-base")
+    }
+
+    pub fn project_dir(&self, id: &str) -> PathBuf {
+        self.cfg.data_dir.join("projects").join(id)
+    }
+
+    /// Copy the template + npm install on first use (or when the template changed).
+    pub fn ensure_runtime(&mut self) -> Result<Value> {
+        let r = self.sidecar.call(json!({
+            "cmd": "runtime.ensure", "templateDir": self.cfg.template_dir, "runtimeDir": self.runtime_dir(),
+        }))?;
+        self.runtime_ready = true;
+        Ok(r)
+    }
+
+    fn runtime(&mut self) -> Result<PathBuf> {
+        if !self.runtime_ready {
+            self.ensure_runtime()?;
+        }
+        Ok(self.runtime_dir())
+    }
+
+    pub fn list_projects(&self) -> Result<Vec<ProjectMeta>> {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(self.cfg.data_dir.join("projects"))? {
+            let p = e?.path().join("project.json");
+            if let Ok(s) = std::fs::read_to_string(&p) {
+                if let Ok(m) = serde_json::from_str::<ProjectMeta>(&s) {
+                    out.push(m);
+                }
+            }
+        }
+        out.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+        Ok(out)
+    }
+
+    fn meta(&self, id: &str) -> Result<ProjectMeta> {
+        let p = self.project_dir(id).join("project.json");
+        Ok(serde_json::from_str(&std::fs::read_to_string(&p).with_context(|| format!("no project '{id}'"))?)?)
+    }
+
+    fn touch(&self, id: &str) -> Result<()> {
+        let mut m = self.meta(id)?;
+        m.updated_at = now();
+        std::fs::write(self.project_dir(id).join("project.json"), serde_json::to_vec_pretty(&m)?)?;
+        Ok(())
+    }
+
+    /// New project from a UI IR document (from an analysis, a sample, or a file).
+    pub fn create_from_ir(&mut self, ir: &Value, name: &str, source_url: Option<String>) -> Result<ProjectMeta> {
+        if ir.get("design_tokens").is_none() || ir.get("screens").is_none() {
+            bail!("not a UI IR document (missing design_tokens / screens)");
+        }
+        let runtime = self.runtime()?;
+        let base = slugify(name);
+        let mut id = base.clone();
+        let mut i = 2;
+        while self.project_dir(&id).exists() {
+            id = format!("{base}-{i}");
+            i += 1;
+        }
+        let dir = self.project_dir(&id);
+        std::fs::create_dir_all(&dir)?;
+        std::fs::write(dir.join("ir.json"), serde_json::to_vec_pretty(ir)?)?;
+        let meta = ProjectMeta {
+            id: id.clone(),
+            name: name.to_string(),
+            source_url: source_url.or_else(|| ir["source"]["url"].as_str().map(String::from)),
+            created_at: now(),
+            updated_at: now(),
+        };
+        std::fs::write(dir.join("project.json"), serde_json::to_vec_pretty(&meta)?)?;
+        self.sidecar
+            .call(json!({ "cmd": "project.applyIr", "runtimeDir": runtime, "projectDir": dir, "name": name }))
+            .context("apply-ir failed")?;
+        Ok(meta)
+    }
+
+    /// Crawl + analyze a URL with Claude, then create a project from the resulting IR.
+    pub fn create_from_url(&mut self, url: &str, name: &str) -> Result<(ProjectMeta, pipeline::Report)> {
+        let opt = pipeline::Options {
+            data_dir: self.cfg.data_dir.clone(),
+            node: self.cfg.node.clone(),
+            sidecar_dir: self.cfg.sidecar_dir.clone(),
+            model: self.cfg.model.clone(),
+            effort: self.cfg.effort.clone(),
+            dry_run: false,
+            refresh: false,
+        };
+        let report = pipeline::run(url, &opt)?;
+        let path = report.analysis_path.clone().context("analysis produced no IR")?;
+        let ir: Value = serde_json::from_slice(&std::fs::read(&path)?)?;
+        let meta = self.create_from_ir(&ir, name, Some(url.to_string()))?;
+        Ok((meta, report))
+    }
+
+    /// Everything the editor needs, and start/refresh the preview.
+    pub fn open(&mut self, id: &str, with_preview: bool) -> Result<Value> {
+        let runtime = self.runtime()?;
+        let dir = self.project_dir(id);
+        self.sidecar.call(json!({ "cmd": "project.open", "runtimeDir": runtime, "projectDir": dir }))?;
+        let preview = if with_preview {
+            Some(self.sidecar.call(json!({ "cmd": "preview.start", "runtimeDir": runtime, "port": self.cfg.preview_port }))?["url"].clone())
+        } else {
+            None
+        };
+        let ir: Value = serde_json::from_slice(&std::fs::read(dir.join("ir.json"))?)?;
+        let site: Value = serde_json::from_slice(&std::fs::read(dir.join("site.json"))?)?;
+        Ok(json!({ "meta": self.meta(id)?, "site": site, "design_tokens": ir["design_tokens"], "preview_url": preview }))
+    }
+
+    pub fn save_site(&mut self, id: &str, site: &Value) -> Result<()> {
+        let runtime = self.runtime()?;
+        self.sidecar.call(json!({ "cmd": "project.saveSite", "runtimeDir": runtime, "projectDir": self.project_dir(id), "site": site }))?;
+        self.touch(id)
+    }
+
+    /// Replace the IR design tokens (colours, fonts, radius, motion) and regenerate theme files.
+    pub fn save_tokens(&mut self, id: &str, design_tokens: &Value) -> Result<()> {
+        let runtime = self.runtime()?;
+        let dir = self.project_dir(id);
+        let mut ir: Value = serde_json::from_slice(&std::fs::read(dir.join("ir.json"))?)?;
+        ir["design_tokens"] = design_tokens.clone();
+        std::fs::write(dir.join("ir.json"), serde_json::to_vec_pretty(&ir)?)?;
+        self.sidecar.call(json!({ "cmd": "project.applyIr", "runtimeDir": runtime, "projectDir": dir, "tokensOnly": true }))?;
+        self.touch(id)
+    }
+
+    /// Claude rewrites the placeholder copy for the user's product (structure unchanged).
+    pub fn rewrite_copy(&mut self, id: &str, brief: &str, language: Option<&str>) -> Result<Value> {
+        let dir = self.project_dir(id);
+        let site: Value = serde_json::from_slice(&std::fs::read(dir.join("site.json"))?)?;
+        let key = secrets::get_api_key();
+        let r = self.sidecar.call(json!({
+            "cmd": "project.rewriteCopy", "apiKey": key, "site": site, "brief": brief, "language": language,
+        }))?;
+        self.save_site(id, &r["site"])?;
+        Ok(r)
+    }
+
+    fn exports_dir(&self) -> PathBuf {
+        self.cfg.data_dir.join("exports")
+    }
+
+    /// Zip a Next.js project: the template source + this project's generated files + its IR.
+    pub fn export_source(&mut self, id: &str, dest_dir: Option<&Path>) -> Result<PathBuf> {
+        let dir = self.project_dir(id);
+        let mut overlay: Vec<(String, PathBuf)> = PROJECT_FILES.iter().map(|(f, rel)| (rel.to_string(), dir.join(f))).collect();
+        overlay.push(("studio/ir.json".into(), dir.join("ir.json")));
+        overlay.push(("studio/project.json".into(), dir.join("project.json")));
+        let dest = dest_dir.map(Path::to_path_buf).unwrap_or_else(|| self.exports_dir()).join(format!("{id}-nextjs.zip"));
+        export::zip_tree(&self.cfg.template_dir, id, &overlay, &dest)?;
+        Ok(dest)
+    }
+
+    /// next build with static export, zipped: upload anywhere (Cloudflare Pages, Netlify, S3).
+    pub fn export_static(&mut self, id: &str, dest_dir: Option<&Path>) -> Result<PathBuf> {
+        let runtime = self.runtime()?;
+        self.sidecar.call(json!({ "cmd": "project.open", "runtimeDir": runtime, "projectDir": self.project_dir(id) }))?;
+        let out = self.sidecar.call(json!({ "cmd": "export.static", "runtimeDir": runtime }))?;
+        let built = PathBuf::from(out["dir"].as_str().context("no export dir")?);
+        let dest = dest_dir.map(Path::to_path_buf).unwrap_or_else(|| self.exports_dir()).join(format!("{id}-static.zip"));
+        export::zip_tree(&built, id, &[], &dest)?;
+        Ok(dest)
+    }
+
+    pub fn stop_preview(&mut self) -> Result<()> {
+        self.sidecar.call(json!({ "cmd": "preview.stop" }))?;
+        Ok(())
+    }
+}

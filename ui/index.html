@@ -2,71 +2,320 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8" />
-<title>AI Template Studio (spike)</title>
+<title>AI Template Studio</title>
 <style>
-  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; background: #111318; color: #e7e9ee; }
-  h1 { font-size: 20px; margin: 0 0 16px; }
-  .row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
-  input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #333846; background: #1a1d24; color: inherit; }
-  button { padding: 8px 14px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; cursor: pointer; }
-  button.secondary { background: #2a2f3a; }
-  button:disabled { opacity: .5; }
-  pre { background: #0b0d11; border: 1px solid #262a33; border-radius: 8px; padding: 12px; overflow: auto; max-height: 60vh; font-size: 12px; }
-  .muted { color: #8b93a5; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-  .stat { background: #1a1d24; border-radius: 8px; padding: 8px 10px; }
-  .stat b { display: block; font-size: 16px; }
+  :root { --bg:#0f1115; --panel:#161920; --panel2:#1c2029; --line:#2a2f3a; --text:#e7e9ee; --muted:#8b93a5; --accent:#3b82f6; --danger:#ef4444; --ok:#22c55e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { border:0; border-radius:7px; padding:6px 11px; background:#2a2f3a; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; }
+  button.icon { padding:3px 7px; background:transparent; color:var(--muted); }
+  button.icon:hover { color:var(--text); background:#262b35; }
+  button:disabled { opacity:.5; cursor:default; }
+  select { -webkit-appearance:none; appearance:none; }
+  input, select, textarea { background:var(--panel2); border:1px solid var(--line); border-radius:7px; padding:6px 8px; width:100%; }
+  textarea { resize:vertical; min-height:56px; }
+  label { display:block; color:var(--muted); font-size:11px; margin:8px 0 3px; text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .grow { flex:1; }
+  .muted { color:var(--muted); }
+  header.top { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header.top b { font-size:14px; margin-right:8px; }
+  main { flex:1; display:flex; min-height:0; }
+  aside { width:400px; border-right:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
+  .tabs { display:flex; border-bottom:1px solid var(--line); }
+  .tabs button { flex:1; border-radius:0; background:transparent; padding:10px 4px; color:var(--muted); border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--text); border-bottom-color:var(--accent); }
+  .pane { flex:1; overflow:auto; padding:12px; display:none; }
+  .pane.on { display:block; }
+  .sec { border:1px solid var(--line); border-radius:9px; margin-bottom:8px; background:var(--panel2); }
+  .sec > .hd { display:flex; align-items:center; gap:4px; padding:7px 8px; cursor:pointer; }
+  .sec > .hd .name { flex:1; }
+  .sec > .hd .role { font-size:11px; color:var(--muted); background:#262b35; border-radius:5px; padding:1px 6px; }
+  .sec > .bd { padding:0 10px 10px; display:none; }
+  .sec.open > .bd { display:block; }
+  .item { border-left:2px solid var(--line); padding-left:8px; margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .color { display:flex; gap:6px; align-items:center; }
+  .color input[type=color] { width:34px; height:30px; padding:2px; }
+  section.preview { flex:1; display:flex; flex-direction:column; min-width:0; background:#0b0c10; }
+  .pvbar { display:flex; gap:6px; align-items:center; padding:6px 10px; border-bottom:1px solid var(--line); }
+  .pvwrap { flex:1; display:flex; justify-content:center; overflow:auto; padding:0; }
+  iframe { border:0; background:#fff; height:100%; width:100%; transition: width .2s; }
+  #status { font-size:12px; }
+  #status.err { color:var(--danger); }
+  .empty { margin:auto; text-align:center; color:var(--muted); max-width:480px; padding:40px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:16px; text-align:left; }
+  .pill { font-size:11px; padding:2px 7px; border-radius:99px; background:#262b35; color:var(--muted); }
 </style>
 </head>
 <body>
-  <h1>AI Template Studio <span class="muted">· spike: 1 URL → UI IR (JSON)</span></h1>
-  <div class="row">
-    <input id="key" type="password" placeholder="Anthropic API key (lưu trong keychain của hệ điều hành)" />
-    <button class="secondary" id="saveKey">Lưu key</button>
-    <span id="keyState" class="muted"></span>
-  </div>
-  <div class="row">
-    <input id="url" value="https://nodejs.org/en" />
-    <button class="secondary" id="dry">Crawl thử (không gọi AI)</button>
-    <button id="run">Phân tích</button>
-  </div>
-  <div id="status" class="muted"></div>
-  <div id="stats" class="stats"></div>
-  <pre id="out"></pre>
+<header class="top">
+  <b>AI Template Studio</b>
+  <select id="projectSel" style="width:240px"></select>
+  <button id="newBtn">+ Dự án mới</button>
+  <span class="grow"></span>
+  <span id="status" class="muted"></span>
+  <span id="keyState" class="pill"></span>
+  <input id="key" type="password" placeholder="Anthropic API key" style="width:200px" />
+  <button id="saveKey">Lưu key</button>
+</header>
+<main>
+  <aside>
+    <div class="tabs">
+      <button data-tab="content" class="on">Nội dung</button>
+      <button data-tab="style">Giao diện</button>
+      <button data-tab="ai">AI viết</button>
+      <button data-tab="export">Xuất</button>
+    </div>
+    <div class="pane on" id="pane-content"><div id="sections" class="muted">Chưa mở dự án.</div></div>
+    <div class="pane" id="pane-style"><div id="styleForm" class="muted">Chưa mở dự án.</div></div>
+    <div class="pane" id="pane-ai">
+      <p class="muted">Claude viết lại toàn bộ chữ trên trang cho sản phẩm của bạn. Bố cục, số section, số nút và số thẻ giữ nguyên.</p>
+      <label>Mô tả sản phẩm</label>
+      <textarea id="brief" rows="7" placeholder="Ví dụ: Cửa hàng cà phê rang xay tại Đà Lạt, bán hạt Arabica theo gói 250g/1kg, giao toàn quốc, khách chính là dân văn phòng thích pha phin và pour-over."></textarea>
+      <label>Ngôn ngữ</label>
+      <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+      <div class="row" style="margin-top:12px"><button class="primary" id="copyBtn">Viết nội dung</button><span id="copyInfo" class="muted"></span></div>
+    </div>
+    <div class="pane" id="pane-export">
+      <p class="muted">File zip được lưu vào thư mục Downloads (nếu máy không có thì lưu trong thư mục dữ liệu của app, đường dẫn hiện bên dưới).</p>
+      <div class="card" style="margin-top:0">
+        <b>Mã nguồn Next.js</b>
+        <p class="muted">Dự án Next.js + Tailwind + shadcn đầy đủ. Chạy <code>npm install && npm run dev</code>. Có kèm UI IR để tạo lại sau.</p>
+        <button class="primary" data-export="source">Xuất mã nguồn (.zip)</button>
+      </div>
+      <div class="card">
+        <b>HTML tĩnh</b>
+        <p class="muted">Build sẵn HTML/CSS/JS, tải thẳng lên Cloudflare Pages, Netlify hoặc hosting bất kỳ.</p>
+        <button class="primary" data-export="static">Xuất HTML tĩnh (.zip)</button>
+      </div>
+      <p id="exportInfo" class="muted" style="word-break:break-all"></p>
+    </div>
+  </aside>
+  <section class="preview">
+    <div class="pvbar">
+      <button class="icon" data-w="100%" title="Desktop">🖥 Desktop</button>
+      <button class="icon" data-w="820px" title="Tablet">Tablet</button>
+      <button class="icon" data-w="390px" title="Điện thoại">📱 Điện thoại</button>
+      <span class="grow"></span>
+      <span id="pvUrl" class="muted"></span>
+      <button class="icon" id="reload">↻ Tải lại</button>
+    </div>
+    <div class="pvwrap" id="pvwrap">
+      <div class="empty" id="welcome">
+        <h2 style="color:var(--text)">1 URL → landing page</h2>
+        <p>Dán URL trang tham khảo: app crawl bằng trình duyệt của bạn, Claude phân tích bố cục, màu, font và animation, rồi dựng trang Next.js để bạn sửa và xuất.</p>
+        <div class="card">
+          <label>URL tham khảo</label><input id="newUrl" placeholder="https://..." />
+          <label>Tên dự án</label><input id="newName" placeholder="Landing page của tôi" />
+          <div class="row" style="margin-top:12px">
+            <button class="primary" id="createUrl">Crawl và phân tích</button>
+            <span class="muted">cần API key</span>
+          </div>
+          <hr style="border-color:var(--line);margin:16px 0" />
+          <div class="row">
+            <button id="createSample">Dùng UI IR mẫu</button>
+            <label class="grow" style="margin:0;text-transform:none;letter-spacing:0"><input type="file" id="irFile" accept=".json" style="display:none" /><button id="pickIr" type="button">Mở file UI IR…</button></label>
+          </div>
+        </div>
+      </div>
+      <iframe id="preview" style="display:none"></iframe>
+    </div>
+  </section>
+</main>
 <script>
-  const { invoke } = window.__TAURI__.core;
-  const $ = (id) => document.getElementById(id);
-  async function refreshKey() { $("keyState").textContent = (await invoke("has_api_key")) ? "đã có key" : "chưa có key"; }
-  $("saveKey").onclick = async () => {
-    try { await invoke("save_api_key", { key: $("key").value }); $("key").value = ""; refreshKey(); }
-    catch (e) { $("status").textContent = "Lỗi lưu key: " + e; }
-  };
-  async function go(dryRun) {
-    $("run").disabled = $("dry").disabled = true;
-    $("status").textContent = dryRun ? "Đang crawl…" : "Đang crawl và phân tích (có thể mất 1–3 phút)…";
-    const t = Date.now();
-    try {
-      const res = await invoke("analyze_url", { url: $("url").value, dryRun, effort: "medium" });
-      const r = res.report;
-      const kb = (b) => (b / 1024).toFixed(0) + " KB";
-      $("stats").innerHTML = [
-        ["Sections", r.sections], ["Ảnh gửi AI", `${r.images} · ${kb(r.section_images_bytes)}`],
-        ["HTML → DOM outline", `${kb(r.html_bytes)} → ${kb(r.dom_outline_bytes)}`], ["Token đầu vào (ước tính)", r.est_input_tokens],
-        ["Crawl", r.crawl_cached ? "cache" : r.crawl_ms + " ms"], ["Rust xử lý", r.prepare_ms + " ms"],
-        ["Claude", r.analyze_ms == null ? "—" : (r.analysis_cached ? "cache" : (r.analyze_ms / 1000).toFixed(1) + " s")],
-        ["Token thực", r.usage ? `${r.usage.input_tokens} in / ${r.usage.output_tokens} out` : "—"],
-      ].map(([k, v]) => `<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`).join("");
-      $("out").textContent = JSON.stringify(res.analysis ?? r, null, 2);
-      $("status").textContent = `Xong sau ${((Date.now() - t) / 1000).toFixed(1)} s. Thư mục: ${r.run_dir}`;
-    } catch (e) {
-      $("status").textContent = "Lỗi: " + e;
-    } finally {
-      $("run").disabled = $("dry").disabled = false;
-    }
+const { invoke } = window.__TAURI__.core;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let cur = null;        // { meta, site, design_tokens, preview_url }
+let saveTimer = null;
+
+function status(msg, err = false) { $("status").textContent = msg; $("status").className = err ? "err" : "muted"; }
+async function busy(msg, fn) {
+  status(msg + "…");
+  document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  try { const r = await fn(); status(""); return r; }
+  catch (e) { status(String(e).slice(0, 300), true); throw e; }
+  finally { document.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+}
+
+// ---- tabs, key ----------------------------------------------------------------------------
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === "pane-" + b.dataset.tab));
+}));
+async function refreshKey() { $("keyState").textContent = (await invoke("has_api_key")) ? "đã có API key" : "chưa có API key"; }
+$("saveKey").onclick = () => busy("Lưu key", async () => { await invoke("save_api_key", { key: $("key").value }); $("key").value = ""; await refreshKey(); });
+
+// ---- projects ----------------------------------------------------------------------------
+async function loadProjects(selectId) {
+  const list = await invoke("list_projects");
+  $("projectSel").innerHTML = `<option value="">— Chọn dự án (${list.length}) —</option>` + list.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  if (selectId) $("projectSel").value = selectId;
+}
+$("projectSel").onchange = () => $("projectSel").value && openProject($("projectSel").value);
+$("newBtn").onclick = () => { cur = null; $("projectSel").value = ""; $("preview").style.display = "none"; $("welcome").style.display = ""; };
+
+async function openProject(id) {
+  cur = await busy("Mở dự án và khởi động preview (lần đầu có thể mất 1 phút)", () => invoke("open_project", { id }));
+  $("welcome").style.display = "none";
+  $("preview").style.display = "";
+  $("preview").src = cur.preview_url;
+  $("pvUrl").textContent = cur.preview_url;
+  renderSections();
+  renderStyle();
+}
+async function created(r) { await loadProjects(r.project.id); await openProject(r.project.id); }
+$("createUrl").onclick = async () => {
+  const url = $("newUrl").value.trim();
+  if (!url) return status("Nhập URL trước", true);
+  const name = $("newName").value.trim() || new URL(url).hostname;
+  created(await busy("Đang crawl, phân tích bằng Claude và dựng trang (1–3 phút)", () => invoke("create_from_url", { url, name })));
+};
+$("createSample").onclick = async () => {
+  const name = $("newName").value.trim() || "Trang mẫu";
+  created(await busy("Chuẩn bị template (lần đầu cài thư viện ~1 phút) và dựng trang", () => invoke("create_from_ir", { sample: true, name })));
+};
+$("pickIr").onclick = () => $("irFile").click();
+$("irFile").onchange = async () => {
+  const f = $("irFile").files[0]; if (!f) return;
+  const ir = JSON.parse(await f.text());
+  const name = $("newName").value.trim() || f.name.replace(/\.json$/, "");
+  created(await busy("Dựng trang từ UI IR", () => invoke("create_from_ir", { ir, name })));
+};
+
+// ---- preview -----------------------------------------------------------------------------
+document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => ($("preview").style.width = b.dataset.w)));
+$("reload").onclick = () => { if (cur) $("preview").src = cur.preview_url + "?t=" + Date.now(); };
+function scrollPreviewTo(id) { if (cur) $("preview").src = cur.preview_url.replace(/\/$/, "") + "/#" + id; }
+
+// ---- content editor ----------------------------------------------------------------------
+const ROLE_VI = { navigation: "Thanh điều hướng", hero: "Hero", stats: "Số liệu", features: "Tính năng", footer: "Chân trang", pricing: "Bảng giá", faq: "Hỏi đáp", testimonials: "Đánh giá", call_to_action: "Kêu gọi hành động", logo_cloud: "Logo đối tác", content_list: "Danh sách" };
+const ENTRANCES = ["none", "fade", "fade_up", "fade_down", "fade_left", "fade_right", "scale", "blur"];
+const HOVERS = ["none", "lift", "scale", "glow"];
+const LOOPS = ["none", "float", "pulse", "marquee"];
+const sections = () => cur.site.screens[0].sections;
+const opts = (list, v) => list.map((x) => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("");
+const field = (path, label, val, area = false) =>
+  `<div><label>${label}</label>` + (area ? `<textarea data-path="${path}">${esc(val)}</textarea>` : `<input data-path="${path}" value="${esc(val)}" />`) + `</div>`;
+
+function renderSections() {
+  const open = new Set([...document.querySelectorAll(".sec.open")].map((e) => e.dataset.i));
+  $("sections").innerHTML = sections().map((s, i) => {
+    const c = s.content, m = s.motion ?? { entrance: "none", hover: "none", loop: "none", duration_ms: 600, stagger_ms: 0 };
+    const base = `s.${i}.content`;
+    let body = "";
+    for (const [k, lbl, area] of [["eyebrow", "Dòng nhỏ"], ["title", "Tiêu đề"], ["subtitle", "Phụ đề", true], ["body", "Nội dung", true], ["legal", "Ghi chú"]])
+      if (c[k] !== undefined) body += field(`${base}.${k}`, lbl, c[k], area);
+    if (c.brand) body += field(`${base}.brand.name`, "Tên thương hiệu", c.brand.name);
+    (c.actions ?? []).forEach((a, j) => { body += `<div class="grid2">${field(`${base}.actions.${j}.label`, `Nút ${j + 1}`, a.label)}${field(`${base}.actions.${j}.href`, "Link", a.href)}</div>`; });
+    (c.items ?? []).forEach((it, j) => {
+      body += `<div class="item"><span class="muted">Mục ${j + 1}</span>`;
+      for (const k of ["title", "description", "value", "label", "price", "quote", "author"])
+        if (it[k] !== undefined) body += field(`${base}.items.${j}.${k}`, k, it[k], k === "description" || k === "quote");
+      body += `</div>`;
+    });
+    body += `<label>Hiệu ứng</label><div class="grid3">
+      <select data-motion="${i}.entrance" title="Xuất hiện">${opts(ENTRANCES, m.entrance)}</select>
+      <select data-motion="${i}.hover" title="Hover">${opts(HOVERS, m.hover)}</select>
+      <select data-motion="${i}.loop" title="Lặp">${opts(LOOPS, m.loop)}</select></div>
+      <div class="grid2"><div><label>Thời lượng (ms)</label><input type="number" data-motion="${i}.duration_ms" value="${m.duration_ms}"></div>
+      <div><label>So le (ms)</label><input type="number" data-motion="${i}.stagger_ms" value="${m.stagger_ms}"></div></div>`;
+    return `<div class="sec ${open.has(String(i)) ? "open" : ""}" data-i="${i}">
+      <div class="hd"><span class="name">${esc(c.title || c.brand?.name || ROLE_VI[s.role] || s.role)}</span><span class="role">${s.role}</span>
+        <button class="icon" data-act="up" title="Lên">↑</button><button class="icon" data-act="down" title="Xuống">↓</button>
+        <button class="icon" data-act="dup" title="Nhân đôi">⧉</button><button class="icon" data-act="del" title="Xoá">✕</button></div>
+      <div class="bd">${body}</div></div>`;
+  }).join("");
+}
+
+function setPath(obj, path, val) {
+  const keys = path.split(".");
+  let o = obj;
+  for (const k of keys.slice(0, -1)) o = o[k];
+  o[keys.at(-1)] = val;
+}
+$("sections").addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.path) {
+    const [, i, ...rest] = t.dataset.path.split(".");
+    setPath(sections()[i], rest.join("."), t.value);
+  } else if (t.dataset.motion) {
+    const [i, k] = t.dataset.motion.split(".");
+    const s = sections()[i];
+    s.motion ??= { entrance: "none", duration_ms: 600, stagger_ms: 0, hover: "none", loop: "none" };
+    s.motion[k] = t.type === "number" ? Math.max(0, Math.min(k === "stagger_ms" ? 1000 : 3000, Number(t.value) || 0)) : t.value;
+  } else return;
+  scheduleSave();
+});
+$("sections").addEventListener("click", (e) => {
+  const sec = e.target.closest(".sec"); if (!sec) return;
+  const i = Number(sec.dataset.i), list = sections(), act = e.target.dataset.act;
+  if (!act) {
+    if (e.target.closest(".hd")) { sec.classList.toggle("open"); scrollPreviewTo(list[i].id); }
+    return;
   }
-  $("run").onclick = () => go(false);
-  $("dry").onclick = () => go(true);
-  refreshKey();
+  if (act === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  else if (act === "down" && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+  else if (act === "dup") { const copy = structuredClone(list[i]); copy.id = list[i].id + "-" + Date.now().toString(36); list.splice(i + 1, 0, copy); }
+  else if (act === "del") { if (list.length > 1) list.splice(i, 1); }
+  renderSections();
+  scheduleSave(true);
+});
+function scheduleSave(now = false) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { await invoke("save_site", { id: cur.meta.id, site: cur.site }); status("Đã lưu"); }
+    catch (e) { status(String(e).slice(0, 300), true); }
+  }, now ? 50 : 700);
+}
+
+// ---- style editor (IR design tokens -> apply-ir --tokens-only) -------------------------------
+const COLOR_KEYS = [["background", "Nền"], ["surface", "Bề mặt (thẻ)"], ["text", "Chữ"], ["text_muted", "Chữ phụ"], ["primary", "Màu chính"], ["on_primary", "Chữ trên màu chính"], ["accent", "Nhấn"], ["border", "Viền"]];
+const FONTS = ["Inter", "Be Vietnam Pro", "Roboto", "Open Sans", "Montserrat", "Lora", "Playfair Display", "Fira Sans", "Nunito", "Manrope", "Plus Jakarta Sans", "DM Sans", "Space Grotesk"];
+function renderStyle() {
+  const t = cur.design_tokens, m = t.motion ?? { fast_ms: 150, normal_ms: 250, slow_ms: 500, easing: "ease-out", intensity: "subtle", respects_reduced_motion: true };
+  $("styleForm").innerHTML =
+    `<label>Màu</label><div class="grid2">` +
+    COLOR_KEYS.map(([k, l]) => `<div><span class="muted">${l}</span><div class="color"><input type="color" data-tok="color.${k}" value="${t.color[k]}"><input data-tok="color.${k}" value="${t.color[k]}"></div></div>`).join("") +
+    `</div><datalist id="fonts">${FONTS.map((f) => `<option value="${f}">`).join("")}</datalist>
+    <div class="grid2"><div><label>Font tiêu đề</label><input list="fonts" data-tok="typography.heading_family" value="${esc(t.typography.heading_family)}"></div>
+    <div><label>Font nội dung</label><input list="fonts" data-tok="typography.body_family" value="${esc(t.typography.body_family)}"></div></div>
+    <label>Bo góc (px)</label><div class="grid3"><input type="number" data-tok="radius.sm" value="${t.radius.sm}"><input type="number" data-tok="radius.md" value="${t.radius.md}"><input type="number" data-tok="radius.lg" value="${t.radius.lg}"></div>
+    <label>Chuyển động: nhanh / vừa / chậm (ms)</label><div class="grid3"><input type="number" data-tok="motion.fast_ms" value="${m.fast_ms}"><input type="number" data-tok="motion.normal_ms" value="${m.normal_ms}"><input type="number" data-tok="motion.slow_ms" value="${m.slow_ms}"></div>
+    <label>Easing</label><select data-tok="motion.easing">${opts(["cubic-bezier(0.16, 1, 0.3, 1)", "ease-out", "ease-in-out", "ease", "linear", m.easing].filter((v, i, a) => a.indexOf(v) === i), m.easing)}</select>
+    <div class="row" style="margin-top:14px"><button class="primary" id="applyStyle">Áp dụng giao diện</button></div>`;
+  t.motion = m;
+  $("applyStyle").onclick = () => busy("Cập nhật theme", () => invoke("save_tokens", { id: cur.meta.id, tokens: cur.design_tokens }));
+}
+$("styleForm").addEventListener("input", (e) => {
+  const k = e.target.dataset.tok; if (!k) return;
+  const v = e.target.type === "number" ? Number(e.target.value) : e.target.value;
+  setPath(cur.design_tokens, k, v);
+  document.querySelectorAll(`[data-tok="${k}"]`).forEach((x) => x !== e.target && (x.value = v));
+});
+
+// ---- AI copy, export ---------------------------------------------------------------------
+$("copyBtn").onclick = async () => {
+  if (!cur) return status("Mở dự án trước", true);
+  const brief = $("brief").value.trim(); if (!brief) return status("Nhập mô tả sản phẩm", true);
+  const r = await busy("Claude đang viết nội dung", () => invoke("rewrite_copy", { id: cur.meta.id, brief, language: $("lang").value }));
+  cur = await invoke("open_project", { id: cur.meta.id });
+  renderSections();
+  $("copyInfo").textContent = r.usage ? `${r.usage.input_tokens} in / ${r.usage.output_tokens} out tokens` : "";
+};
+document.querySelectorAll("[data-export]").forEach((b) => (b.onclick = async () => {
+  if (!cur) return status("Mở dự án trước", true);
+  const p = await busy(b.dataset.export === "static" ? "Build HTML tĩnh" : "Đóng gói mã nguồn", () => invoke("export_project", { id: cur.meta.id, kind: b.dataset.export }));
+  $("exportInfo").textContent = "Đã lưu: " + p;
+}));
+
+refreshKey();
+// Reopen the most recent project on start.
+invoke("list_projects").then((list) => { loadProjects(list[0]?.id); if (list[0]) openProject(list[0].id); });
 </script>
 </body>
 </html>

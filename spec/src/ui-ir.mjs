@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { Hex, PerSizeClass, Primitive } from "./common.mjs";
 
-export const IR_VERSION = "0.2";
+export const IR_VERSION = "0.3";
 
 // Token refs are plain strings here (not regex-checked) because this schema is also the
 // structured-output format sent to Claude; TemplateSpec validation checks them against the Style Guide.
@@ -46,6 +46,24 @@ export const Slot = z.object({
   placeholder: z.string().describe("Generic placeholder in the page language, never copied text"),
 });
 
+// Motion, added in IR 0.3. Captured by the crawler (CSS transitions/keyframes, document.getAnimations(),
+// reveal-on-scroll before/after snapshots, hover sampling, hero frames) and described by Claude.
+export const AnimationTrigger = z.enum(["load", "scroll_into_view", "scroll_progress", "hover", "click", "loop"]);
+export const AnimationEffect = z.enum([
+  "fade", "fade_up", "fade_down", "fade_left", "fade_right", "scale", "blur", "clip", "slide",
+  "parallax", "marquee", "float", "pulse", "rotate", "counter", "typewriter", "lift", "glow", "color_shift", "other",
+]);
+export const Animation = z.object({
+  trigger: AnimationTrigger,
+  effect: AnimationEffect,
+  target: z.string().describe("Which node role it applies to, e.g. 'feature_card', 'section_title', 'whole_section'"),
+  duration_ms: z.number().int(),
+  delay_ms: z.number().int(),
+  stagger_ms: z.number().int().describe("Delay between repeated items; 0 if none"),
+  easing: z.string().describe("'ease-out', 'linear', or 'cubic-bezier(a, b, c, d)'"),
+  notes: z.string(),
+});
+
 export const Section = z.object({
   index: z.number().int(),
   role: SectionRole,
@@ -55,6 +73,7 @@ export const Section = z.object({
   nodes: z.array(Node),
   content_slots: z.array(Slot),
   interactions: z.array(z.string()).describe("Behaviour, e.g. 'accordion expands one item', 'sticky on scroll'"),
+  animations: z.array(Animation).describe("Only motion that was observed (motion data or hero frames); empty if none"),
   confidence: z.number().describe("0..1"),
   notes: z.string(),
 });
@@ -103,6 +122,14 @@ export const AnalysisSchema = z.object({
     elevation: z.array(z.object({ level: z.number().int(), y: z.number(), blur: z.number(), color: z.string() }))
       .describe("Shadows as numbers so every platform can render them"),
     color_scheme: z.enum(["light", "dark"]),
+    motion: z.object({
+      fast_ms: z.number().int(),
+      normal_ms: z.number().int(),
+      slow_ms: z.number().int(),
+      easing: z.string().describe("Main easing, 'cubic-bezier(...)' or keyword"),
+      intensity: z.enum(["none", "subtle", "moderate", "expressive"]),
+      respects_reduced_motion: z.boolean(),
+    }),
   }),
   screens: z.array(UiScreen).describe("One crawled URL = one screen. Flows add more screens later."),
   notes_for_generators: z.array(z.string()).describe("Platform-neutral hints; prefix target-specific ones with 'web:' or 'mobile:'"),

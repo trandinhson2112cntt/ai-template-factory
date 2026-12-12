@@ -77,12 +77,25 @@ export const Layout = z.object({
   gap: z.string().describe("Space token, e.g. 'space.4'"),
 });
 
+/** Motion for a section. Platform-neutral: web renders it with CSS, mobile with Reanimated/Animated. */
+export const ENTRANCES = ["none", "fade", "fade_up", "fade_down", "fade_left", "fade_right", "scale", "blur"] as const;
+export const HOVERS = ["none", "lift", "scale", "glow"] as const;
+export const LOOPS = ["none", "float", "pulse", "marquee"] as const;
+export const Motion = z.object({
+  entrance: z.enum(ENTRANCES).describe("How the section's children appear when scrolled into view (or on load for the first screen)"),
+  duration_ms: z.number().int().min(0).max(3000),
+  stagger_ms: z.number().int().min(0).max(1000).describe("Delay between repeated children"),
+  hover: z.enum(HOVERS).describe("Hover effect on cards and buttons inside the section"),
+  loop: z.enum(LOOPS).describe("Continuous motion on the section's media / logo row"),
+});
+
 export const Section = z.object({
   id: z.string(),
   role: z.enum(SECTION_ROLES),
   variant: z.string().optional().describe("Picks a registered variant: custom section key '<role>.<variant>'"),
   layout: Layout,
   content: SectionContent,
+  motion: Motion.optional(),
   source: z.object({ screen: z.string(), index: z.number().int(), confidence: z.number() }).optional(),
 });
 
@@ -113,5 +126,6 @@ export type Item = z.infer<typeof Item>;
 export type SectionContent = z.infer<typeof SectionContent>;
 export type Layout = z.infer<typeof Layout>;
 export type Section = z.infer<typeof Section>;
+export type Motion = z.infer<typeof Motion>;
 export type Screen = z.infer<typeof Screen>;
 export type Site = z.infer<typeof Site>;

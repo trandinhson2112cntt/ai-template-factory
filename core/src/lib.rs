@@ -10,6 +10,9 @@
 pub mod cache;
 pub mod color;
 pub mod dom;
+pub mod export;
+pub mod studio;
+pub mod motion;
 pub mod pipeline;
 pub mod secrets;
 pub mod shots;

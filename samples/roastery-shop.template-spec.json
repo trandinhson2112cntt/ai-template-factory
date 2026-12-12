@@ -1853,6 +1853,7 @@
             "search submits on enter",
             "theme toggle opens a menu"
           ],
+          "animations": [],
           "confidence": 0.9,
           "notes": "Detected as <header>; navigation and hero share one band."
         },
@@ -1953,6 +1954,7 @@
             }
           ],
           "interactions": [],
+          "animations": [],
           "confidence": 0.85,
           "notes": "Merged from two small blocks (buttons row + blurb)."
         },
@@ -2026,6 +2028,7 @@
             }
           ],
           "interactions": [],
+          "animations": [],
           "confidence": 0.5,
           "notes": "Posts failed to load during capture, so the list item design is unknown."
         },
@@ -2112,6 +2115,7 @@
             "each row is a link",
             "description truncates with ellipsis"
           ],
+          "animations": [],
           "confidence": 0.9,
           "notes": "On compact, lists could become tabs to avoid a very long page."
         },
@@ -2190,6 +2194,7 @@
             }
           ],
           "interactions": [],
+          "animations": [],
           "confidence": 0.9,
           "notes": ""
         }

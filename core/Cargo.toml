@@ -13,3 +13,4 @@ rusqlite = { version = "0.44", features = ["bundled"] }
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 sha2 = "0.10"
 hex = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }

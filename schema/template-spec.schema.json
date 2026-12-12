@@ -3028,6 +3028,89 @@
                   },
                   "description": "Behaviour, e.g. 'accordion expands one item', 'sticky on scroll'"
                 },
+                "animations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "trigger": {
+                        "type": "string",
+                        "enum": [
+                          "load",
+                          "scroll_into_view",
+                          "scroll_progress",
+                          "hover",
+                          "click",
+                          "loop"
+                        ]
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "fade",
+                          "fade_up",
+                          "fade_down",
+                          "fade_left",
+                          "fade_right",
+                          "scale",
+                          "blur",
+                          "clip",
+                          "slide",
+                          "parallax",
+                          "marquee",
+                          "float",
+                          "pulse",
+                          "rotate",
+                          "counter",
+                          "typewriter",
+                          "lift",
+                          "glow",
+                          "color_shift",
+                          "other"
+                        ]
+                      },
+                      "target": {
+                        "type": "string",
+                        "description": "Which node role it applies to, e.g. 'feature_card', 'section_title', 'whole_section'"
+                      },
+                      "duration_ms": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "delay_ms": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "stagger_ms": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "Delay between repeated items; 0 if none"
+                      },
+                      "easing": {
+                        "type": "string",
+                        "description": "'ease-out', 'linear', or 'cubic-bezier(a, b, c, d)'"
+                      },
+                      "notes": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "trigger",
+                      "effect",
+                      "target",
+                      "duration_ms",
+                      "delay_ms",
+                      "stagger_ms",
+                      "easing",
+                      "notes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Only motion that was observed (motion data or hero frames); empty if none"
+                },
                 "confidence": {
                   "type": "number",
                   "description": "0..1"
@@ -3045,6 +3128,7 @@
                 "nodes",
                 "content_slots",
                 "interactions",
+                "animations",
                 "confidence",
                 "notes"
               ],

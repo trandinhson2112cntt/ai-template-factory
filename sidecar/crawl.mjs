@@ -4,6 +4,7 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { captureHeroFrames, collectKeyframesAndLibraries, detectReveals, sampleHovers, scrollAndSample, snapshotBeforeScroll } from "./motion.mjs";
 
 const VIEWPORT = { width: 1440, height: 900 };
 const MAX_PAGE_HEIGHT = 16000; // px, stops infinite-scroll pages from exploding
@@ -22,17 +23,17 @@ export async function crawl(url, outDir, opts = {}) {
     const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
     const page = await context.newPage();
     const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+    // Intro animations run right after load: capture frames before waiting for the network to settle.
+    await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
+    const heroFrames = opts.motion === false ? [] : await captureHeroFrames(page, outDir);
     await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
 
-    // Scroll down step by step to trigger lazy-loaded images and reveal animations.
-    await page.evaluate(async (maxH) => {
-      const step = window.innerHeight * 0.8;
-      for (let y = 0; y < Math.min(document.body.scrollHeight, maxH); y += step) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 120));
-      }
-      window.scrollTo(0, 0);
-    }, MAX_PAGE_HEIGHT);
+    // Motion: hero frames first (intro animations run right after load), then the scroll pass,
+    // which also triggers lazy images and reveal-on-scroll so the screenshot shows final states.
+    const marked = await snapshotBeforeScroll(page);
+    const running = await scrollAndSample(page, MAX_PAGE_HEIGHT);
+    const reveals = marked ? await detectReveals(page) : [];
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(500);
 
@@ -46,6 +47,12 @@ export async function crawl(url, outDir, opts = {}) {
       clip: { x: 0, y: 0, width: VIEWPORT.width, height },
       animations: "disabled",
     });
+
+    const { keyframes, libraries, respects_reduced_motion } = await collectKeyframesAndLibraries(page);
+    const hovers = opts.motion === false ? [] : await sampleHovers(page);
+    await fs.writeFile(path.join(outDir, "motion.json"), JSON.stringify({
+      hero_frames: heroFrames, running, reveals, keyframes, hovers, libraries, respects_reduced_motion,
+    }, null, 2));
 
     const html = await page.content();
     await fs.writeFile(path.join(outDir, "page.html"), html);
@@ -65,7 +72,10 @@ export async function crawl(url, outDir, opts = {}) {
       crawlMs: Date.now() - started,
     };
     await fs.writeFile(path.join(outDir, "meta.json"), JSON.stringify(meta, null, 2));
-    return { outDir, ...meta, nodeCount: extracted.nodes.length, sectionCount: extracted.sections.length };
+    return {
+      outDir, ...meta, nodeCount: extracted.nodes.length, sectionCount: extracted.sections.length,
+      motion: { running: running.length, reveals: reveals.length, hovers: hovers.length, keyframes: keyframes.length, libraries },
+    };
   } finally {
     await browser.close();
   }
@@ -78,6 +88,7 @@ function extractInPage({ maxH }) {
     "lineHeight", "letterSpacing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
     "marginTop", "marginBottom", "gap", "borderRadius", "borderTopWidth", "borderTopColor",
     "boxShadow", "display", "textTransform",
+    "transitionProperty", "transitionDuration", "transitionTimingFunction", "animationName", "animationDuration",
   ];
   const scrollY = window.scrollY;
   const nodes = [];
