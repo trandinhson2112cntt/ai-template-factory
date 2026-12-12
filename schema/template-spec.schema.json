@@ -3010,7 +3010,7 @@
                       },
                       "placeholder": {
                         "type": "string",
-                        "description": "Generic placeholder in the page language, never copied text"
+                        "description": "New copy in the page language, about as long as the source text; never copied text"
                       }
                     },
                     "required": [

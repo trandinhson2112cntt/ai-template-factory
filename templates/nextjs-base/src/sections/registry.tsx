@@ -8,7 +8,7 @@ import { customSections } from "./custom";
 import Footer from "./footer";
 import { ContentList, Features, Gallery, LogoCloud, ProductGrid, Steps, Team, Testimonials } from "./grids";
 import Hero from "./hero";
-import { CallToAction, Faq, FormSection, Generic, Newsletter, Pricing, RichContent, Stats } from "./misc";
+import { Banner, CallToAction, Faq, FormSection, Generic, Newsletter, Pricing, RichContent, Stats } from "./misc";
 import Navigation from "./navigation";
 import type { SectionComponent } from "./types";
 
@@ -44,6 +44,8 @@ export const baseSections: Record<SectionRole, SectionComponent> = {
   empty_state: CallToAction,
 };
 
+export const baseVariants: Record<string, SectionComponent> = { banner: Banner };
+
 export function resolveSection(section: Pick<Section, "role" | "variant">, plugins: string[]): SectionComponent {
   const fromPlugins = Object.assign({}, ...enabledPlugins(plugins).map((p) => p.sections ?? {})) as Record<string, SectionComponent>;
   const keys = section.variant ? [`${section.role}.${section.variant}`] : [];
@@ -51,5 +53,7 @@ export function resolveSection(section: Pick<Section, "role" | "variant">, plugi
     if (customSections[k]) return customSections[k];
     if (fromPlugins[k]) return fromPlugins[k];
   }
+  // Base variants any role can take (set by layout fidelity, e.g. a thin announcement bar).
+  if (section.variant && baseVariants[section.variant] && !customSections[section.role] && !fromPlugins[section.role]) return baseVariants[section.variant];
   return customSections[section.role] ?? fromPlugins[section.role] ?? baseSections[section.role] ?? Generic;
 }

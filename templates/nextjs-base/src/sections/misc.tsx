@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { Actions, Body, FieldInput, FieldsForm, Icon, LinkButton, MediaBox, SectionHeading, SectionShell, gridCols } from "@/components/blocks";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -152,14 +152,34 @@ export function FormSection({ section }: SectionProps) {
 export function RichContent({ section }: SectionProps) {
   const c = section.content;
   const split = !!c.media && section.layout.alignment === "split";
+  const m = section.layout.measured;
+  const media = c.media && <MediaBox media={c.media} />;
   return (
     <SectionShell section={section} innerClassName={split ? "md:grid md:grid-cols-2 md:items-center" : undefined}>
+      {m?.media_first && media}
       <article className="flex flex-col gap-5 text-left">
-        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
+        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} titleSize={m?.title_size} titleWeight={m?.title_weight} titleWidth={m?.title_width} />
         <Body text={c.body} />
         <Actions actions={c.actions} size="md" />
       </article>
-      {c.media && <MediaBox media={c.media} />}
+      {!m?.media_first && media}
+    </SectionShell>
+  );
+}
+
+/** One-line bar (announcement / notice above the navigation): short text and a small pill link. */
+export function Banner({ section }: SectionProps) {
+  const c = section.content;
+  const text = [c.title, c.subtitle].filter(Boolean).join(" ");
+  return (
+    <SectionShell section={section} padding="var(--space-2)" className="flex flex-col justify-center" innerClassName="max-w-none flex-row flex-wrap items-center justify-center gap-5 text-center">
+      {text && <p className="type-body-lg font-medium">{text}</p>}
+      {(c.actions ?? []).slice(0, 1).map((a, i) => (
+        <a key={i} href={a.href} className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-background py-2 pl-4 pr-2 type-small font-semibold text-foreground">
+          {a.label}
+          <span className="flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground"><ArrowUpRight className="size-3.5" aria-hidden /></span>
+        </a>
+      ))}
     </SectionShell>
   );
 }

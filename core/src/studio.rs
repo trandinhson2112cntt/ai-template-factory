@@ -383,6 +383,32 @@ impl Studio {
         Ok(dest)
     }
 
+    /// Fidelity check: screenshot the project's preview at 1440 px and compare it with the
+    /// source page's crawl screenshot (see `similarity`). Writes `fidelity/` in the project:
+    /// output.png, diff.png (source | generated | difference) and score.json.
+    pub fn score(&mut self, id: &str, source_png: Option<&Path>) -> Result<Value> {
+        let source = match source_png {
+            Some(p) => p.to_path_buf(),
+            None => {
+                let url = self.meta(id)?.source_url.context("project has no source URL; pass --source <png>")?;
+                self.cfg.data_dir.join("runs").join(pipeline::slug(&url)).join("screenshot.png")
+            }
+        };
+        if !source.exists() {
+            bail!("no source screenshot at {} (crawl the URL again)", source.display());
+        }
+        let opened = self.open(id, true)?;
+        let url = opened["preview_url"].as_str().context("preview did not start")?.to_string();
+        let dir = self.project_dir(id).join("fidelity");
+        std::fs::create_dir_all(&dir)?;
+        let out = dir.join("output.png");
+        self.sidecar.call(json!({ "cmd": "shoot", "url": url, "outPath": out }))?;
+        let s = crate::similarity::compare(&source, &out, Some(&dir.join("diff.png")))?;
+        let report = json!({ "project": id, "source": source, "output": out, "diff": dir.join("diff.png"), "similarity": s });
+        std::fs::write(dir.join("score.json"), serde_json::to_vec_pretty(&report)?)?;
+        Ok(report)
+    }
+
     pub fn stop_preview(&mut self) -> Result<()> {
         self.sidecar.call(json!({ "cmd": "preview.stop" }))?;
         Ok(())

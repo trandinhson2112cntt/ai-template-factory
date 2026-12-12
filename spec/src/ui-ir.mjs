@@ -43,7 +43,7 @@ export const Node = z.object({
 export const Slot = z.object({
   name: z.string(),
   kind: z.enum(["text", "rich_text", "image", "icon", "link", "list", "number", "logo", "video", "form", "price", "date"]),
-  placeholder: z.string().describe("Generic placeholder in the page language, never copied text"),
+  placeholder: z.string().describe("New copy in the page language, about as long as the source text; never copied text"),
 });
 
 // Motion, added in IR 0.3. Captured by the crawler (CSS transitions/keyframes, document.getAnimations(),

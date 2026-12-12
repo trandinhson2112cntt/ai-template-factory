@@ -85,7 +85,9 @@ pub fn normalize(mut boxes: Vec<SectionBox>, page_h: u32) -> Vec<SectionBox> {
             Some(p) => SectionBox { y: p.y, h: b.y + b.h - p.y, heading: p.heading.or(b.heading), tag: b.tag, index: 0 },
             None => b,
         };
-        if i > 0 && i + 1 < n && b.h < 160 {
+        // Landmarks (a header/nav bar, an announcement bar above it) stay their own section.
+        let landmark = matches!(b.tag.as_str(), "header" | "nav" | "footer") || (i == 1 && b.h < 160 && b.tag != "gap");
+        if i > 0 && i + 1 < n && b.h < 160 && !landmark {
             pending = Some(b);
         } else {
             merged.push(b);

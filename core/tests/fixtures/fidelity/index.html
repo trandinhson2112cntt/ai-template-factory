@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- Fidelity fixture: a made-up wellness organisation with the page shape that broke the
+     generator (announcement bar, header with dropdown nav + search, full-bleed photo hero with a
+     big headline and 3 overlaid cards, then ordinary sections). All text and images are original. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stillwater Movement Guild</title>
+<style>
+  :root { --ink:#16323a; --teal:#173a44; --sage:#a9c5bb; --rust:#b5552d; --paper:#ffffff; --mist:#f3f1ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  a { color: inherit; text-decoration: none; }
+  .bar { background: var(--teal); color:#fff; height:52px; display:flex; align-items:center; justify-content:center; gap:20px; font-size:17px; }
+  .bar a { background:#fff; color:var(--teal); border-radius:999px; padding:9px 12px 9px 18px; font-weight:600; font-size:15px; display:inline-flex; gap:10px; align-items:center; }
+  .bar a i { width:22px; height:22px; border-radius:50%; background:var(--sage); display:inline-block; }
+  header { height:104px; display:flex; align-items:center; padding:0 28px; gap:40px; background:#fff; box-shadow:0 1px 0 rgba(0,0,0,.06); }
+  .logo { display:flex; align-items:center; gap:8px; font-weight:800; font-size:26px; line-height:.9; width:190px; }
+  nav { display:flex; gap:48px; margin-left:60px; }
+  nav button { background:none; border:0; font: 600 16px/1 inherit; font-family:inherit; color:var(--ink); display:flex; gap:8px; align-items:center; cursor:pointer; }
+  nav ul { display:none; }
+  .right { margin-left:auto; display:flex; gap:28px; align-items:center; }
+  .search { width:236px; height:60px; border:1.5px solid var(--ink); border-radius:999px; display:flex; align-items:center; padding:0 20px; }
+  .search input { border:0; outline:0; font: 16px inherit; font-family:inherit; width:100%; }
+  .join { background:var(--teal); color:#fff; padding:14px 18px; border-radius:6px; font-weight:600; }
+  .hero { position:relative; height:1104px; background:url(hero.jpg) center/cover; color:#fff; display:flex; flex-direction:column; align-items:center; }
+  .hero::before { content:""; position:absolute; inset:0; background:rgba(20,30,20,.25); }
+  .hero > * { position:relative; }
+  .hero h1 { margin:250px 0 0; font-size:110px; line-height:.82; font-weight:800; letter-spacing:-2px; width:360px; }
+  .hero h1 span { display:block; }
+  .hero h1 span:nth-child(2) { padding-left:70px; }
+  .hero h2 { margin:auto 0 24px; font-size:38px; font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:calc(100% - 104px); margin-bottom:22px; }
+  .card { height:122px; border-radius:14px; background:rgba(255,255,255,.28); backdrop-filter: blur(8px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .card small { font-size:18px; font-weight:300; }
+  .card strong { font-size:30px; }
+  .story { display:grid; grid-template-columns:1fr 1fr; gap:56px; max-width:1200px; margin:90px auto; align-items:center; padding:0 24px; }
+  .story img { width:100%; border-radius:18px; aspect-ratio: 4/3; object-fit:cover; }
+  .story h2 { font-size:44px; margin:0 0 16px; }
+  .story p { font-size:18px; line-height:1.6; color:#4a5d62; }
+  .btn { display:inline-block; background:var(--rust); color:#fff; padding:14px 22px; border-radius:6px; font-weight:600; margin-top:12px; }
+  .features { background:var(--mist); padding:90px 24px; }
+  .features h2 { text-align:center; font-size:40px; margin:0 0 48px; }
+  .grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+  .feat { background:#fff; border-radius:16px; padding:32px; min-height:220px; }
+  .feat h3 { font-size:24px; margin:0 0 12px; }
+  .feat p { font-size:17px; line-height:1.6; color:#4a5d62; margin:0; }
+  .stats { background:var(--teal); color:#fff; padding:80px 24px; }
+  .stats .grid { grid-template-columns:repeat(4,1fr); text-align:center; }
+  .stats b { display:block; font-size:56px; }
+  .stats span { font-size:17px; opacity:.8; }
+  footer { background:#0f2329; color:#d8e2e0; padding:72px 48px 40px; }
+  footer .cols { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; max-width:1300px; margin:0 auto; }
+  footer h4 { color:#fff; margin:0 0 16px; font-size:16px; }
+  footer ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:15px; }
+  footer .legal { max-width:1300px; margin:48px auto 0; border-top:1px solid rgba(255,255,255,.15); padding-top:24px; font-size:14px; opacity:.7; }
+</style>
+</head>
+<body>
+  <div class="bar">Our standards are changing this spring. <a href="/news">Read the update <i></i></a></div>
+  <header>
+    <a class="logo" href="/"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Guild mark"><circle cx="28" cy="28" r="24" fill="none" stroke="#16323a" stroke-width="5"/><path d="M14 30c8-10 20-10 28 0" stroke="#16323a" stroke-width="5" fill="none"/></svg><span>still<br>water</span></a>
+    <nav>
+      <div><button aria-expanded="false">Learn the Basics <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="#16323a" fill="none" stroke-width="2"/></svg></button><ul><li>Hidden</li></ul></div>
+      <div><button aria-expanded="false">Grow Your Teaching <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="#16323a" fill="none" stroke-width="2"/></svg></button><ul><li>Hidden</li></ul></div>
+      <div><button aria-expanded="false">Community <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="#16323a" fill="none" stroke-width="2"/></svg></button><ul><li>Hidden</li></ul></div>
+    </nav>
+    <div class="right">
+      <label class="search"><input type="search" placeholder="Find a class..."></label>
+      <a href="/login">Sign In</a>
+      <a class="join" href="/join">Become a Member</a>
+    </div>
+  </header>
+  <section class="hero">
+    <h1><span>calm</span><span>body,</span><span>clear</span><span>mind</span></h1>
+    <h2>Which path fits you right now?</h2>
+    <div class="cards">
+      <a class="card" href="/start"><small>New to movement</small><strong>Start Gently</strong></a>
+      <a class="card" href="/teach"><small>Ready to guide others</small><strong>Train as a Teacher</strong></a>
+      <a class="card" href="/members"><small>Already teaching</small><strong>See Member Perks</strong></a>
+    </div>
+  </section>
+  <section class="story">
+    <img src="story.jpg" alt="Practice outdoors">
+    <div>
+      <h2>Built by teachers, for everyone</h2>
+      <p>For twenty years we have connected studios, teachers and students who want steady, careful practice. Our guild sets shared standards and keeps them honest.</p>
+      <a class="btn" href="/about">How we work</a>
+    </div>
+  </section>
+  <section class="features">
+    <h2>What members get</h2>
+    <div class="grid">
+      <div class="feat"><h3>Recognised training</h3><p>Courses reviewed by experienced teachers, with a clear path from first class to certification.</p></div>
+      <div class="feat"><h3>Insurance and support</h3><p>Group cover, contract templates and a help desk that answers within a day.</p></div>
+      <div class="feat"><h3>A directory that works</h3><p>Students find you by style, place and language, and book straight from your profile.</p></div>
+    </div>
+  </section>
+  <section class="stats">
+    <div class="grid">
+      <div><b>9,400</b><span>teachers</span></div><div><b>1,100</b><span>studios</span></div><div><b>62</b><span>countries</span></div><div><b>20</b><span>years</span></div>
+    </div>
+  </section>
+  <footer>
+    <div class="cols">
+      <div><h4>Stillwater Guild</h4><ul><li>A non-profit for careful movement teaching.</li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="#">Classes</a></li><li><a href="#">Styles</a></li><li><a href="#">Events</a></li></ul></div>
+      <div><h4>Teach</h4><ul><li><a href="#">Training</a></li><li><a href="#">Standards</a></li><li><a href="#">Insurance</a></li></ul></div>
+      <div><h4>Guild</h4><ul><li><a href="#">About</a></li><li><a href="#">Press</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="legal">© 2026 Stillwater Movement Guild. All rights reserved.</div>
+  </footer>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // The AI generator then rewrites copy, picks variants or adds custom sections on
 // top of this baseline instead of starting from a blank page.
 import type { IrAnimation, IrContentSlot, IrNode, IrSection, SectionRole, UiIr } from "./ir.ts";
+import { applyLayoutFacts } from "./fidelity.ts";
 import { type Item, type Link, type Motion, type Section, type SectionContent, type Site, SITE_VERSION } from "./site.ts";
 
 const DEFAULT_ITEMS: Partial<Record<SectionRole, number>> = {
@@ -11,6 +12,8 @@ const DEFAULT_ITEMS: Partial<Record<SectionRole, number>> = {
   gallery: 6, content_list: 4, team: 4, product_grid: 4, footer: 3,
 };
 const ITEM_PRIMITIVES = new Set(["card", "list", "avatar", "rating", "accordion", "carousel", "grid", "image", "custom"]);
+// "item_2_title", "card_3_description", "step_1_name": one slot per item instance (new prompt).
+const NUMBERED_ITEM = /^(item|stat|card|feature|plan|tier|post|quote|testimonial|member|person|product|step|faq|question|logo|entry|article|path|option|link_group|group|column)s?_(\d{1,2})_(.+)$/;
 const ITEM_PREFIX = /^(item|stat|card|feature|plan|tier|post|quote|testimonial|member|person|product|step|faq|question|logo|entry|article|group|link_group|image|photo)s?_(.+)$/;
 
 type ItemKey = keyof Item;
@@ -77,12 +80,19 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
   const linkSlotNames: string[] = []; // parallel to links
   const actions: Link[] = [];
   const groupTitles: string[] = [];
+  const numbered_: { key: ItemKey; slot: IrContentSlot }[][] = []; // item_1_title, item_2_title...
 
   for (const slot of s.content_slots) {
     const name = slot.name.toLowerCase();
     const ph = slot.placeholder;
     const m = ITEM_PREFIX.exec(name);
+    const numberedItem = NUMBERED_ITEM.exec(name);
     if (name === "group_title" || name === "column_title") { groupTitles.push(ph); continue; }
+    if (numberedItem) {
+      const i = Number(numberedItem[2]) - 1;
+      (numbered_[i] ??= []).push({ key: itemField(numberedItem[3], slot.kind), slot });
+      continue;
+    }
     if (m) { itemSlots.push({ key: itemField(m[2], slot.kind), slot }); continue; }
     switch (slot.kind) {
       case "logo":
@@ -156,6 +166,19 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
       const k = Math.min(6, iconNode?.count ?? social.length);
       c.links = Array.from({ length: k }, (_, j) => ({ ...social[0], label: numbered(social[0].label, j, k) }));
     }
+  } else if (numbered_.length) {
+    c.items = numbered_.filter(Boolean).map((slots) => {
+      const it: Item = {};
+      for (const { key, slot } of slots) {
+        const ph = slot.placeholder;
+        if (key === "media") it.media = { alt: ph, aspect: s.role === "logo_cloud" ? "3/1" : "4/3" };
+        else if (key === "cta") it.cta = { label: ph, href: "#" };
+        else if (key === "features") it.features = ph.split(/\s*[;|]\s*/);
+        else if (!it[key]) (it as Record<string, string>)[key] = ph;
+      }
+      return it;
+    });
+    if (links.length) c.links = links;
   } else {
     if (links.length) c.links = NAV_LIKE.has(s.role) && links.length === 1
       ? Array.from({ length: 4 }, (_, j) => ({ ...links[0], label: numbered(links[0].label, j, 4) }))
@@ -210,7 +233,12 @@ export function siteFromIr(ir: UiIr, name?: string): Site {
       path: i === 0 ? "/" : `/${sc.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
       title: sc.name,
       description: i === 0 ? ir.app.summary : undefined,
-      sections: [...sc.sections].sort((a, b) => a.index - b.index).map((s) => sectionFromIr(sc.id, s)),
+      sections: [...sc.sections].sort((a, b) => a.index - b.index).map((s, j) => {
+        const base = sectionFromIr(sc.id, s);
+        // Layout facts are measured on the first (crawled) screen only.
+        const facts = i === 0 ? ir.source?.layout?.sections.find((f) => f.index === s.index) : undefined;
+        return facts ? applyLayoutFacts(base, facts, ir.design_tokens, { first: j === 0 }) : base;
+      }),
     })),
     plugins: [],
   };

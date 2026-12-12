@@ -7,6 +7,8 @@
 //!   studio run <url> [--dry-run] [--refresh] [--effort low|medium|high]
 //!   studio prepare <crawl_dir>   re-run only the Rust step on an existing crawl
 //!   studio project new (--ir <file> | --url <url>) --name <name>
+//!   studio project score <id> [--source <png>]   similarity of the generated site to the source page
+//!   studio similarity <source.png> <generated.png> [--diff out.png]
 //!   studio project list | show <id> | export <id> [--static] | copy <id> --brief "..." [--lang vi]
 use anyhow::{bail, Result};
 use std::io::Read;
@@ -77,6 +79,13 @@ fn main() -> Result<()> {
             eprintln!("payload: {}", p.display());
             println!("{}", serde_json::to_string_pretty(&r)?);
         }
+        Some("similarity") => {
+            let (a, b) = (args.get(1), args.get(2));
+            let (Some(a), Some(b)) = (a, b) else { bail!("usage: studio similarity <source.png> <generated.png> [--diff out.png]") };
+            let diff = value("--diff");
+            let s = studio_core::similarity::compare(a.as_ref(), b.as_ref(), diff.as_deref().map(std::path::Path::new))?;
+            println!("{}", serde_json::to_string_pretty(&s)?);
+        }
         Some("project") => {
             let mut st = studio_from_env()?;
             let out = match args.get(1).map(String::as_str) {
@@ -93,6 +102,12 @@ fn main() -> Result<()> {
                     }
                 }
                 Some("list") => serde_json::to_value(st.list_projects()?)?,
+                Some("score") => {
+                    let id = args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?;
+                    let r = st.score(id, value("--source").as_deref().map(std::path::Path::new));
+                    st.stop_preview().ok();
+                    r?
+                }
                 Some("show") => st.open(args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?, false)?,
                 Some("export") => {
                     let id = args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?;
@@ -115,11 +130,11 @@ fn main() -> Result<()> {
                         serde_json::json!({ "plugins": r["site"]["plugins"], "store_api_url": r["meta"]["store_api_url"], "backends": st.enabled_backends(id)? })
                     }
                 },
-                _ => bail!("usage: studio project new|list|show|export|copy|plugins"),
+                _ => bail!("usage: studio project new|list|show|score|export|copy|plugins"),
             };
             println!("{}", serde_json::to_string_pretty(&out)?);
         }
-        _ => bail!("usage: studio key set|delete | llm [status|use <p>] | run <url> [--dry-run] [--refresh] [--effort e] | prepare <dir> | project ..."),
+        _ => bail!("usage: studio key set|delete | llm [status|use <p>] | run <url> [--dry-run] [--refresh] [--effort e] | prepare <dir> | similarity <a.png> <b.png> | project ..."),
     }
     Ok(())
 }
