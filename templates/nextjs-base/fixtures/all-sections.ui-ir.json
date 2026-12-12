@@ -1,0 +1,1161 @@
+{
+ "ir_version": "0.1",
+ "source": {
+  "platform": "web",
+  "url": "https://example.com"
+ },
+ "app": {
+  "kind": "saas_marketing",
+  "summary": "Fixture covering every section role.",
+  "language": "en",
+  "style_keywords": [
+   "clean"
+  ]
+ },
+ "design_tokens": {
+  "color": {
+   "background": "#ffffff",
+   "surface": "#f4f4f7",
+   "text": "#111827",
+   "text_muted": "#6b7280",
+   "primary": "#4f46e5",
+   "on_primary": "#ffffff",
+   "accent": "#0f172a",
+   "border": "#e5e7eb",
+   "extra": []
+  },
+  "typography": {
+   "heading_family": "Inter",
+   "body_family": "Inter",
+   "mono_family": "JetBrains Mono",
+   "scale": [
+    {
+     "role": "h1",
+     "size": 48,
+     "weight": 700,
+     "line_height": 1.1
+    },
+    {
+     "role": "body",
+     "size": 16,
+     "weight": 400,
+     "line_height": 1.6
+    }
+   ]
+  },
+  "space": {
+   "base_unit": 4,
+   "scale": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96
+   ]
+  },
+  "radius": {
+   "sm": 6,
+   "md": 10,
+   "lg": 16,
+   "pill_used": true
+  },
+  "elevation": [
+   {
+    "level": 1,
+    "y": 1,
+    "blur": 3,
+    "color": "rgba(17,24,39,0.08)"
+   },
+   {
+    "level": 2,
+    "y": 12,
+    "blur": 32,
+    "color": "rgba(17,24,39,0.12)"
+   }
+  ],
+  "color_scheme": "light"
+ },
+ "screens": [
+  {
+   "id": "home",
+   "name": "Home",
+   "kind": "marketing_page",
+   "sections": [
+    {
+     "index": 0,
+     "role": "navigation",
+     "name": "navigation",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 1,
+       "wide": 1
+      },
+      "alignment": "split",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.4",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "navigation_bar",
+       "role": "top_bar",
+       "count": 1,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "brand",
+       "kind": "logo",
+       "placeholder": "Acme"
+      },
+      {
+       "name": "nav_link",
+       "kind": "link",
+       "placeholder": "Product"
+      },
+      {
+       "name": "sign_in",
+       "kind": "link",
+       "placeholder": "Sign in"
+      },
+      {
+       "name": "cta",
+       "kind": "link",
+       "placeholder": "Get started"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 1,
+     "role": "hero",
+     "name": "hero",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 2
+      },
+      "alignment": "split",
+      "width": "contained",
+      "background": {
+       "kind": "gradient",
+       "token": "color.surface",
+       "description": ""
+      },
+      "padding_y": "space.9",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [],
+     "content_slots": [
+      {
+       "name": "eyebrow",
+       "kind": "text",
+       "placeholder": "New: version 2"
+      },
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Build better products, faster"
+      },
+      {
+       "name": "subtitle",
+       "kind": "text",
+       "placeholder": "A short sentence that explains the value in plain words."
+      },
+      {
+       "name": "primary_action",
+       "kind": "link",
+       "placeholder": "Start free"
+      },
+      {
+       "name": "secondary_action",
+       "kind": "link",
+       "placeholder": "Book a demo"
+      },
+      {
+       "name": "screenshot",
+       "kind": "image",
+       "placeholder": "Product screenshot"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 2,
+     "role": "logo_cloud",
+     "name": "logo_cloud",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 3
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.6",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "image",
+       "role": "logo",
+       "count": 6,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Trusted by teams at"
+      },
+      {
+       "name": "logo_image",
+       "kind": "logo",
+       "placeholder": "Company"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 3,
+     "role": "features",
+     "name": "features",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 3
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "card",
+       "role": "feature_card",
+       "count": 6,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "eyebrow",
+       "kind": "text",
+       "placeholder": "Features"
+      },
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Everything you need"
+      },
+      {
+       "name": "subtitle",
+       "kind": "text",
+       "placeholder": "Short supporting sentence."
+      },
+      {
+       "name": "feature_title",
+       "kind": "text",
+       "placeholder": "Feature name"
+      },
+      {
+       "name": "feature_description",
+       "kind": "text",
+       "placeholder": "One or two lines about this feature."
+      },
+      {
+       "name": "feature_icon",
+       "kind": "icon",
+       "placeholder": "zap"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 4,
+     "role": "steps",
+     "name": "steps",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 3,
+       "wide": 3
+      },
+      "alignment": "start",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "list",
+       "role": "step",
+       "count": 3,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "How it works"
+      },
+      {
+       "name": "step_title",
+       "kind": "text",
+       "placeholder": "Do this"
+      },
+      {
+       "name": "step_description",
+       "kind": "text",
+       "placeholder": "Then something good happens."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 5,
+     "role": "stats",
+     "name": "stats",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 2,
+       "regular": 4,
+       "wide": 4
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "color",
+       "token": "color.primary",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "custom",
+       "role": "stat",
+       "count": 4,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "By the numbers"
+      },
+      {
+       "name": "stat_value",
+       "kind": "number",
+       "placeholder": "99%"
+      },
+      {
+       "name": "stat_label",
+       "kind": "text",
+       "placeholder": "Uptime"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 6,
+     "role": "testimonials",
+     "name": "testimonials",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 3
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "card",
+       "role": "testimonial",
+       "count": 3,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Loved by customers"
+      },
+      {
+       "name": "quote_text",
+       "kind": "text",
+       "placeholder": "This product changed how our team works every day."
+      },
+      {
+       "name": "quote_author",
+       "kind": "text",
+       "placeholder": "Jane Doe"
+      },
+      {
+       "name": "quote_role",
+       "kind": "text",
+       "placeholder": "CTO, Company"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 7,
+     "role": "pricing",
+     "name": "pricing",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 3,
+       "wide": 3
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "color",
+       "token": "color.surface",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "card",
+       "role": "plan",
+       "count": 3,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Simple pricing"
+      },
+      {
+       "name": "plan_name",
+       "kind": "text",
+       "placeholder": "Plan"
+      },
+      {
+       "name": "plan_price",
+       "kind": "price",
+       "placeholder": "$19"
+      },
+      {
+       "name": "plan_period",
+       "kind": "text",
+       "placeholder": "month"
+      },
+      {
+       "name": "plan_features",
+       "kind": "list",
+       "placeholder": "Feature included"
+      },
+      {
+       "name": "plan_cta",
+       "kind": "link",
+       "placeholder": "Choose plan"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 8,
+     "role": "faq",
+     "name": "faq",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 1,
+       "wide": 2
+      },
+      "alignment": "split",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "accordion",
+       "role": "faq",
+       "count": 5,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Frequently asked questions"
+      },
+      {
+       "name": "faq_question",
+       "kind": "text",
+       "placeholder": "A common question?"
+      },
+      {
+       "name": "faq_answer",
+       "kind": "text",
+       "placeholder": "A clear, short answer."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 9,
+     "role": "gallery",
+     "name": "gallery",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 2,
+       "regular": 3,
+       "wide": 3
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "image",
+       "role": "photo",
+       "count": 6,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Gallery"
+      },
+      {
+       "name": "image_caption",
+       "kind": "text",
+       "placeholder": "Caption"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 10,
+     "role": "team",
+     "name": "team",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 2,
+       "regular": 4,
+       "wide": 4
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "avatar",
+       "role": "member",
+       "count": 4,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Meet the team"
+      },
+      {
+       "name": "member_name",
+       "kind": "text",
+       "placeholder": "Full name"
+      },
+      {
+       "name": "member_role",
+       "kind": "text",
+       "placeholder": "Role"
+      },
+      {
+       "name": "member_photo",
+       "kind": "image",
+       "placeholder": "Portrait"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 11,
+     "role": "product_grid",
+     "name": "product_grid",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 2,
+       "regular": 3,
+       "wide": 4
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "card",
+       "role": "product",
+       "count": 8,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Shop"
+      },
+      {
+       "name": "product_name",
+       "kind": "text",
+       "placeholder": "Product"
+      },
+      {
+       "name": "product_price",
+       "kind": "price",
+       "placeholder": "$49"
+      },
+      {
+       "name": "product_image",
+       "kind": "image",
+       "placeholder": "Product photo"
+      },
+      {
+       "name": "product_cta",
+       "kind": "link",
+       "placeholder": "View"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 12,
+     "role": "rich_content",
+     "name": "rich_content",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 2
+      },
+      "alignment": "split",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Our story"
+      },
+      {
+       "name": "subtitle",
+       "kind": "text",
+       "placeholder": "Why we started"
+      },
+      {
+       "name": "body",
+       "kind": "rich_text",
+       "placeholder": "Paragraph one."
+      },
+      {
+       "name": "photo",
+       "kind": "image",
+       "placeholder": "Office"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 13,
+     "role": "call_to_action",
+     "name": "call_to_action",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 1,
+       "wide": 1
+      },
+      "alignment": "center",
+      "width": "narrow",
+      "background": {
+       "kind": "color",
+       "token": "color.accent",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Ready to start?"
+      },
+      {
+       "name": "subtitle",
+       "kind": "text",
+       "placeholder": "Join thousands of teams."
+      },
+      {
+       "name": "primary_action",
+       "kind": "link",
+       "placeholder": "Get started"
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 14,
+     "role": "newsletter",
+     "name": "newsletter",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 1,
+       "wide": 1
+      },
+      "alignment": "center",
+      "width": "narrow",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Stay in the loop"
+      },
+      {
+       "name": "email",
+       "kind": "form",
+       "placeholder": "Your email"
+      },
+      {
+       "name": "submit_action",
+       "kind": "link",
+       "placeholder": "Subscribe"
+      },
+      {
+       "name": "legal",
+       "kind": "text",
+       "placeholder": "No spam. Unsubscribe anytime."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 15,
+     "role": "contact",
+     "name": "contact",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 2
+      },
+      "alignment": "split",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Contact us"
+      },
+      {
+       "name": "subtitle",
+       "kind": "text",
+       "placeholder": "We reply within a day."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 16,
+     "role": "content_list",
+     "name": "content_list",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 1,
+       "wide": 1
+      },
+      "alignment": "start",
+      "width": "narrow",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "list",
+       "role": "post",
+       "count": 3,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Latest posts"
+      },
+      {
+       "name": "post_title",
+       "kind": "text",
+       "placeholder": "Post title"
+      },
+      {
+       "name": "post_date",
+       "kind": "date",
+       "placeholder": "Jan 1"
+      },
+      {
+       "name": "post_excerpt",
+       "kind": "text",
+       "placeholder": "Short excerpt."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 17,
+     "role": "other",
+     "name": "other",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 1,
+       "regular": 2,
+       "wide": 3
+      },
+      "alignment": "center",
+      "width": "contained",
+      "background": {
+       "kind": "none",
+       "token": "",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [],
+     "content_slots": [
+      {
+       "name": "title",
+       "kind": "text",
+       "placeholder": "Something else"
+      },
+      {
+       "name": "body",
+       "kind": "rich_text",
+       "placeholder": "Generic fallback content."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    },
+    {
+     "index": 18,
+     "role": "footer",
+     "name": "footer",
+     "purpose": "",
+     "layout": {
+      "direction": "vertical",
+      "columns": {
+       "compact": 2,
+       "regular": 4,
+       "wide": 4
+      },
+      "alignment": "start",
+      "width": "contained",
+      "background": {
+       "kind": "color",
+       "token": "color.text",
+       "description": ""
+      },
+      "padding_y": "space.8",
+      "gap": "space.5",
+      "description": ""
+     },
+     "nodes": [
+      {
+       "primitive": "heading",
+       "role": "group_title",
+       "count": 3,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      },
+      {
+       "primitive": "link",
+       "role": "footer_link",
+       "count": 12,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      },
+      {
+       "primitive": "icon",
+       "role": "social",
+       "count": 3,
+       "variant": "",
+       "style_tokens": [],
+       "notes": ""
+      }
+     ],
+     "content_slots": [
+      {
+       "name": "brand",
+       "kind": "logo",
+       "placeholder": "Acme"
+      },
+      {
+       "name": "tagline",
+       "kind": "text",
+       "placeholder": "Make work simpler."
+      },
+      {
+       "name": "group_title",
+       "kind": "text",
+       "placeholder": "Product"
+      },
+      {
+       "name": "link",
+       "kind": "link",
+       "placeholder": "Link"
+      },
+      {
+       "name": "social",
+       "kind": "link",
+       "placeholder": "Social"
+      },
+      {
+       "name": "legal",
+       "kind": "text",
+       "placeholder": "\u00a9 Acme Inc."
+      }
+     ],
+     "interactions": [],
+     "confidence": 0.8,
+     "notes": ""
+    }
+   ]
+  }
+ ],
+ "notes_for_generators": []
+}

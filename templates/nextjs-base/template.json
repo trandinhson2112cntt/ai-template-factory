@@ -1,0 +1,143 @@
+{
+  "$comment": "Contract between the AI Template Studio generator and this template. Mirror this file for other targets (e.g. templates/expo-base).",
+  "id": "nextjs-base",
+  "version": "0.1.0",
+  "platform": "web",
+  "stack": [
+    "next@16",
+    "react@19",
+    "tailwindcss@4",
+    "shadcn/ui (new-york)",
+    "lucide-react",
+    "zod@4"
+  ],
+  "ir_version": "0.1 | 0.2",
+  "site_schema": "schema/site.schema.json",
+  "inputs": {
+    "tokens": {
+      "path": "src/theme/tokens.css",
+      "written_by": "scripts/apply-ir.ts",
+      "from": "ir.design_tokens"
+    },
+    "theme": {
+      "path": "src/theme/theme.json",
+      "written_by": "scripts/apply-ir.ts",
+      "from": "ir.design_tokens"
+    },
+    "content": {
+      "path": "src/content/site.json",
+      "written_by": "scripts/apply-ir.ts, then the AI generator",
+      "schema": "schema/site.schema.json"
+    }
+  },
+  "generator_may_edit": [
+    "src/content/site.json",
+    "src/theme/tokens.css",
+    "src/theme/theme.json",
+    "src/sections/custom/**",
+    "src/plugins/index.ts",
+    "src/plugins/<id>/**",
+    "src/app/(plugins)/**",
+    "public/**"
+  ],
+  "locked": [
+    "src/core/**",
+    "src/components/**",
+    "src/sections/*.tsx",
+    "src/sections/registry.tsx",
+    "src/app/layout.tsx",
+    "src/app/[[...slug]]/page.tsx",
+    "src/app/globals.css"
+  ],
+  "mapping": {
+    "ir.screens[]": "site.screens[] (first screen at '/', others at '/<id>')",
+    "ir.screens[].sections[]": "site.screens[].sections[] (1:1, same order, same role, same layout)",
+    "section.role": "component from src/sections/registry.tsx",
+    "section.role + section.variant": "custom or plugin component '<role>.<variant>'",
+    "layout.columns.compact|regular|wide": "grid columns at base | md (768px) | lg (1024px)",
+    "layout.padding_y | layout.gap": "var(--space-N)",
+    "layout.background.token": "background var(--color-X), text var(--color-on-X)",
+    "token ref 'group.name'": "CSS variable --group-name (underscores become dashes)"
+  },
+  "section_roles": {
+    "navigation": "sections/navigation.tsx",
+    "hero": "sections/hero.tsx",
+    "logo_cloud": "sections/grids.tsx#LogoCloud",
+    "features": "sections/grids.tsx#Features",
+    "steps": "sections/grids.tsx#Steps",
+    "stats": "sections/misc.tsx#Stats",
+    "testimonials": "sections/grids.tsx#Testimonials",
+    "pricing": "sections/misc.tsx#Pricing",
+    "faq": "sections/misc.tsx#Faq",
+    "call_to_action": "sections/misc.tsx#CallToAction",
+    "gallery": "sections/grids.tsx#Gallery",
+    "content_list": "sections/grids.tsx#ContentList",
+    "team": "sections/grids.tsx#Team",
+    "contact": "sections/misc.tsx#FormSection",
+    "newsletter": "sections/misc.tsx#Newsletter",
+    "product_grid": "sections/grids.tsx#ProductGrid",
+    "rich_content": "sections/misc.tsx#RichContent",
+    "form": "sections/misc.tsx#FormSection",
+    "footer": "sections/footer.tsx",
+    "other": "sections/misc.tsx#Generic",
+    "product_detail": "sections/misc.tsx#RichContent (placeholder until Cart plugin)",
+    "cart": "sections/misc.tsx#Generic (placeholder until Cart plugin)",
+    "auth": "sections/misc.tsx#FormSection (placeholder until Auth plugin)",
+    "dashboard_widgets": "sections/misc.tsx#Stats (placeholder until Admin plugin)",
+    "data_table": "sections/grids.tsx#ContentList (placeholder until Admin plugin)",
+    "settings": "sections/misc.tsx#FormSection",
+    "empty_state": "sections/misc.tsx#CallToAction"
+  },
+  "primitives": {
+    "$comment": "IR primitive -> component a generated custom section should use.",
+    "text": "<p className='type-body'>",
+    "heading": "<h2 className='type-h2'>",
+    "button": "components/ui/button#Button",
+    "link": "<a> or Button variant='link'",
+    "icon": "components/blocks#Icon (lucide name)",
+    "image": "components/blocks#MediaBox",
+    "video": "<video>",
+    "avatar": "MediaBox aspect 1/1 rounded-[var(--radius-pill)]",
+    "badge": "components/ui/badge#Badge",
+    "card": "components/ui/card#Card",
+    "list": "<ul> with divide-y",
+    "grid": "components/blocks#gridCols(layout.columns)",
+    "carousel": "horizontal scroll-snap row",
+    "tabs": "shadcn tabs (npx shadcn add tabs)",
+    "accordion": "components/ui/accordion",
+    "input": "components/ui/input#Input",
+    "select": "components/blocks#FieldInput type=select",
+    "checkbox": "components/blocks#FieldInput type=checkbox",
+    "switch": "shadcn switch (npx shadcn add switch)",
+    "form": "components/blocks#FieldsForm",
+    "table": "shadcn table (npx shadcn add table)",
+    "code_block": "<pre className='font-mono'>",
+    "divider": "components/ui/separator#Separator",
+    "navigation_bar": "sections/navigation#TopBar",
+    "tab_bar": "mobile only; on web use navigation",
+    "menu": "<details> menu as in TopBar",
+    "modal": "shadcn dialog (npx shadcn add dialog)",
+    "toast": "shadcn sonner (npx shadcn add sonner)",
+    "progress": "shadcn progress",
+    "rating": "lucide Star icons",
+    "map": "MediaBox placeholder",
+    "custom": "custom section component"
+  },
+  "plugins": {
+    "interface": "src/plugins/types.ts#TemplatePlugin",
+    "registry": "src/plugins/index.ts",
+    "enable": "site.json plugins: [\"<id>\"]",
+    "slots": [
+      "sections (replace a role or add '<role>.<variant>')",
+      "Provider (wraps every page)",
+      "routes (copied to src/app/(plugins)/<id>/)"
+    ]
+  },
+  "commands": {
+    "install": "npm install",
+    "apply_ir": "npm run apply-ir -- <ui-ir.json> [--name NAME]",
+    "check": "npm run check-site && npm run typecheck",
+    "build": "npm run build",
+    "dev": "npm run dev"
+  }
+}
