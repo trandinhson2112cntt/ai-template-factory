@@ -1,0 +1,193 @@
+// Deterministic baseline: UI IR -> Site content (src/content/site.json).
+// No AI involved. Every IR section becomes exactly one Section (1:1, same order,
+// same role, same layout), and its content_slots become placeholder content.
+// The AI generator then rewrites copy, picks variants or adds custom sections on
+// top of this baseline instead of starting from a blank page.
+import type { IrContentSlot, IrNode, IrSection, SectionRole, UiIr } from "./ir.ts";
+import { type Item, type Link, type Section, type SectionContent, type Site, SITE_VERSION } from "./site.ts";
+
+const DEFAULT_ITEMS: Partial<Record<SectionRole, number>> = {
+  logo_cloud: 6, features: 3, steps: 3, stats: 3, testimonials: 3, pricing: 3, faq: 4,
+  gallery: 6, content_list: 4, team: 4, product_grid: 4, footer: 3,
+};
+const ITEM_PRIMITIVES = new Set(["card", "list", "avatar", "rating", "accordion", "carousel", "grid", "image", "custom"]);
+const ITEM_PREFIX = /^(item|stat|card|feature|plan|tier|post|quote|testimonial|member|person|product|step|faq|question|logo|entry|article|group|link_group|image|photo)s?_(.+)$/;
+
+type ItemKey = keyof Item;
+function itemField(suffix: string, kind: IrContentSlot["kind"]): ItemKey {
+  if (/^(name|title|heading|question|headline)$/.test(suffix)) return "title";
+  if (/^(description|text|body|summary|excerpt|answer|desc)$/.test(suffix)) return "description";
+  if (/^(value|number|count|meta|metric|stat)$/.test(suffix) || kind === "number") return "value";
+  if (/^(label|caption|unit)$/.test(suffix)) return "label";
+  if (/^(price|cost)$/.test(suffix) || kind === "price") return "price";
+  if (/^(period|interval)$/.test(suffix)) return "period";
+  if (/^(quote|review)$/.test(suffix)) return "quote";
+  if (/^(author|by|person)$/.test(suffix)) return "author";
+  if (/^(role|position|company)$/.test(suffix)) return "eyebrow";
+  if (/^(image|photo|avatar|thumbnail|logo|media)$/.test(suffix) || kind === "image" || kind === "logo") return "media";
+  if (/^(icon)$/.test(suffix) || kind === "icon") return "icon";
+  if (/^(link|cta|action|href|url)$/.test(suffix) || kind === "link") return "cta";
+  if (/^(features|bullets|perks)$/.test(suffix) || kind === "list") return "features";
+  if (kind === "date") return "eyebrow";
+  return "description";
+}
+
+function itemCount(s: IrSection): number {
+  const fromNodes = s.nodes
+    .filter((n: IrNode) => ITEM_PRIMITIVES.has(n.primitive) || n.count > 1)
+    .filter((n) => !/^(primary_action|secondary_action|section_title|page_title)$/.test(n.role))
+    .map((n) => n.count);
+  const max = fromNodes.length ? Math.max(...fromNodes) : 0;
+  return Math.min(12, max > 1 ? max : DEFAULT_ITEMS[s.role] ?? (max || 3));
+}
+
+function numbered(text: string, i: number, n: number): string {
+  return n > 1 && !/\d/.test(text) ? `${text} ${i + 1}` : text;
+}
+
+const NAV_LIKE = new Set<SectionRole>(["navigation", "footer"]);
+
+export function sectionFromIr(screenId: string, s: IrSection): Section {
+  const c: SectionContent = {};
+  const itemSlots: { key: ItemKey; slot: IrContentSlot }[] = [];
+  const links: Link[] = [];
+  const linkSlotNames: string[] = []; // parallel to links
+  const actions: Link[] = [];
+  const groupTitles: string[] = [];
+
+  for (const slot of s.content_slots) {
+    const name = slot.name.toLowerCase();
+    const ph = slot.placeholder;
+    const m = ITEM_PREFIX.exec(name);
+    if (name === "group_title" || name === "column_title") { groupTitles.push(ph); continue; }
+    if (m) { itemSlots.push({ key: itemField(m[2], slot.kind), slot }); continue; }
+    switch (slot.kind) {
+      case "logo":
+        c.brand = { name: ph, logo: { alt: ph } };
+        break;
+      case "image":
+      case "video":
+        c.media ??= { alt: ph, aspect: "16/10" };
+        break;
+      case "form":
+        c.fields ??= [{ name: "email", label: ph || "Email", type: "email", placeholder: ph }];
+        break;
+      case "number":
+      case "price":
+        itemSlots.push({ key: itemField(name, slot.kind), slot });
+        break;
+      case "list":
+        itemSlots.push({ key: "title", slot });
+        break;
+      case "link": {
+        const isAction = /^(cta|action|primary|secondary|sign_?in|sign_?up|login|register|get_started|button)/.test(name) || /action/.test(name);
+        const l: Link = { label: ph, href: "#" };
+        if ((NAV_LIKE.has(s.role) && !isAction) || /^(link|social|nav)/.test(name)) {
+          links.push(l);
+          linkSlotNames.push(name);
+        } else actions.push(l);
+        break;
+      }
+      default: {
+        if (/search/.test(name)) { c.fields = [...(c.fields ?? []), { name: "q", label: ph, type: "search", placeholder: ph }]; break; }
+        if (/^(eyebrow|kicker|badge|tag|overline)(_|$)/.test(name)) c.eyebrow ??= ph;
+        else if (/^(title|heading|headline|page_title|section_title)$/.test(name) && !c.title) c.title = ph;
+        else if (/^(subtitle|subheading|tagline|lead|description|intro|summary)/.test(name) && !c.subtitle) c.subtitle = ph;
+        else if (/^(legal|copyright)/.test(name)) c.legal = ph;
+        else if (!c.title) c.title = ph;
+        else if (!c.subtitle) c.subtitle = ph;
+        else c.body = c.body ? `${c.body}\n\n${ph}` : ph;
+      }
+    }
+  }
+
+  // Nodes can imply content the slots did not list.
+  if (!c.fields && s.nodes.some((n) => n.primitive === "input" && /search/.test(n.role)))
+    c.fields = [{ name: "q", label: "Search", type: "search", placeholder: "Search" }];
+  if (!c.fields && s.role === "auth")
+    c.fields = [{ name: "email", label: "Email", type: "email", required: true }, { name: "password", label: "Password", type: "password", required: true }];
+  if (!c.fields && ["newsletter", "contact", "form", "settings"].includes(s.role))
+    c.fields = s.role === "contact"
+      ? [{ name: "name", label: "Name", type: "text" }, { name: "email", label: "Email", type: "email" }, { name: "message", label: "Message", type: "textarea" }]
+      : [{ name: "email", label: "Email", type: "email", placeholder: "you@example.com" }];
+  actions.forEach((a, i) => (a.variant = i === 0 ? "primary" : "outline"));
+  if (actions.length) c.actions = actions;
+
+  // Items
+  const roleNeedsItems = DEFAULT_ITEMS[s.role] !== undefined;
+  if (s.role === "footer" && (groupTitles.length || links.length)) {
+    // Footer: column groups of links, plus a bottom row of social links.
+    const social = links.filter((l, i) => /social/.test(linkSlotNames[i]));
+    const groupLinks = links.filter((l, i) => !/social/.test(linkSlotNames[i]));
+    const headingNode = s.nodes.find((n) => n.primitive === "heading");
+    const linkNode = s.nodes.find((n) => n.primitive === "link");
+    const iconNode = s.nodes.find((n) => n.primitive === "icon");
+    const n = Math.min(6, headingNode?.count || groupTitles.length || 3);
+    const per = Math.min(6, Math.max(2, Math.ceil((linkNode?.count ?? n * 4) / n)));
+    const base = groupLinks[0] ?? { label: "Link", href: "#" };
+    c.items = Array.from({ length: n }, (_, i) => ({
+      title: numbered(groupTitles[i] ?? groupTitles[0] ?? "Links", i, n),
+      links: Array.from({ length: per }, (_, j) => ({ ...base, label: numbered(base.label, j, per) })),
+    }));
+    if (social.length) {
+      const k = Math.min(6, iconNode?.count ?? social.length);
+      c.links = Array.from({ length: k }, (_, j) => ({ ...social[0], label: numbered(social[0].label, j, k) }));
+    }
+  } else {
+    if (links.length) c.links = NAV_LIKE.has(s.role) && links.length === 1
+      ? Array.from({ length: 4 }, (_, j) => ({ ...links[0], label: numbered(links[0].label, j, 4) }))
+      : links;
+    if (itemSlots.length || roleNeedsItems) {
+      const n = itemCount(s);
+      c.items = Array.from({ length: n }, (_, i) => {
+        const it: Item = {};
+        for (const { key, slot } of itemSlots) {
+          const ph = slot.placeholder;
+          if (key === "media") it.media = { alt: ph, aspect: s.role === "logo_cloud" ? "3/1" : "4/3" };
+          else if (key === "cta") it.cta = { label: ph, href: "#" };
+          else if (key === "features") it.features = ["One", "Two", "Three"].map((x) => `${ph} ${x.toLowerCase()}`);
+          else if (key === "title") it.title = numbered(ph, i, n);
+          else if (!it[key]) (it as Record<string, string>)[key] = ph;
+        }
+        if (!Object.keys(it).length) it.title = `Item ${i + 1}`;
+        if (s.role === "pricing" && i === Math.floor(n / 2)) it.highlighted = true;
+        return it;
+      });
+    }
+  }
+  const { description: _description, ...layout } = s.layout;
+  return {
+    id: `${screenId}-${s.index}-${s.role.replace(/_/g, "-")}`,
+    role: s.role,
+    layout: {
+      ...layout,
+      columns: {
+        compact: Math.max(1, s.layout.columns.compact),
+        regular: Math.max(1, s.layout.columns.regular),
+        wide: Math.max(1, s.layout.columns.wide),
+      },
+    },
+    content: c,
+    source: { screen: screenId, index: s.index, confidence: s.confidence },
+  };
+}
+
+export function siteFromIr(ir: UiIr, name?: string): Site {
+  return {
+    version: SITE_VERSION,
+    meta: {
+      name: name ?? "My Site",
+      language: ir.app.language || "en",
+      description: ir.app.summary,
+      ...(ir.source?.url ? { source_url: ir.source.url } : {}),
+    },
+    screens: ir.screens.map((sc, i) => ({
+      id: sc.id,
+      path: i === 0 ? "/" : `/${sc.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+      title: sc.name,
+      description: i === 0 ? ir.app.summary : undefined,
+      sections: [...sc.sections].sort((a, b) => a.index - b.index).map((s) => sectionFromIr(sc.id, s)),
+    })),
+    plugins: [],
+  };
+}

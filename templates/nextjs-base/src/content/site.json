@@ -1,0 +1,399 @@
+{
+  "version": "0.1",
+  "meta": {
+    "name": "Cargo Hub",
+    "language": "en",
+    "description": "Package registry home: search-first hero, quick actions, headline stats, news, then a dense grid of ranked package lists.",
+    "source_url": "https://crates.io"
+  },
+  "screens": [
+    {
+      "id": "home",
+      "path": "/",
+      "title": "Registry home",
+      "description": "Package registry home: search-first hero, quick actions, headline stats, news, then a dense grid of ranked package lists.",
+      "sections": [
+        {
+          "id": "home-0-hero",
+          "role": "hero",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 1,
+              "wide": 1
+            },
+            "alignment": "center",
+            "width": "full_bleed",
+            "background": {
+              "kind": "color",
+              "token": "color.accent",
+              "description": "Solid deep green band"
+            },
+            "padding_y": "space.6",
+            "gap": "space.4"
+          },
+          "content": {
+            "brand": {
+              "name": "Your logo",
+              "logo": {
+                "alt": "Your logo"
+              }
+            },
+            "title": "The community's package registry",
+            "actions": [
+              {
+                "label": "Sign in",
+                "href": "#",
+                "variant": "primary"
+              }
+            ],
+            "fields": [
+              {
+                "name": "q",
+                "label": "Search packages",
+                "type": "search",
+                "placeholder": "Search packages"
+              }
+            ]
+          },
+          "source": {
+            "screen": "home",
+            "index": 0,
+            "confidence": 0.9
+          }
+        },
+        {
+          "id": "home-1-stats",
+          "role": "stats",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 2,
+              "wide": 2
+            },
+            "alignment": "split",
+            "width": "contained",
+            "background": {
+              "kind": "none",
+              "token": "",
+              "description": "Page background"
+            },
+            "padding_y": "space.5",
+            "gap": "space.5"
+          },
+          "content": {
+            "subtitle": "Publish and install packages in seconds.",
+            "actions": [
+              {
+                "label": "Get started",
+                "href": "#",
+                "variant": "primary"
+              },
+              {
+                "label": "Read the guide",
+                "href": "#",
+                "variant": "outline"
+              }
+            ],
+            "items": [
+              {
+                "value": "1,234,567",
+                "label": "Downloads"
+              },
+              {
+                "value": "1,234,567",
+                "label": "Downloads"
+              }
+            ]
+          },
+          "source": {
+            "screen": "home",
+            "index": 1,
+            "confidence": 0.85
+          }
+        },
+        {
+          "id": "home-2-content-list",
+          "role": "content_list",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 1,
+              "wide": 1
+            },
+            "alignment": "start",
+            "width": "contained",
+            "background": {
+              "kind": "none",
+              "token": "",
+              "description": ""
+            },
+            "padding_y": "space.4",
+            "gap": "space.2"
+          },
+          "content": {
+            "title": "News",
+            "items": [
+              {
+                "title": "Post title, date 1"
+              },
+              {
+                "title": "Post title, date 2"
+              },
+              {
+                "title": "Post title, date 3"
+              },
+              {
+                "title": "Post title, date 4"
+              }
+            ]
+          },
+          "source": {
+            "screen": "home",
+            "index": 2,
+            "confidence": 0.5
+          }
+        },
+        {
+          "id": "home-3-content-list",
+          "role": "content_list",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 2,
+              "wide": 3
+            },
+            "alignment": "start",
+            "width": "contained",
+            "background": {
+              "kind": "none",
+              "token": "",
+              "description": ""
+            },
+            "padding_y": "space.5",
+            "gap": "space.4"
+          },
+          "content": {
+            "title": "Most popular",
+            "items": [
+              {
+                "title": "package-name 1",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 2",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 3",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 4",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 5",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 6",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 7",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 8",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 9",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 10",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 11",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              },
+              {
+                "title": "package-name 12",
+                "description": "Short description of the package",
+                "value": "1.2M"
+              }
+            ]
+          },
+          "source": {
+            "screen": "home",
+            "index": 3,
+            "confidence": 0.9
+          }
+        },
+        {
+          "id": "home-4-footer",
+          "role": "footer",
+          "layout": {
+            "direction": "horizontal",
+            "columns": {
+              "compact": 2,
+              "regular": 4,
+              "wide": 4
+            },
+            "alignment": "start",
+            "width": "contained",
+            "background": {
+              "kind": "color",
+              "token": "color.accent",
+              "description": "Same deep green as hero"
+            },
+            "padding_y": "space.6",
+            "gap": "space.5"
+          },
+          "content": {
+            "links": [
+              {
+                "label": "@yourhandle 1",
+                "href": "#"
+              },
+              {
+                "label": "@yourhandle 2",
+                "href": "#"
+              },
+              {
+                "label": "@yourhandle 3",
+                "href": "#"
+              }
+            ],
+            "items": [
+              {
+                "title": "Resources 1",
+                "links": [
+                  {
+                    "label": "Documentation 1",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 2",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 3",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 4",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 5",
+                    "href": "#"
+                  }
+                ]
+              },
+              {
+                "title": "Resources 2",
+                "links": [
+                  {
+                    "label": "Documentation 1",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 2",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 3",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 4",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 5",
+                    "href": "#"
+                  }
+                ]
+              },
+              {
+                "title": "Resources 3",
+                "links": [
+                  {
+                    "label": "Documentation 1",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 2",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 3",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 4",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 5",
+                    "href": "#"
+                  }
+                ]
+              },
+              {
+                "title": "Resources 4",
+                "links": [
+                  {
+                    "label": "Documentation 1",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 2",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 3",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 4",
+                    "href": "#"
+                  },
+                  {
+                    "label": "Documentation 5",
+                    "href": "#"
+                  }
+                ]
+              }
+            ]
+          },
+          "source": {
+            "screen": "home",
+            "index": 4,
+            "confidence": 0.9
+          }
+        }
+      ]
+    }
+  ],
+  "plugins": []
+}

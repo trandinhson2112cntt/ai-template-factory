@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "language",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "screens": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^\\/[a-z0-9\\-/]*$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "navigation",
+                    "hero",
+                    "logo_cloud",
+                    "features",
+                    "steps",
+                    "stats",
+                    "testimonials",
+                    "pricing",
+                    "faq",
+                    "call_to_action",
+                    "gallery",
+                    "content_list",
+                    "team",
+                    "contact",
+                    "newsletter",
+                    "product_grid",
+                    "rich_content",
+                    "form",
+                    "footer",
+                    "other",
+                    "product_detail",
+                    "cart",
+                    "auth",
+                    "dashboard_widgets",
+                    "data_table",
+                    "settings",
+                    "empty_state"
+                  ]
+                },
+                "variant": {
+                  "description": "Picks a registered variant: custom section key '<role>.<variant>'",
+                  "type": "string"
+                },
+                "layout": {
+                  "type": "object",
+                  "properties": {
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "vertical",
+                        "horizontal"
+                      ]
+                    },
+                    "columns": {
+                      "type": "object",
+                      "properties": {
+                        "compact": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "regular": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "wide": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "compact",
+                        "regular",
+                        "wide"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alignment": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "center",
+                        "split",
+                        "mixed"
+                      ]
+                    },
+                    "width": {
+                      "type": "string",
+                      "enum": [
+                        "full_bleed",
+                        "contained",
+                        "narrow"
+                      ]
+                    },
+                    "background": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "color",
+                            "gradient",
+                            "image",
+                            "pattern"
+                          ]
+                        },
+                        "token": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "token"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "padding_y": {
+                      "type": "string",
+                      "description": "Space token, e.g. 'space.6'"
+                    },
+                    "gap": {
+                      "type": "string",
+                      "description": "Space token, e.g. 'space.4'"
+                    }
+                  },
+                  "required": [
+                    "direction",
+                    "columns",
+                    "alignment",
+                    "width",
+                    "background",
+                    "padding_y",
+                    "gap"
+                  ],
+                  "additionalProperties": false
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "logo": {
+                          "type": "object",
+                          "properties": {
+                            "src": {
+                              "description": "Image URL or /public path; omit to render a neutral placeholder",
+                              "type": "string"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "aspect": {
+                              "description": "CSS aspect ratio, e.g. '16/9'",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "alt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "eyebrow": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "subtitle": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "description": "Plain text; blank lines separate paragraphs",
+                      "type": "string"
+                    },
+                    "media": {
+                      "type": "object",
+                      "properties": {
+                        "src": {
+                          "description": "Image URL or /public path; omit to render a neutral placeholder",
+                          "type": "string"
+                        },
+                        "alt": {
+                          "type": "string"
+                        },
+                        "aspect": {
+                          "description": "CSS aspect ratio, e.g. '16/9'",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "alt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "href": {
+                            "type": "string"
+                          },
+                          "variant": {
+                            "type": "string",
+                            "enum": [
+                              "primary",
+                              "secondary",
+                              "outline",
+                              "ghost",
+                              "link"
+                            ]
+                          },
+                          "icon": {
+                            "description": "lucide icon name in kebab-case, e.g. 'arrow-right'",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "href"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "href": {
+                            "type": "string"
+                          },
+                          "variant": {
+                            "type": "string",
+                            "enum": [
+                              "primary",
+                              "secondary",
+                              "outline",
+                              "ghost",
+                              "link"
+                            ]
+                          },
+                          "icon": {
+                            "description": "lucide icon name in kebab-case, e.g. 'arrow-right'",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "href"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "eyebrow": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "Big number for stats, or a trailing meta value in lists",
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": "string"
+                          },
+                          "media": {
+                            "type": "object",
+                            "properties": {
+                              "src": {
+                                "description": "Image URL or /public path; omit to render a neutral placeholder",
+                                "type": "string"
+                              },
+                              "alt": {
+                                "type": "string"
+                              },
+                              "aspect": {
+                                "description": "CSS aspect ratio, e.g. '16/9'",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "alt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "href": {
+                            "type": "string"
+                          },
+                          "quote": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "string"
+                          },
+                          "period": {
+                            "type": "string"
+                          },
+                          "features": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "cta": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "href": {
+                                "type": "string"
+                              },
+                              "variant": {
+                                "type": "string",
+                                "enum": [
+                                  "primary",
+                                  "secondary",
+                                  "outline",
+                                  "ghost",
+                                  "link"
+                                ]
+                              },
+                              "icon": {
+                                "description": "lucide icon name in kebab-case, e.g. 'arrow-right'",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "href"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "highlighted": {
+                            "type": "boolean"
+                          },
+                          "links": {
+                            "description": "Footer link groups, nav dropdowns",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "href": {
+                                  "type": "string"
+                                },
+                                "variant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "primary",
+                                    "secondary",
+                                    "outline",
+                                    "ghost",
+                                    "link"
+                                  ]
+                                },
+                                "icon": {
+                                  "description": "lucide icon name in kebab-case, e.g. 'arrow-right'",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "href"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "email",
+                              "password",
+                              "tel",
+                              "number",
+                              "textarea",
+                              "select",
+                              "checkbox",
+                              "search"
+                            ]
+                          },
+                          "placeholder": {
+                            "type": "string"
+                          },
+                          "options": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "required": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "type"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "legal": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "confidence": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "screen",
+                    "index",
+                    "confidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "layout",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "title",
+          "sections"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Enabled plugin ids, see src/plugins"
+    }
+  },
+  "required": [
+    "version",
+    "meta",
+    "screens",
+    "plugins"
+  ],
+  "additionalProperties": false
+}

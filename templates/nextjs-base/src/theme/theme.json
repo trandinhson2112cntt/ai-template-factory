@@ -1,0 +1,117 @@
+{
+  "scheme": "light",
+  "color": {
+    "background": "#f9f7ec",
+    "surface": "#ffffff",
+    "text": "#383838",
+    "text_muted": "#76838a",
+    "primary": "#ffc933",
+    "on_primary": "#383838",
+    "accent": "#264323",
+    "on_accent": "#ffffff",
+    "border": "#e8e3cf",
+    "on_surface": "#383838",
+    "primary_strong": "#c4890e",
+    "link": "#00ac5b",
+    "on_background": "#383838",
+    "on_text": "#ffffff",
+    "on_text_muted": "#ffffff",
+    "on_border": "#111111",
+    "on_primary_strong": "#ffffff",
+    "on_link": "#ffffff"
+  },
+  "font": {
+    "heading": "Fira Sans",
+    "body": "Fira Sans",
+    "mono": "Fira Mono"
+  },
+  "type": {
+    "display": {
+      "size": 53,
+      "weight": 700,
+      "lineHeight": 1.05
+    },
+    "h1": {
+      "size": 36,
+      "weight": 700,
+      "lineHeight": 1.15
+    },
+    "h2": {
+      "size": 27,
+      "weight": 700,
+      "lineHeight": 1
+    },
+    "h3": {
+      "size": 17,
+      "weight": 700,
+      "lineHeight": 1.15
+    },
+    "h4": {
+      "size": 16,
+      "weight": 600,
+      "lineHeight": 1.4
+    },
+    "body_lg": {
+      "size": 16,
+      "weight": 400,
+      "lineHeight": 1.5
+    },
+    "body": {
+      "size": 14,
+      "weight": 400,
+      "lineHeight": 1.6
+    },
+    "small": {
+      "size": 14,
+      "weight": 400,
+      "lineHeight": 1.6
+    },
+    "caption": {
+      "size": 13,
+      "weight": 400,
+      "lineHeight": 1.15
+    },
+    "button": {
+      "size": 16,
+      "weight": 500,
+      "lineHeight": 1.15
+    }
+  },
+  "space": [
+    0,
+    5,
+    9,
+    14,
+    18,
+    27,
+    36,
+    54,
+    81,
+    122,
+    183
+  ],
+  "radius": {
+    "sm": 5,
+    "md": 5,
+    "lg": 9,
+    "pill": 9999
+  },
+  "elevation": [
+    {
+      "level": 1,
+      "y": 2,
+      "blur": 3,
+      "color": "rgba(168,151,56,0.35)"
+    },
+    {
+      "level": 2,
+      "y": 0,
+      "blur": 6,
+      "color": "rgba(40,70,37,1)"
+    }
+  ],
+  "fontHrefs": [
+    "https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Fira+Mono&display=swap"
+  ]
+}
