@@ -1,0 +1,212 @@
+{
+  "ir_version": "0.1",
+  "source": { "platform": "web", "url": "https://crates.io", "viewport": "1440x900", "captured_at": "2026-12-12T04:35:00Z" },
+  "app": {
+    "kind": "other",
+    "summary": "Package registry home: search-first hero, quick actions, headline stats, news, then a dense grid of ranked package lists.",
+    "language": "en",
+    "style_keywords": ["warm", "earthy", "utilitarian", "dense lists", "friendly", "rounded"]
+  },
+  "design_tokens": {
+    "color": {
+      "background": "#f9f7ec",
+      "surface": "#ffffff",
+      "text": "#383838",
+      "text_muted": "#76838a",
+      "primary": "#ffc933",
+      "on_primary": "#383838",
+      "accent": "#264323",
+      "border": "#e8e3cf",
+      "extra": [
+        { "name": "primary_strong", "hex": "#c4890e" },
+        { "name": "link", "hex": "#00ac5b" },
+        { "name": "on_accent", "hex": "#ffffff" }
+      ]
+    },
+    "typography": {
+      "heading_family": "Fira Sans",
+      "body_family": "Fira Sans",
+      "mono_family": "Fira Mono",
+      "scale": [
+        { "role": "h1", "size": 36, "weight": 700, "line_height": 1.15 },
+        { "role": "h2", "size": 27, "weight": 700, "line_height": 1.0 },
+        { "role": "h3", "size": 17, "weight": 700, "line_height": 1.15 },
+        { "role": "body_lg", "size": 16, "weight": 400, "line_height": 1.5 },
+        { "role": "button", "size": 16, "weight": 500, "line_height": 1.15 },
+        { "role": "small", "size": 14, "weight": 400, "line_height": 1.6 },
+        { "role": "caption", "size": 13, "weight": 400, "line_height": 1.15 }
+      ]
+    },
+    "space": { "base_unit": 9, "scale": [0, 5, 9, 14, 18, 27, 36, 54] },
+    "radius": { "sm": 5, "md": 5, "lg": 9, "pill_used": true },
+    "elevation": [
+      { "level": 1, "y": 2, "blur": 3, "color": "rgba(168,151,56,0.35)" },
+      { "level": 2, "y": 0, "blur": 6, "color": "rgba(40,70,37,1)" }
+    ],
+    "color_scheme": "light"
+  },
+  "screens": [
+    {
+      "id": "home",
+      "name": "Registry home",
+      "kind": "marketing_page",
+      "sections": [
+        {
+          "index": 0,
+          "role": "hero",
+          "name": "Dark search hero with top bar",
+          "purpose": "Brand, sign-in, and a prominent search field as the main action.",
+          "layout": {
+            "direction": "vertical",
+            "columns": { "compact": 1, "regular": 1, "wide": 1 },
+            "alignment": "center",
+            "width": "full_bleed",
+            "background": { "kind": "color", "token": "color.accent", "description": "Solid deep green band" },
+            "padding_y": "space.6",
+            "gap": "space.4",
+            "description": "Top bar with logo left and theme toggle + sign-in right; centred title; wide pill search field with a yellow submit button inside."
+          },
+          "nodes": [
+            { "primitive": "navigation_bar", "role": "top_bar", "count": 1, "variant": "transparent", "style_tokens": ["color.on_accent"], "notes": "Logo mark + wordmark left; icon button and text button right. On compact, collapses to a menu button." },
+            { "primitive": "heading", "role": "page_title", "count": 1, "variant": "", "style_tokens": ["typography.h1", "color.on_accent"], "notes": "Centred" },
+            { "primitive": "input", "role": "search", "count": 1, "variant": "pill", "style_tokens": ["radius.pill", "color.surface", "color.primary"], "notes": "Thick primary-coloured outline, trailing icon button filled with primary; keyboard shortcut hint as placeholder" }
+          ],
+          "content_slots": [
+            { "name": "brand", "kind": "logo", "placeholder": "Your logo" },
+            { "name": "title", "kind": "text", "placeholder": "The community's package registry" },
+            { "name": "search_placeholder", "kind": "text", "placeholder": "Search packages" },
+            { "name": "sign_in", "kind": "link", "placeholder": "Sign in" }
+          ],
+          "interactions": ["search submits on enter", "theme toggle opens a menu"],
+          "confidence": 0.9,
+          "notes": "Detected as <header>; navigation and hero share one band."
+        },
+        {
+          "index": 1,
+          "role": "stats",
+          "name": "Quick actions and headline numbers",
+          "purpose": "Two primary actions, a short intro, and two big counters.",
+          "layout": {
+            "direction": "vertical",
+            "columns": { "compact": 1, "regular": 2, "wide": 2 },
+            "alignment": "split",
+            "width": "contained",
+            "background": { "kind": "none", "token": "", "description": "Page background" },
+            "padding_y": "space.5",
+            "gap": "space.5",
+            "description": "Centred row of two pill buttons, a divider, then intro text left and stacked stat counters with icons right."
+          },
+          "nodes": [
+            { "primitive": "button", "role": "primary_action", "count": 2, "variant": "filled_gradient", "style_tokens": ["color.primary", "radius.pill", "elevation.1"], "notes": "Leading icon, vertical yellow gradient" },
+            { "primitive": "divider", "role": "separator", "count": 1, "variant": "", "style_tokens": ["color.border"], "notes": "" },
+            { "primitive": "text", "role": "intro", "count": 1, "variant": "", "style_tokens": ["typography.body_lg", "color.text"], "notes": "Max ~60 characters per line" },
+            { "primitive": "custom", "role": "stat_counter", "count": 2, "variant": "", "style_tokens": ["typography.h2", "color.text_muted"], "notes": "Big number, small label below, outline icon to the right" }
+          ],
+          "content_slots": [
+            { "name": "action_1", "kind": "link", "placeholder": "Get started" },
+            { "name": "action_2", "kind": "link", "placeholder": "Read the guide" },
+            { "name": "intro", "kind": "text", "placeholder": "Publish and install packages in seconds." },
+            { "name": "stat_value", "kind": "number", "placeholder": "1,234,567" },
+            { "name": "stat_label", "kind": "text", "placeholder": "Downloads" }
+          ],
+          "interactions": [],
+          "confidence": 0.85,
+          "notes": "Merged from two small blocks (buttons row + blurb)."
+        },
+        {
+          "index": 2,
+          "role": "content_list",
+          "name": "News card",
+          "purpose": "Latest posts from the project blog.",
+          "layout": {
+            "direction": "vertical",
+            "columns": { "compact": 1, "regular": 1, "wide": 1 },
+            "alignment": "start",
+            "width": "contained",
+            "background": { "kind": "none", "token": "", "description": "" },
+            "padding_y": "space.4",
+            "gap": "space.2",
+            "description": "Section title left with 'see all' link right, then one white card holding a list of posts."
+          },
+          "nodes": [
+            { "primitive": "heading", "role": "section_title", "count": 1, "variant": "", "style_tokens": ["typography.h3"], "notes": "" },
+            { "primitive": "link", "role": "see_all", "count": 1, "variant": "subtle", "style_tokens": ["color.text_muted"], "notes": "" },
+            { "primitive": "card", "role": "post_list", "count": 1, "variant": "elevated", "style_tokens": ["color.surface", "radius.sm", "elevation.1"], "notes": "Showed an error state in the capture" }
+          ],
+          "content_slots": [
+            { "name": "title", "kind": "text", "placeholder": "News" },
+            { "name": "posts", "kind": "list", "placeholder": "Post title, date" }
+          ],
+          "interactions": [],
+          "confidence": 0.5,
+          "notes": "Posts failed to load during capture, so the list item design is unknown."
+        },
+        {
+          "index": 3,
+          "role": "content_list",
+          "name": "Ranked lists grid",
+          "purpose": "Six ranked lists (new, most downloaded, updated, recent, keywords, categories).",
+          "layout": {
+            "direction": "vertical",
+            "columns": { "compact": 1, "regular": 2, "wide": 3 },
+            "alignment": "start",
+            "width": "contained",
+            "background": { "kind": "none", "token": "", "description": "" },
+            "padding_y": "space.5",
+            "gap": "space.4",
+            "description": "Grid of list columns; each has a small title and 10 stacked white row cards."
+          },
+          "nodes": [
+            { "primitive": "heading", "role": "list_title", "count": 6, "variant": "", "style_tokens": ["typography.h3"], "notes": "" },
+            { "primitive": "list", "role": "ranked_list", "count": 6, "variant": "", "style_tokens": ["space.2"], "notes": "10 items each" },
+            { "primitive": "card", "role": "list_row", "count": 60, "variant": "elevated", "style_tokens": ["color.surface", "radius.sm", "elevation.1"], "notes": "Name + one-line truncated description left; version or download count or chevron right" }
+          ],
+          "content_slots": [
+            { "name": "list_title", "kind": "text", "placeholder": "Most popular" },
+            { "name": "item_name", "kind": "text", "placeholder": "package-name" },
+            { "name": "item_description", "kind": "text", "placeholder": "Short description of the package" },
+            { "name": "item_meta", "kind": "number", "placeholder": "1.2M" }
+          ],
+          "interactions": ["each row is a link", "description truncates with ellipsis"],
+          "confidence": 0.9,
+          "notes": "On compact, lists could become tabs to avoid a very long page."
+        },
+        {
+          "index": 4,
+          "role": "footer",
+          "name": "Dark link columns footer",
+          "purpose": "Grouped links and social accounts.",
+          "layout": {
+            "direction": "horizontal",
+            "columns": { "compact": 2, "regular": 4, "wide": 4 },
+            "alignment": "start",
+            "width": "contained",
+            "background": { "kind": "color", "token": "color.accent", "description": "Same deep green as hero" },
+            "padding_y": "space.6",
+            "gap": "space.5",
+            "description": "Four columns: yellow group title, then white links; last column has icon + handle."
+          },
+          "nodes": [
+            { "primitive": "heading", "role": "group_title", "count": 4, "variant": "", "style_tokens": ["color.primary", "typography.h3"], "notes": "" },
+            { "primitive": "link", "role": "footer_link", "count": 17, "variant": "", "style_tokens": ["color.on_accent", "typography.small"], "notes": "" },
+            { "primitive": "icon", "role": "social_icon", "count": 3, "variant": "", "style_tokens": ["color.on_accent"], "notes": "" }
+          ],
+          "content_slots": [
+            { "name": "group_title", "kind": "text", "placeholder": "Resources" },
+            { "name": "link", "kind": "link", "placeholder": "Documentation" },
+            { "name": "social", "kind": "link", "placeholder": "@yourhandle" }
+          ],
+          "interactions": [],
+          "confidence": 0.9,
+          "notes": ""
+        }
+      ]
+    }
+  ],
+  "notes_for_generators": [
+    "Hero and footer share the accent green; keep them visually tied.",
+    "Measured spacing is on a 9px rhythm (9/18/27/36/54), not 4/8; keep it or snap to 8 by choice.",
+    "web: search field should be a form with role=search.",
+    "mobile: hero search becomes a sticky search bar; ranked lists become a segmented control or tabs."
+  ]
+}

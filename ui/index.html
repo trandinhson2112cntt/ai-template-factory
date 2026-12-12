@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>AI Template Studio (spike)</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; background: #111318; color: #e7e9ee; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  .row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+  input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #333846; background: #1a1d24; color: inherit; }
+  button { padding: 8px 14px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; cursor: pointer; }
+  button.secondary { background: #2a2f3a; }
+  button:disabled { opacity: .5; }
+  pre { background: #0b0d11; border: 1px solid #262a33; border-radius: 8px; padding: 12px; overflow: auto; max-height: 60vh; font-size: 12px; }
+  .muted { color: #8b93a5; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .stat { background: #1a1d24; border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 16px; }
+</style>
+</head>
+<body>
+  <h1>AI Template Studio <span class="muted">· spike: 1 URL → UI IR (JSON)</span></h1>
+  <div class="row">
+    <input id="key" type="password" placeholder="Anthropic API key (lưu trong keychain của hệ điều hành)" />
+    <button class="secondary" id="saveKey">Lưu key</button>
+    <span id="keyState" class="muted"></span>
+  </div>
+  <div class="row">
+    <input id="url" value="https://nodejs.org/en" />
+    <button class="secondary" id="dry">Crawl thử (không gọi AI)</button>
+    <button id="run">Phân tích</button>
+  </div>
+  <div id="status" class="muted"></div>
+  <div id="stats" class="stats"></div>
+  <pre id="out"></pre>
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const $ = (id) => document.getElementById(id);
+  async function refreshKey() { $("keyState").textContent = (await invoke("has_api_key")) ? "đã có key" : "chưa có key"; }
+  $("saveKey").onclick = async () => {
+    try { await invoke("save_api_key", { key: $("key").value }); $("key").value = ""; refreshKey(); }
+    catch (e) { $("status").textContent = "Lỗi lưu key: " + e; }
+  };
+  async function go(dryRun) {
+    $("run").disabled = $("dry").disabled = true;
+    $("status").textContent = dryRun ? "Đang crawl…" : "Đang crawl và phân tích (có thể mất 1–3 phút)…";
+    const t = Date.now();
+    try {
+      const res = await invoke("analyze_url", { url: $("url").value, dryRun, effort: "medium" });
+      const r = res.report;
+      const kb = (b) => (b / 1024).toFixed(0) + " KB";
+      $("stats").innerHTML = [
+        ["Sections", r.sections], ["Ảnh gửi AI", `${r.images} · ${kb(r.section_images_bytes)}`],
+        ["HTML → DOM outline", `${kb(r.html_bytes)} → ${kb(r.dom_outline_bytes)}`], ["Token đầu vào (ước tính)", r.est_input_tokens],
+        ["Crawl", r.crawl_cached ? "cache" : r.crawl_ms + " ms"], ["Rust xử lý", r.prepare_ms + " ms"],
+        ["Claude", r.analyze_ms == null ? "—" : (r.analysis_cached ? "cache" : (r.analyze_ms / 1000).toFixed(1) + " s")],
+        ["Token thực", r.usage ? `${r.usage.input_tokens} in / ${r.usage.output_tokens} out` : "—"],
+      ].map(([k, v]) => `<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`).join("");
+      $("out").textContent = JSON.stringify(res.analysis ?? r, null, 2);
+      $("status").textContent = `Xong sau ${((Date.now() - t) / 1000).toFixed(1)} s. Thư mục: ${r.run_dir}`;
+    } catch (e) {
+      $("status").textContent = "Lỗi: " + e;
+    } finally {
+      $("run").disabled = $("dry").disabled = false;
+    }
+  }
+  $("run").onclick = () => go(false);
+  $("dry").onclick = () => go(true);
+  refreshKey();
+</script>
+</body>
+</html>

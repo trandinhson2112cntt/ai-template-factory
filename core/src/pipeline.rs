@@ -1,0 +1,139 @@
+//! crawl (sidecar) -> prepare (Rust) -> analyze (sidecar -> Claude), with caching.
+use crate::{cache::Cache, dom, secrets, shots, sidecar::Sidecar, tokens};
+use anyhow::{Context, Result};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+
+pub const SCHEMA_VERSION: &str = "ir-0.1";
+const DOM_MAX_BYTES: usize = 24_000;
+
+pub struct Options {
+    pub data_dir: PathBuf,
+    pub node: String,
+    pub sidecar_dir: PathBuf,
+    pub model: String,
+    pub effort: String,
+    pub dry_run: bool,
+    pub refresh: bool,
+}
+
+#[derive(Serialize, Debug, Default)]
+pub struct Report {
+    pub url: String,
+    pub run_dir: PathBuf,
+    pub crawl_ms: u128,
+    pub crawl_cached: bool,
+    pub prepare_ms: u128,
+    pub html_bytes: usize,
+    pub dom_outline_bytes: usize,
+    pub screenshot_bytes: u64,
+    pub section_images_bytes: u64,
+    pub sections: usize,
+    pub images: usize,
+    pub est_input_tokens: u64,
+    pub analyze_ms: Option<u128>,
+    pub analysis_cached: bool,
+    pub usage: Option<Value>,
+    pub analysis_path: Option<PathBuf>,
+}
+
+fn slug(url: &str) -> String {
+    let s: String = url
+        .trim_start_matches("https://")
+        .trim_start_matches("http://")
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .collect();
+    let s = s.trim_matches('-').to_string();
+    format!("{}-{}", &s[..s.len().min(40)], &crate::cache::hash(&[url.as_bytes()])[..8])
+}
+
+/// Turn a crawl folder into payload.json + section JPEGs. Pure Rust, no network.
+pub fn prepare(crawl_dir: &Path, report: &mut Report) -> Result<PathBuf> {
+    let t = Instant::now();
+    let meta: Value = serde_json::from_str(&std::fs::read_to_string(crawl_dir.join("meta.json"))?)?;
+    let nodes: Vec<tokens::StyledNode> = serde_json::from_str(&std::fs::read_to_string(crawl_dir.join("styles.json"))?)?;
+    let boxes: Vec<shots::SectionBox> = serde_json::from_str(&std::fs::read_to_string(crawl_dir.join("sections.json"))?)?;
+    let html = std::fs::read_to_string(crawl_dir.join("page.html"))?;
+
+    let css_vars = tokens::filter_css_vars(&meta["cssVariables"], 60);
+    let toks = tokens::extract(&nodes, css_vars, meta["fontFaces"].clone());
+    let (outline, dstats) = dom::shrink(&html, DOM_MAX_BYTES);
+
+    let page_h = meta["screenshotHeight"].as_u64().unwrap_or(0) as u32;
+    let boxes = shots::normalize(boxes, page_h);
+    let (sections, sstats) = shots::crop_sections(&crawl_dir.join("screenshot.png"), &boxes, &crawl_dir.join("sections"), &shots::ShotOptions::default())?;
+
+    let payload = json!({
+        "schema_version": SCHEMA_VERSION,
+        "meta": { "url": meta["url"], "title": meta["title"], "lang": meta["lang"], "pageHeight": page_h, "viewport": format!("{}x{}", meta["viewport"]["width"], meta["viewport"]["height"]) },
+        "tokens": toks,
+        "dom": outline,
+        "sections": sections,
+    });
+    let payload_path = crawl_dir.join("payload.json");
+    std::fs::write(&payload_path, serde_json::to_vec_pretty(&payload)?)?;
+
+    let tokens_json_bytes = serde_json::to_vec(&payload["tokens"])?.len();
+    report.prepare_ms = t.elapsed().as_millis();
+    report.html_bytes = dstats.input_bytes;
+    report.dom_outline_bytes = dstats.output_bytes;
+    report.screenshot_bytes = sstats.source_bytes;
+    report.section_images_bytes = sstats.output_bytes;
+    report.sections = sections.len();
+    report.images = sstats.images;
+    // ~3.5 bytes per text token, plus ~1.5k for system prompt + schema.
+    report.est_input_tokens = sstats.est_image_tokens + ((dstats.output_bytes + tokens_json_bytes) as u64 * 10 / 35) + 1500;
+    Ok(payload_path)
+}
+
+pub fn run(url: &str, opt: &Options) -> Result<Report> {
+    let cache = Cache::open(&opt.data_dir.join("cache.sqlite"))?;
+    let run_dir = opt.data_dir.join("runs").join(slug(url));
+    let mut report = Report { url: url.to_string(), run_dir: run_dir.clone(), ..Default::default() };
+    let mut sidecar: Option<Sidecar> = None;
+
+    // 1. Crawl (cached 24h)
+    let t = Instant::now();
+    let cached = if opt.refresh { None } else { cache.get_crawl(url, 24 * 3600)? };
+    if cached.is_some() && run_dir.join("screenshot.png").exists() {
+        report.crawl_cached = true;
+    } else {
+        let sc = sidecar.get_or_insert(Sidecar::spawn(&opt.node, &opt.sidecar_dir)?);
+        let res = sc.crawl(url, &run_dir).context("crawl failed")?;
+        cache.put_crawl(url, &run_dir.to_string_lossy(), &res.to_string())?;
+    }
+    report.crawl_ms = t.elapsed().as_millis();
+
+    // 2. Prepare in Rust
+    let payload_path = prepare(&run_dir, &mut report)?;
+    if opt.dry_run {
+        return Ok(report);
+    }
+
+    // 3. Analyze (cached by payload hash + model)
+    let payload_bytes = std::fs::read(&payload_path)?;
+    let key = crate::cache::hash(&[&payload_bytes, opt.model.as_bytes(), opt.effort.as_bytes(), SCHEMA_VERSION.as_bytes()]);
+    let analysis_path = run_dir.join("analysis.json");
+    let t = Instant::now();
+    let result = if let Some(hit) = cache.get_analysis(&key)? {
+        report.analysis_cached = true;
+        serde_json::from_str::<Value>(&hit)?
+    } else {
+        let sc = match sidecar.as_mut() {
+            Some(s) => s,
+            None => sidecar.insert(Sidecar::spawn(&opt.node, &opt.sidecar_dir)?),
+        };
+        let key_opt = secrets::get_api_key();
+        let res = sc.analyze(&payload_path, key_opt.as_deref(), &opt.effort).context("analysis failed")?;
+        cache.put_analysis(&key, url, &opt.model, &res.to_string())?;
+        res
+    };
+    report.analyze_ms = Some(t.elapsed().as_millis());
+    report.usage = Some(result["usage"].clone());
+    std::fs::write(&analysis_path, serde_json::to_vec_pretty(&result["analysis"])?)?;
+    report.analysis_path = Some(analysis_path);
+    Ok(report)
+}

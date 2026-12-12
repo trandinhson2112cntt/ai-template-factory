@@ -1,0 +1,620 @@
+{
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "description": "Hex colour like #0f172a"
+    },
+    "__schema1": {
+      "type": "integer",
+      "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+        },
+        "y": {
+          "type": "number"
+        },
+        "blur": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "y",
+        "blur",
+        "color"
+      ]
+    },
+    "__schema3": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "marketing_page",
+            "list",
+            "detail",
+            "form",
+            "dashboard",
+            "auth",
+            "settings",
+            "checkout",
+            "other"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer",
+                "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+              },
+              "role": {
+                "enum": [
+                  "navigation",
+                  "hero",
+                  "logo_cloud",
+                  "features",
+                  "steps",
+                  "stats",
+                  "testimonials",
+                  "pricing",
+                  "faq",
+                  "call_to_action",
+                  "gallery",
+                  "content_list",
+                  "team",
+                  "contact",
+                  "newsletter",
+                  "product_grid",
+                  "rich_content",
+                  "form",
+                  "footer",
+                  "other"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "Short human name, e.g. 'Hero with product screenshot'"
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "layout": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "enum": [
+                      "vertical",
+                      "horizontal"
+                    ],
+                    "description": "Main stacking direction at wide size"
+                  },
+                  "columns": {
+                    "type": "object",
+                    "description": "Columns of the main grid per size class; infer compact/regular from the design if not visible",
+                    "properties": {
+                      "compact": {
+                        "$ref": "#/$defs/__schema4"
+                      },
+                      "regular": {
+                        "$ref": "#/$defs/__schema5"
+                      },
+                      "wide": {
+                        "$ref": "#/$defs/__schema6"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "compact",
+                      "regular",
+                      "wide"
+                    ]
+                  },
+                  "alignment": {
+                    "enum": [
+                      "start",
+                      "center",
+                      "split",
+                      "mixed"
+                    ]
+                  },
+                  "width": {
+                    "enum": [
+                      "full_bleed",
+                      "contained",
+                      "narrow"
+                    ]
+                  },
+                  "background": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "none",
+                          "color",
+                          "gradient",
+                          "image",
+                          "pattern"
+                        ]
+                      },
+                      "token": {
+                        "$ref": "#/$defs/__schema7",
+                        "description": "Color token, or empty string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "token",
+                      "description"
+                    ]
+                  },
+                  "padding_y": {
+                    "$ref": "#/$defs/__schema7"
+                  },
+                  "gap": {
+                    "$ref": "#/$defs/__schema7"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "How the section is arranged, in plain words"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "direction",
+                  "columns",
+                  "alignment",
+                  "width",
+                  "background",
+                  "padding_y",
+                  "gap",
+                  "description"
+                ]
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "primitive": {
+                      "enum": [
+                        "text",
+                        "heading",
+                        "button",
+                        "link",
+                        "icon",
+                        "image",
+                        "video",
+                        "avatar",
+                        "badge",
+                        "card",
+                        "list",
+                        "grid",
+                        "carousel",
+                        "tabs",
+                        "accordion",
+                        "input",
+                        "select",
+                        "checkbox",
+                        "switch",
+                        "form",
+                        "table",
+                        "code_block",
+                        "divider",
+                        "navigation_bar",
+                        "tab_bar",
+                        "menu",
+                        "modal",
+                        "toast",
+                        "progress",
+                        "rating",
+                        "map",
+                        "custom"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "description": "Semantic role, e.g. 'primary_action', 'feature_card', 'section_title'"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "How many repeat\n\n{minimum: -9007199254740991, maximum: 9007199254740991}"
+                    },
+                    "variant": {
+                      "type": "string",
+                      "description": "e.g. 'filled', 'outline', 'ghost', 'elevated'; empty if default"
+                    },
+                    "style_tokens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/__schema7"
+                      }
+                    },
+                    "notes": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "primitive",
+                    "role",
+                    "count",
+                    "variant",
+                    "style_tokens",
+                    "notes"
+                  ]
+                }
+              },
+              "content_slots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "text",
+                        "rich_text",
+                        "image",
+                        "icon",
+                        "link",
+                        "list",
+                        "number",
+                        "logo",
+                        "video",
+                        "form",
+                        "price",
+                        "date"
+                      ]
+                    },
+                    "placeholder": {
+                      "type": "string",
+                      "description": "Generic placeholder in the page language, never copied text"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "kind",
+                    "placeholder"
+                  ]
+                }
+              },
+              "interactions": {
+                "type": "array",
+                "description": "Behaviour, e.g. 'accordion expands one item', 'sticky on scroll'",
+                "items": {
+                  "$ref": "#/$defs/__schema8"
+                }
+              },
+              "confidence": {
+                "type": "number",
+                "description": "0..1"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "role",
+              "name",
+              "purpose",
+              "layout",
+              "nodes",
+              "content_slots",
+              "interactions",
+              "confidence",
+              "notes"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "sections"
+      ]
+    },
+    "__schema4": {
+      "type": "integer",
+      "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+    },
+    "__schema5": {
+      "type": "integer",
+      "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+    },
+    "__schema6": {
+      "type": "integer",
+      "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+    },
+    "__schema7": {
+      "type": "string",
+      "description": "Name of a design token, e.g. 'color.surface', 'space.6', 'radius.md'"
+    },
+    "__schema8": {
+      "type": "string"
+    },
+    "__schema9": {
+      "type": "string"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "app": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "landing",
+            "saas_marketing",
+            "docs",
+            "dashboard",
+            "ecommerce",
+            "blog",
+            "portfolio",
+            "other"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "style_keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "summary",
+        "language",
+        "style_keywords"
+      ]
+    },
+    "design_tokens": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "surface": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "text": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "text_muted": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "primary": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "on_primary": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "accent": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "border": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "extra": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "hex": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "hex"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "background",
+            "surface",
+            "text",
+            "text_muted",
+            "primary",
+            "on_primary",
+            "accent",
+            "border",
+            "extra"
+          ]
+        },
+        "typography": {
+          "type": "object",
+          "properties": {
+            "heading_family": {
+              "type": "string"
+            },
+            "body_family": {
+              "type": "string"
+            },
+            "mono_family": {
+              "type": "string"
+            },
+            "scale": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "display",
+                      "h1",
+                      "h2",
+                      "h3",
+                      "h4",
+                      "body_lg",
+                      "body",
+                      "small",
+                      "caption",
+                      "button"
+                    ]
+                  },
+                  "size": {
+                    "type": "number"
+                  },
+                  "weight": {
+                    "type": "integer",
+                    "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+                  },
+                  "line_height": {
+                    "type": "number",
+                    "description": "Unitless ratio"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "size",
+                  "weight",
+                  "line_height"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_family",
+            "body_family",
+            "mono_family",
+            "scale"
+          ]
+        },
+        "space": {
+          "type": "object",
+          "properties": {
+            "base_unit": {
+              "type": "integer",
+              "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+            },
+            "scale": {
+              "type": "array",
+              "description": "Index i is token 'space.i'",
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "base_unit",
+            "scale"
+          ]
+        },
+        "radius": {
+          "type": "object",
+          "properties": {
+            "sm": {
+              "type": "number"
+            },
+            "md": {
+              "type": "number"
+            },
+            "lg": {
+              "type": "number"
+            },
+            "pill_used": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sm",
+            "md",
+            "lg",
+            "pill_used"
+          ]
+        },
+        "elevation": {
+          "type": "array",
+          "description": "Shadows as numbers so every platform can render them",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "color_scheme": {
+          "enum": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "typography",
+        "space",
+        "radius",
+        "elevation",
+        "color_scheme"
+      ]
+    },
+    "screens": {
+      "type": "array",
+      "description": "One crawled URL = one screen. Flows add more screens later.",
+      "items": {
+        "$ref": "#/$defs/__schema3"
+      }
+    },
+    "notes_for_generators": {
+      "type": "array",
+      "description": "Platform-neutral hints; prefix target-specific ones with 'web:' or 'mobile:'",
+      "items": {
+        "$ref": "#/$defs/__schema9"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "app",
+    "design_tokens",
+    "screens",
+    "notes_for_generators"
+  ]
+}
