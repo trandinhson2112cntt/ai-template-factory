@@ -11,6 +11,9 @@
 //! - `color`:  mean colour agreement over 96 x 96 px blocks (backgrounds, bands, media tone).
 //! - `detail`: plain SSIM at 4 px detail, reported for reference (low when text differs, by design).
 //!
+//! Empty space counts little: windows that are flat and equal in both pages get a small weight,
+//! so a mostly white page does not score high just because the source is mostly white too.
+//!
 //! `score = (layout + color) / 2`, in percent. Both pages are compared over the SOURCE height:
 //! the generated page is cropped or padded with white, so a page that is much shorter or longer
 //! loses points. `above_fold` is the same score on the first 900 px.
@@ -57,7 +60,7 @@ fn gray(img: &RgbImage) -> GrayImage {
 pub fn ssim(a: &GrayImage, b: &GrayImage) -> f64 {
     let (w, h) = (a.width().min(b.width()), a.height().min(b.height()));
     let (c1, c2) = ((0.01f64 * 255.0).powi(2), (0.03f64 * 255.0).powi(2));
-    let (mut sum, mut n) = (0.0, 0u64);
+    let (mut sum, mut n, mut n_w) = (0.0, 0u64, 0.0);
     let win = 8;
     let mut y = 0;
     while y + win <= h {
@@ -78,13 +81,23 @@ pub fn ssim(a: &GrayImage, b: &GrayImage) -> f64 {
             let k = (win * win) as f64;
             let (ma, mb) = (sa / k, sb / k);
             let (va, vb, cov) = (saa / k - ma * ma, sbb / k - mb * mb, sab / k - ma * mb);
-            sum += ((2.0 * ma * mb + c1) * (2.0 * cov + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2));
+            let v = ((2.0 * ma * mb + c1) * (2.0 * cov + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2));
+            let w = weight(va.max(0.0).sqrt() + vb.max(0.0).sqrt(), (ma - mb).abs());
+            sum += v * w;
+            n_w += w;
             n += 1;
             x += 4;
         }
         y += 4;
     }
-    if n == 0 { 1.0 } else { sum / n as f64 }
+    if n == 0 || n_w == 0.0 { 1.0 } else { sum / n_w }
+}
+
+/// How much a window counts. Empty space (flat and equal in both pages) counts little, so a page
+/// that is mostly white cannot score high just because the source is mostly white too: what
+/// matters is whether the things on the page (text, media, bands, edges) are where they should be.
+fn weight(sd_sum: f64, mean_diff: f64) -> f64 {
+    0.1 + 0.9 * ((sd_sum + mean_diff) / 24.0).min(1.0)
 }
 
 /// Mean colour agreement over blocks of `block` px (at analysis scale).
@@ -103,6 +116,19 @@ fn color_agreement(a: &RgbImage, b: &RgbImage, block: u32) -> f64 {
         }
         (r / n, g / n, bl / n)
     };
+    let sd = |img: &RgbImage, x0: u32, y0: u32| {
+        let (mut s1, mut s2, mut n) = (0.0, 0.0, 0.0);
+        for y in y0..(y0 + block).min(h) {
+            for x in x0..(x0 + block).min(w) {
+                let p = img.get_pixel(x, y);
+                let l = (p[0] as f64 + p[1] as f64 + p[2] as f64) / 3.0;
+                s1 += l;
+                s2 += l * l;
+                n += 1.0;
+            }
+        }
+        (s2 / n - (s1 / n).powi(2)).max(0.0).sqrt()
+    };
     let (mut sum, mut n) = (0.0, 0.0);
     let mut y = 0;
     while y < h {
@@ -110,11 +136,12 @@ fn color_agreement(a: &RgbImage, b: &RgbImage, block: u32) -> f64 {
         while x < w {
             let (ra, ga, ba) = mean(a, x, y);
             let (rb, gb, bb) = mean(b, x, y);
+            let w = weight(sd(a, x, y) + sd(b, x, y), ((ra + ga + ba) - (rb + gb + bb)).abs() / 3.0);
             // Redmean distance, 0..~765; 150 apart (e.g. mid grey vs white) counts as no match.
             let rm = (ra + rb) / 2.0;
             let d = (((512.0 + rm) * (ra - rb).powi(2)) / 256.0 + 4.0 * (ga - gb).powi(2) + ((767.0 - rm) * (ba - bb).powi(2)) / 256.0).sqrt();
-            sum += (1.0 - d / 150.0).max(0.0);
-            n += 1.0;
+            sum += (1.0 - d / 150.0).max(0.0) * w;
+            n += w;
             x += block;
         }
         y += block;

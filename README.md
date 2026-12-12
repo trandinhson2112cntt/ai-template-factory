@@ -170,6 +170,7 @@ The generated page keeps the source **layout** with **new content**: no text, lo
 
 - `layout`: SSIM of both pages blurred to ~12 px detail: where the dark/light masses, bands, headings, cards and media sit. Different words in the same place still match; a missing hero or a band in the wrong place does not.
 - `color`: colour agreement over 96 x 96 px blocks.
+- Empty space counts little: areas that are flat and equal in both pages get a low weight, so a mostly white page cannot score high just because the source is mostly white too.
 - `score = (layout + color) / 2`, in percent; `above_fold` is the same on the first 900 px; `detail` is plain SSIM at 4 px, for reference (it stays lower by design because the words and photos differ).
 
 ```bash
