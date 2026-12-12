@@ -244,6 +244,12 @@
                           ],
                           "additionalProperties": false
                         },
+                        "lists": {
+                          "description": "content_list: number of list cards (rows are dealt into them)",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
                         "overlay": {
                           "description": "Header drawn over the next section's photo/video (transparent, absolute at wide size)",
                           "type": "boolean"
@@ -681,6 +687,28 @@
                     },
                     "legal": {
                       "type": "string"
+                    },
+                    "code": {
+                      "description": "A code sample card (developer pages); renders where media would",
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "tabs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
                     },
                     "background": {
                       "description": "Full-bleed media behind the whole section (photo or video hero); text sits on top",

@@ -126,7 +126,7 @@ export function ContentList({ section }: SectionProps) {
   const cols = section.layout.columns;
   const multi = Math.max(cols.compact, cols.regular, cols.wide) > 1;
   // With several columns, deal rows into one card per column (like a dashboard of lists).
-  const groups = multi ? Math.max(1, cols.wide) : 1;
+  const groups = section.layout.measured?.lists ?? (multi ? Math.max(1, cols.wide) : 1);
   const perGroup = Math.ceil(items.length / groups);
   return (
     <SectionShell section={section}>

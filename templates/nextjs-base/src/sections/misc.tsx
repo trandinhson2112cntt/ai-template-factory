@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check } from "lucide-react";
-import { Actions, Body, FieldInput, FieldsForm, Icon, LinkButton, MediaBox, SectionHeading, SectionShell, gridCols } from "@/components/blocks";
+import { Actions, Body, CodeCard, FieldInput, FieldsForm, Icon, LinkButton, MediaBox, SectionHeading, SectionShell, gridCols } from "@/components/blocks";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -151,9 +151,9 @@ export function FormSection({ section }: SectionProps) {
 
 export function RichContent({ section }: SectionProps) {
   const c = section.content;
-  const split = !!c.media && section.layout.alignment === "split";
+  const split = (!!c.media || !!c.code) && section.layout.alignment === "split";
   const m = section.layout.measured;
-  const media = c.media && <MediaBox media={c.media} />;
+  const media = c.media ? <MediaBox media={c.media} /> : c.code ? <CodeCard code={c.code} /> : null;
   return (
     <SectionShell section={section} innerClassName={split ? "md:grid md:grid-cols-2 md:items-center" : undefined}>
       {m?.media_first && media}

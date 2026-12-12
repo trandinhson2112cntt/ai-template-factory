@@ -85,7 +85,8 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
   const social: Link[] = [];
 
   for (const slot of s.content_slots) {
-    const name = slot.name.toLowerCase();
+    // "hero_title", "section_title", "footer_legal" -> "title", "title", "legal".
+    const name = slot.name.toLowerCase().replace(/^(hero|section|page|main|header|footer|nav|card|panel|block)_(?=[a-z])/, "");
     const ph = slot.placeholder;
     const m = ITEM_PREFIX.exec(name);
     const numberedItem = NUMBERED_ITEM.exec(name);
@@ -104,6 +105,12 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
       social.push({ label: ph, href: "#", icon: ph.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "") });
       continue;
     }
+    if (/code/.test(name) && !/(language|lang|copy|label|caption|title)/.test(name) && (slot.kind === "text" || slot.kind === "rich_text")) {
+      c.code = { ...c.code, text: ph };
+      continue;
+    }
+    if (/code_?(language|lang)/.test(name)) { c.code = { text: "", ...c.code, language: ph }; continue; }
+    if (/^tabs?_?\d+$/.test(name)) { (c.code ??= { text: "" }).tabs = [...(c.code.tabs ?? []), ph]; continue; }
     if (numberedItem) {
       const i = Number(numberedItem[2]) - 1;
       (numbered_[i] ??= []).push({ key: itemField(numberedItem[3], slot.kind), slot });
@@ -112,7 +119,8 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
     if (m) { itemSlots.push({ key: itemField(m[2], slot.kind), slot }); continue; }
     switch (slot.kind) {
       case "logo":
-        c.brand = { name: ph, logo: { alt: ph } };
+        // Only the section's own brand; partner / sponsor / client logos are not the brand.
+        if (!/(partner|sponsor|client|customer|press|investor|backer)/.test(name) && !c.brand) c.brand = { name: ph, logo: { alt: ph } };
         break;
       case "image":
       case "video":

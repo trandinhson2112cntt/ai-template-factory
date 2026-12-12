@@ -64,6 +64,11 @@ export const SectionContent = z.object({
   items: z.array(Item).optional(),
   fields: z.array(Field).optional(),
   legal: z.string().optional(),
+  code: z.object({
+    text: z.string(),
+    language: z.string().optional(),
+    tabs: z.array(z.string()).optional(),
+  }).optional().describe("A code sample card (developer pages); renders where media would"),
   background: Media.optional().describe("Full-bleed media behind the whole section (photo or video hero); text sits on top"),
 });
 
@@ -93,6 +98,7 @@ export const Layout = z.object({
       width: z.number().int().min(0),
       text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     }).optional().describe("The section's content sits in a coloured card of this width"),
+    lists: z.number().int().min(1).max(12).optional().describe("content_list: number of list cards (rows are dealt into them)"),
     overlay: z.boolean().optional().describe("Header drawn over the next section's photo/video (transparent, absolute at wide size)"),
     fixed: z.boolean().optional().describe("Bar-like section: exact height at wide size, content centred"),
     item_background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Background of repeated items (cards)"),

@@ -311,3 +311,25 @@ export function FieldsForm({ fields, submit, className }: { fields: Field[]; sub
 export function ItemLink({ item, children, className }: { item: Item; children: React.ReactNode; className?: string }) {
   return item.href ? <a href={item.href} className={cn("hover:underline", className)}>{children}</a> : <span className={className}>{children}</span>;
 }
+
+/** Code sample card: optional tabs, numbered lines, language label. */
+export function CodeCard({ code, className }: { code: NonNullable<Section["content"]["code"]>; className?: string }) {
+  const lines = (code.text || "// example").split("\n");
+  return (
+    <div data-slot="code" className={cn("w-full overflow-hidden rounded-lg border bg-card text-left text-card-foreground shadow-1", className)}>
+      {!!code.tabs?.length && (
+        <div className="flex gap-1 overflow-x-auto border-b px-3">
+          {code.tabs.map((t, i) => (
+            <span key={i} className={cn("whitespace-nowrap px-3 py-2 type-small font-semibold", i === 0 ? "border-b-2 border-primary text-primary" : "text-muted-foreground")}>{t}</span>
+          ))}
+        </div>
+      )}
+      <pre className="overflow-x-auto p-4 font-mono text-sm leading-6">
+        {lines.map((l, i) => (
+          <div key={i} className="flex gap-4"><span className="w-6 shrink-0 text-right text-muted-foreground/60 select-none">{i + 1}</span><code>{l}</code></div>
+        ))}
+      </pre>
+      {code.language && <div className="border-t px-4 py-2 type-caption text-muted-foreground">{code.language}</div>}
+    </div>
+  );
+}

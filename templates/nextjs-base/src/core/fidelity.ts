@@ -38,6 +38,12 @@ export function nearestColorToken(hex: string, tokens: IrDesignTokens, max = 36)
   return best ? `color.${best[0]}` : null;
 }
 
+function median(xs: number[]): number {
+  if (!xs.length) return 0;
+  const a = [...xs].sort((p, q) => p - q);
+  return a[Math.floor(a.length / 2)];
+}
+
 /** Resize an item list to n, reusing the last items' shape (new copy stays the AI's). */
 function fitItems(items: Item[] | undefined, n: number): Item[] | undefined {
   if (!items?.length || n < 2 || items.length === n) return items;
@@ -152,7 +158,15 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   // Same number of cards / items as the source.
   const groupOk = !!f.group && Math.min(...f.group.items.map((i) => i.w)) >= Math.max(...f.group.items.map((i) => i.w)) * 0.6;
   if (!groupOk) f = { ...f, group: null, counts: { ...f.counts, cards: 0 } };
-  if (f.group && f.counts.cards >= 2 && s.role !== "footer" && s.role !== "navigation") {
+  // Lists of rows (a column of links / entries per card): keep the number of lists AND rows.
+  const rowsPer = f.group
+    ? median(f.group.items.map((it) => f.buttons.filter((b) => !b.icon_only && b.x >= it.x - 2 && b.x < it.x + it.w && b.y >= it.y - 2 && b.y < it.y + it.h).length))
+    : 0;
+  if (f.group && f.counts.cards >= 2 && rowsPer >= 3 && s.role !== "footer" && s.role !== "navigation") {
+    measured.lists = f.counts.cards;
+    if (s.role !== "content_list" && s.role !== "data_table") s.role = "content_list";
+    c.items = fitItems(c.items, f.counts.cards * Math.min(rowsPer, 12));
+  } else if (f.group && f.counts.cards >= 2 && s.role !== "footer" && s.role !== "navigation") {
     c.items = fitItems(c.items, f.counts.cards);
   }
 
@@ -176,7 +190,7 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   const itemBg = cssColorToHex(f.group?.item_bg);
   if (itemBg && s.role !== "navigation" && s.role !== "footer") measured.item_background = itemBg;
   if (f.group && f.group.w > 0) measured.content_width = Math.round(f.group.w);
-  if (f.group && s.role !== "footer" && s.role !== "navigation") {
+  if (f.group && s.role !== "footer" && s.role !== "navigation" && !measured.lists) {
     const hs = f.group.items.map((it) => it.h).sort((a, b) => a - b);
     measured.item_height = Math.round(hs[Math.floor(hs.length / 2)]);
   }

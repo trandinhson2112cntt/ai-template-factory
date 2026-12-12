@@ -1,5 +1,5 @@
 import { ArrowUpRight, Search } from "lucide-react";
-import { Actions, FieldInput, MediaBox, SectionHeading, SectionShell } from "@/components/blocks";
+import { Actions, CodeCard, FieldInput, MediaBox, SectionHeading, SectionShell } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import type { Item, Section } from "@/core/site";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ function HeroCards({ items, onCover }: { items: Item[]; onCover: boolean }) {
 export default function Hero({ section, site }: SectionProps) {
   const c = section.content;
   if (c.background) return <CoverHero section={section} site={site} />;
-  const split = !!c.media && section.layout.alignment !== "center";
+  const split = (!!c.media || !!c.code) && section.layout.alignment !== "center";
   const search = c.fields?.find((f) => f.type === "search");
   const center = section.layout.alignment === "center";
   const m = section.layout.measured;
@@ -63,7 +63,8 @@ export default function Hero({ section, site }: SectionProps) {
           {!search && <Actions actions={c.actions} className={center && !split ? "justify-center" : undefined} />}
         </div>
         {c.media && <MediaBox media={c.media} className="shadow-2" />}
-        {!!c.items?.length && <HeroCards items={c.items} onCover={false} />}
+        {!c.media && c.code && <CodeCard code={c.code} />}
+        {!!c.items?.length && !split && <HeroCards items={c.items} onCover={false} />}
       </div>
     </SectionShell>
   );
