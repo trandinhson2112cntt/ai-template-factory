@@ -215,6 +215,39 @@
                           "minimum": 0,
                           "maximum": 9007199254740991
                         },
+                        "panel": {
+                          "description": "The section's content sits in a coloured card of this width",
+                          "type": "object",
+                          "properties": {
+                            "background": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "radius": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "width": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "text": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            }
+                          },
+                          "required": [
+                            "background",
+                            "radius",
+                            "width"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "overlay": {
+                          "description": "Header drawn over the next section's photo/video (transparent, absolute at wide size)",
+                          "type": "boolean"
+                        },
                         "fixed": {
                           "description": "Bar-like section: exact height at wide size, content centred",
                           "type": "boolean"

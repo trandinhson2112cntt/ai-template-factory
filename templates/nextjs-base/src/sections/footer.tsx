@@ -1,4 +1,4 @@
-import { Actions, Icon, SectionShell, gridCols } from "@/components/blocks";
+import { Actions, Icon, SectionShell, gridCols, hasIcon } from "@/components/blocks";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { SectionProps } from "./types";
@@ -38,7 +38,13 @@ export default function Footer({ section, site }: SectionProps) {
             <div className="flex gap-4">
               {(c.links ?? []).map((l, i) => (
                 <a key={i} href={l.href} aria-label={l.label} className="type-small text-muted-foreground hover:text-current">
-                  {l.icon ? <Icon name={l.icon} className="size-5" /> : l.label}
+                  {hasIcon(l.icon) ? (
+                    <Icon name={l.icon} className="size-5" />
+                  ) : l.icon ? (
+                    <span className="flex size-8 items-center justify-center rounded-full border border-current/40 type-caption uppercase">{l.label.slice(0, 1)}</span>
+                  ) : (
+                    l.label
+                  )}
                 </a>
               ))}
             </div>

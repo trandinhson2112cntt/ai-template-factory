@@ -99,7 +99,7 @@ fn edge_background(img: &DynamicImage, y: u32, h: u32) -> Option<String> {
 /// Facts for every normalised section, in order.
 pub fn facts(layout: &Value, boxes: &[SectionBox], img: Option<&DynamicImage>, page_w: f64) -> Vec<Value> {
     let arr = |k: &str| layout[k].as_array().cloned().unwrap_or_default();
-    let (texts, buttons, media, inputs, groups) = (arr("texts"), arr("buttons"), arr("media"), arr("inputs"), arr("groups"));
+    let (texts, buttons, media, inputs, groups, panels) = (arr("texts"), arr("buttons"), arr("media"), arr("inputs"), arr("groups"), arr("panels"));
     let page_end = boxes.last().map(|b| b.y + b.h).unwrap_or(0);
     boxes
         .iter()
@@ -114,6 +114,16 @@ pub fn facts(layout: &Value, boxes: &[SectionBox], img: Option<&DynamicImage>, p
             let bs = pick(&buttons);
             let mut ms = pick(&media);
             let is_ = pick(&inputs);
+            // Biggest panel fully inside the section.
+            let panel = panels
+                .iter()
+                .filter(|p| num(p, "y") >= y0 - 2.0 && num(p, "y") + num(p, "h") <= y1 + 2.0)
+                .max_by(|a, b| (num(a, "w") * num(a, "h")).total_cmp(&(num(b, "w") * num(b, "h"))))
+                .map(|p| {
+                    let mut p = rel(p, y0);
+                    p["bg"] = json!(p["bg"].as_str().and_then(color::parse).map(|c| c.hex()));
+                    p
+                });
             // Media: drop tiny icons; add the colour grid for photo-like media.
             ms.retain(|m| m["kind"] != "icon");
             if let Some(img) = img {
@@ -137,6 +147,11 @@ pub fn facts(layout: &Value, boxes: &[SectionBox], img: Option<&DynamicImage>, p
                 .iter()
                 .filter(|g| center_in(g, y0, y1) && num(g, "h") <= b.h as f64 + 4.0)
                 .filter(|g| g["items"].as_array().map_or(0, |a| a.len()) >= 2)
+                .filter(|g| {
+                    let ws: Vec<f64> = g["items"].as_array().unwrap().iter().map(|i| num(i, "w")).collect();
+                    let (mn, mx) = ws.iter().fold((f64::MAX, 0.0f64), |(a, b), w| (a.min(*w), b.max(*w)));
+                    mn >= mx * 0.6
+                })
                 .filter(|g| !g["nav"].as_bool().unwrap_or(false) || b.h < 220)
                 .max_by(|a, b| {
                     let score = |g: &Value| num(g, "w") * num(g, "h") * (g["items"].as_array().map_or(0, |a| a.len()) as f64).sqrt();
@@ -152,7 +167,19 @@ pub fn facts(layout: &Value, boxes: &[SectionBox], img: Option<&DynamicImage>, p
                     g
                 });
             let largest_text = ts.iter().max_by(|a, b| num(a, "size").total_cmp(&num(b, "size"))).cloned();
-            let text_color = largest_text.as_ref().and_then(|t| t["color"].as_str()).and_then(color::parse).map(|c| c.hex());
+            // Main text colour: among the biggest texts (>= 80% of the largest size), the colour with most characters.
+            let max_size = largest_text.as_ref().map(|t| num(t, "size")).unwrap_or(0.0);
+            let mut votes: Vec<(String, f64)> = Vec::new();
+            for t in ts.iter().filter(|t| num(t, "size") >= max_size * 0.8) {
+                if let Some(c) = t["color"].as_str().and_then(color::parse).filter(|c| c.a > 0.5) {
+                    let w = num(t, "chars").max(1.0) * num(t, "size");
+                    match votes.iter_mut().find(|(h, _)| *h == c.hex()) {
+                        Some(v) => v.1 += w,
+                        None => votes.push((c.hex(), w)),
+                    }
+                }
+            }
+            let text_color = votes.into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).map(|(h, _)| h);
             let nav_links: Vec<&Value> = bs
                 .iter()
                 .filter(|x| !x["card"].as_bool().unwrap_or(false) && !x["icon_only"].as_bool().unwrap_or(false))
@@ -171,6 +198,7 @@ pub fn facts(layout: &Value, boxes: &[SectionBox], img: Option<&DynamicImage>, p
                 "media": ms,
                 "inputs": is_,
                 "group": best_group,
+                "panel": panel,
                 "counts": {
                     "texts": ts.len(),
                     "links": nav_links.len(),

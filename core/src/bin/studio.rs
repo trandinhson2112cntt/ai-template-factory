@@ -8,6 +8,7 @@
 //!   studio prepare <crawl_dir>   re-run only the Rust step on an existing crawl
 //!   studio project new (--ir <file> | --url <url>) --name <name>
 //!   studio project score <id> [--source <png>]   similarity of the generated site to the source page
+//!   studio refacts <analysis.json> <crawl_dir> [--out f]   re-attach layout facts to an analysis (no AI call)
 //!   studio similarity <source.png> <generated.png> [--diff out.png]
 //!   studio project list | show <id> | export <id> [--static] | copy <id> --brief "..." [--lang vi]
 use anyhow::{bail, Result};
@@ -78,6 +79,21 @@ fn main() -> Result<()> {
             let p = pipeline::prepare(&dir, &mut r)?;
             eprintln!("payload: {}", p.display());
             println!("{}", serde_json::to_string_pretty(&r)?);
+        }
+        Some("refacts") => {
+            // studio refacts <analysis.json> <crawl_dir> [--out new.json]: re-run the Rust prepare on a crawl and
+            // put its layout facts into an existing analysis, without a new AI call (for tuning the template).
+            let (Some(a), Some(d)) = (args.get(1), args.get(2)) else { bail!("usage: studio refacts <analysis.json> <crawl_dir> [--out file]") };
+            let mut ir: serde_json::Value = serde_json::from_slice(&std::fs::read(a)?)?;
+            let mut r = Report::default();
+            let payload_path = pipeline::prepare(std::path::Path::new(d), &mut r)?;
+            let payload: serde_json::Value = serde_json::from_slice(&std::fs::read(payload_path)?)?;
+            pipeline::attach_layout(&mut ir, &payload);
+            let text = serde_json::to_string_pretty(&ir)?;
+            match value("--out") {
+                Some(o) => std::fs::write(o, text)?,
+                None => println!("{text}"),
+            }
         }
         Some("similarity") => {
             let (a, b) = (args.get(1), args.get(2));

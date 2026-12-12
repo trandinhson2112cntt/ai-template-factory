@@ -57,8 +57,13 @@ export function TopBar({ section, site, links, actions, search }: { section: Sec
 
 export default function Navigation({ section, site }: SectionProps) {
   const sticky = section.variant === "sticky";
+  const overlay = section.layout.measured?.overlay;
   return (
-    <SectionShell section={section} as="header" className={sticky ? "sticky top-0 z-40 backdrop-blur" : undefined}>
+    <SectionShell
+      section={section}
+      as="header"
+      className={cn(sticky && !overlay && "sticky top-0 z-40 backdrop-blur", overlay && "lg:absolute lg:inset-x-0 lg:z-30 lg:bg-transparent")}
+    >
       <TopBar section={section} site={site} links={section.content.links} actions={section.content.actions} search={section.content.fields?.find((f) => f.type === "search")} />
     </SectionShell>
   );

@@ -3,7 +3,7 @@
 // same role, same layout), and its content_slots become placeholder content.
 // The AI generator then rewrites copy, picks variants or adds custom sections on
 // top of this baseline instead of starting from a blank page.
-import type { IrAnimation, IrContentSlot, IrNode, IrSection, SectionRole, UiIr } from "./ir.ts";
+import type { IrAnimation, IrContentSlot, IrNode, IrSection, LayoutFacts, SectionRole, UiIr } from "./ir.ts";
 import { applyLayoutFacts } from "./fidelity.ts";
 import { type Item, type Link, type Motion, type Section, type SectionContent, type Site, SITE_VERSION } from "./site.ts";
 
@@ -26,7 +26,7 @@ function itemField(suffix: string, kind: IrContentSlot["kind"]): ItemKey {
   if (/^(period|interval)$/.test(suffix)) return "period";
   if (/^(quote|review)$/.test(suffix)) return "quote";
   if (/^(author|by|person)$/.test(suffix)) return "author";
-  if (/^(role|position|company)$/.test(suffix)) return "eyebrow";
+  if (/^(role|position|company|tagline|kicker|eyebrow|overline)$/.test(suffix)) return "eyebrow";
   if (/^(image|photo|avatar|thumbnail|logo|media)$/.test(suffix) || kind === "image" || kind === "logo") return "media";
   if (/^(icon)$/.test(suffix) || kind === "icon") return "icon";
   if (/^(link|cta|action|href|url)$/.test(suffix) || kind === "link") return "cta";
@@ -81,6 +81,8 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
   const actions: Link[] = [];
   const groupTitles: string[] = [];
   const numbered_: { key: ItemKey; slot: IrContentSlot }[][] = []; // item_1_title, item_2_title...
+  const footerCols: Item[] = []; // col_1_title, col_1_link_1...
+  const social: Link[] = [];
 
   for (const slot of s.content_slots) {
     const name = slot.name.toLowerCase();
@@ -88,6 +90,20 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
     const m = ITEM_PREFIX.exec(name);
     const numberedItem = NUMBERED_ITEM.exec(name);
     if (name === "group_title" || name === "column_title") { groupTitles.push(ph); continue; }
+    // A headline split into one slot per line: one title with line breaks.
+    if (/^(hero_|title_|headline_|heading_|slogan_)?line_?\d+$/.test(name)) { c.title = c.title ? `${c.title}\n${ph}` : ph; continue; }
+    // Footer columns: col_2_title, col_2_link_3.
+    const col = /^col(?:umn)?_(\d+)_(title|heading|link_?\d*)$/.exec(name);
+    if (col) {
+      const g = (footerCols[Number(col[1]) - 1] ??= { links: [] });
+      if (/^(title|heading)$/.test(col[2])) g.title = ph;
+      else g.links!.push({ label: ph, href: "#" });
+      continue;
+    }
+    if (/^social(_link)?_?\d*$/.test(name) || (slot.kind === "icon" && /social|facebook|instagram|linkedin|youtube|twitter|tiktok/.test(name + ph))) {
+      social.push({ label: ph, href: "#", icon: ph.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "") });
+      continue;
+    }
     if (numberedItem) {
       const i = Number(numberedItem[2]) - 1;
       (numbered_[i] ??= []).push({ key: itemField(numberedItem[3], slot.kind), slot });
@@ -127,6 +143,7 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
         else if (/^(title|heading|headline|page_title|section_title)$/.test(name) && !c.title) c.title = ph;
         else if (/^(subtitle|subheading|tagline|lead|description|intro|summary)/.test(name) && !c.subtitle) c.subtitle = ph;
         else if (/^(legal|copyright)/.test(name)) c.legal = ph;
+        else if (/^(paragraph|body|copy|text|content)(_|$)/.test(name) && c.title) c.body = c.body ? `${c.body}\n\n${ph}` : ph;
         else if (!c.title) c.title = ph;
         else if (!c.subtitle) c.subtitle = ph;
         else c.body = c.body ? `${c.body}\n\n${ph}` : ph;
@@ -148,7 +165,11 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
 
   // Items
   const roleNeedsItems = DEFAULT_ITEMS[s.role] !== undefined;
-  if (s.role === "footer" && (groupTitles.length || links.length)) {
+  if (footerCols.length) {
+    c.items = footerCols.filter(Boolean);
+    const rest = [...social, ...links];
+    if (rest.length) c.links = rest;
+  } else if (s.role === "footer" && (groupTitles.length || links.length)) {
     // Footer: column groups of links, plus a bottom row of social links.
     const social = links.filter((l, i) => /social/.test(linkSlotNames[i]));
     const groupLinks = links.filter((l, i) => !/social/.test(linkSlotNames[i]));
@@ -201,6 +222,7 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
       });
     }
   }
+  if (social.length && !footerCols.length) c.links = [...(c.links ?? []), ...social];
   const { description: _description, ...layout } = s.layout;
   return {
     id: `${screenId}-${s.index}-${s.role.replace(/_/g, "-")}`,
@@ -219,6 +241,49 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
   };
 }
 
+/** How well a section role fits measured facts (to catch an AI that shifted indexes). */
+function roleFit(role: SectionRole, f: LayoutFacts | undefined, last: boolean): number {
+  if (!f) return -1;
+  const c = f.counts;
+  switch (role) {
+    case "navigation": return c.links >= 3 || c.dropdowns > 0 ? 2 : f.h < 160 ? 1 : -1;
+    case "hero": return f.cover || (f.largest_text?.size ?? 0) >= 48 ? 2 : 0;
+    case "footer": return last || c.links >= 6 ? 2 : 0;
+    case "call_to_action": return f.h <= 100 ? 1 : 0;
+    default: return f.h < 120 ? -1 : 0.5;
+  }
+}
+
+/** Apply layout facts (first screen only), matched by index, shifted by -1/+1 when that fits the roles much better. */
+function withFacts(ir: UiIr, screenIndex: number, sections: IrSection[], screenId: string): Section[] {
+  const facts = screenIndex === 0 ? ir.source?.layout?.sections ?? [] : [];
+  const byIndex = new Map(facts.map((f) => [f.index, f]));
+  const lastIndex = Math.max(...facts.map((f) => f.index), -1);
+  let offset = 0;
+  if (facts.length) {
+    const fit = (o: number) => sections.reduce((sum, s) => sum + roleFit(s.role, byIndex.get(s.index + o), s.index + o === lastIndex), 0);
+    for (const o of [-1, 1]) if (fit(o) > fit(offset) + 1.5) offset = o;
+  }
+  const out = sections.map((s, j) => {
+    const base = sectionFromIr(screenId, s);
+    const f = byIndex.get(s.index + offset);
+    return f ? applyLayoutFacts(base, f, ir.design_tokens, { first: j === 0 }) : base;
+  });
+  // A transparent header drawn over the next section's photo/video: overlay it.
+  out.forEach((s, j) => {
+    const f = byIndex.get(sections[j].index + offset);
+    const next = byIndex.get(sections[j].index + offset + 1);
+    if (s.role === "navigation" && f && !f.background && next?.cover && next.cover.y < 0 && out[j + 1]) {
+      s.layout.measured = { ...s.layout.measured, overlay: true };
+      s.layout.background = { ...s.layout.background, kind: "none", token: "" };
+      const m = out[j + 1].layout.measured ?? {};
+      const lift = Math.round(-next.cover.y);
+      out[j + 1].layout.measured = { ...m, height: (m.height ?? next.h) + lift, pad_top: (m.pad_top ?? 0) + lift, title_top: m.title_top !== undefined ? m.title_top + lift : undefined };
+    }
+  });
+  return out;
+}
+
 export function siteFromIr(ir: UiIr, name?: string): Site {
   return {
     version: SITE_VERSION,
@@ -233,12 +298,7 @@ export function siteFromIr(ir: UiIr, name?: string): Site {
       path: i === 0 ? "/" : `/${sc.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
       title: sc.name,
       description: i === 0 ? ir.app.summary : undefined,
-      sections: [...sc.sections].sort((a, b) => a.index - b.index).map((s, j) => {
-        const base = sectionFromIr(sc.id, s);
-        // Layout facts are measured on the first (crawled) screen only.
-        const facts = i === 0 ? ir.source?.layout?.sections.find((f) => f.index === s.index) : undefined;
-        return facts ? applyLayoutFacts(base, facts, ir.design_tokens, { first: j === 0 }) : base;
-      }),
+      sections: withFacts(ir, i, [...sc.sections].sort((a, b) => a.index - b.index), sc.id),
     })),
     plugins: [],
   };

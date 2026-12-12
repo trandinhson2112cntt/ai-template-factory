@@ -30,7 +30,8 @@ export function extractLayoutInPage({ maxH }) {
     return ancestorsVisible(el);
   };
   const transparent = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
-  const BLOCK = new Set(["block", "flex", "grid", "list-item", "table", "flow-root", "table-cell", "inline-block", "inline-flex"]);
+  // inline-block is NOT a stop: split-text animations wrap every letter or word in one.
+  const BLOCK = new Set(["block", "flex", "grid", "list-item", "table", "flow-root", "table-cell"]);
   const INLINE_TAGS = new Set(["span", "strong", "em", "b", "i", "small", "sup", "sub", "br", "mark", "abbr", "time", "code", "u"]);
   const SKIP = new Set(["script", "style", "noscript", "template", "svg", "path", "head", "iframe", "select", "option"]);
   const inNav = (el) => !!el.closest("nav,header,[role=navigation],[role=banner]");
@@ -46,7 +47,7 @@ export function extractLayoutInPage({ maxH }) {
     let holder = el;
     while (holder.parentElement && holder.parentElement !== document.body) {
       const t = holder.tagName.toLowerCase();
-      if (t === "a" || t === "button") break;
+      if (t === "a" || t === "button" || /^h[1-6]$/.test(t)) break;
       if (BLOCK.has(getComputedStyle(holder).display) && !INLINE_TAGS.has(t)) break;
       holder = holder.parentElement;
     }
@@ -132,6 +133,9 @@ export function extractLayoutInPage({ maxH }) {
     const kids = [...el.children].filter((c) => sig(c) === best).map((c) => [c, c.getBoundingClientRect()])
       .filter(([c, r]) => r.width >= 60 && r.height >= 30 && visible(c, r) && clean(c.innerText));
     if (kids.length < 2) continue;
+    // Repeated items look alike: similar width (a big card next to a small link is not a group).
+    const ws = kids.map(([, kr]) => kr.width).sort((a, b) => a - b);
+    if (ws[0] < ws[ws.length - 1] * 0.6) continue;
     const cs = getComputedStyle(kids[0][0]);
     groups.push({
       ...box(el.getBoundingClientRect()), nav: inNav(el),
@@ -142,5 +146,16 @@ export function extractLayoutInPage({ maxH }) {
     });
   }
 
-  return { texts, buttons, media, inputs, groups };
+  // Panels: big boxes with their own opaque background inside a section (dark cards, tinted
+  // blocks). Skips <body>/<html> and boxes as wide as the page (those are section bands).
+  const panels = [];
+  for (const el of all) {
+    const cs = getComputedStyle(el);
+    if (transparent(cs.backgroundColor)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < vw * 0.35 || r.width > vw * 0.95 || r.height < 160 || !visible(el, r)) continue;
+    panels.push({ ...box(r), bg: cs.backgroundColor, radius: parseFloat(cs.borderTopLeftRadius) || 0 });
+  }
+
+  return { texts, buttons, media, inputs, groups, panels };
 }

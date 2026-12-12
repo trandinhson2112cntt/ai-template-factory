@@ -85,7 +85,7 @@ function CoverHero({ section, site }: SectionProps) {
         {c.eyebrow && <p className="type-small font-semibold uppercase tracking-wider">{c.eyebrow}</p>}
         {c.title && (
           <h1
-            className={cn("max-w-4xl text-balance type-h1 md:type-display", m?.title_size && "lg:text-[length:var(--title-size)] lg:leading-[0.88]", m?.title_width && "lg:max-w-[var(--title-w)]")}
+            className={cn("max-w-4xl whitespace-pre-line text-balance type-h1 md:type-display", m?.title_size && "lg:text-[length:var(--title-size)] lg:leading-[0.88]", m?.title_width && "lg:max-w-[var(--title-w)]")}
             style={m?.title_size ? {
               ["--title-size" as string]: `${m.title_size}px`,
               ...(m.title_width ? { ["--title-w" as string]: `${m.title_width + 8}px` } : {}),

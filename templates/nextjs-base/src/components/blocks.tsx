@@ -101,6 +101,9 @@ export function SectionShell({
         ...(m?.background ? { backgroundColor: m.background, color: m.text ?? onColorCss(m.background) } : {}),
         ...(m?.text ? { color: m.text } : {}),
         ...(m?.height ? { ["--section-min-h" as string]: `${m.height}px` } : {}),
+        ...(m?.panel
+          ? { ["--panel-bg" as string]: m.panel.background, ["--panel-r" as string]: `${m.panel.radius}px`, ["--panel-w" as string]: `${m.panel.width}px`, ["--panel-fg" as string]: m.panel.text ?? onColor(m.panel.background) }
+          : {}),
         ...(m?.item_background ? { ["--item-bg" as string]: m.item_background } : {}),
         ...(m?.gap_after ? { ["--section-gap-after" as string]: `${m.gap_after}px` } : {}),
         ...(m?.item_height ? { ["--item-min-h" as string]: `${m.item_height}px` } : {}),
@@ -118,6 +121,7 @@ export function SectionShell({
         className={cn(
           "mx-auto flex w-full flex-col gap-[var(--section-gap)] px-5 md:px-8",
           cover && "flex-1",
+          m?.panel && "lg:max-w-[var(--panel-w)] lg:rounded-[var(--panel-r)] lg:bg-[var(--panel-bg)] lg:p-[var(--space-8)] lg:text-[var(--panel-fg)] overflow-hidden",
           WIDTH[layout.width],
           layout.alignment === "center" && "items-center text-center",
           innerClassName,
@@ -130,6 +134,12 @@ export function SectionShell({
 }
 
 /* ---------- content ---------- */
+
+export function hasIcon(name?: string): boolean {
+  if (!name) return false;
+  const key = name.replace(/(^|[-_ ])(\w)/g, (_, __, c: string) => c.toUpperCase()) as keyof typeof icons;
+  return !!icons[key];
+}
 
 export function Icon({ name, ...props }: { name?: string } & LucideProps) {
   if (!name) return null;
@@ -172,7 +182,7 @@ export function SectionHeading({
       {title && (
         <H
           style={sized}
-          className={cn(level === 1 ? "type-h1 md:type-display" : "type-h2", "text-balance", titleSize && "lg:text-[length:var(--title-size)]", titleSize && titleWidth && "lg:max-w-[var(--title-w)]", titleSize && titleSize > 64 && "lg:leading-[0.9]")}
+          className={cn(level === 1 ? "type-h1 md:type-display" : "type-h2", "whitespace-pre-line text-balance", titleSize && "lg:text-[length:var(--title-size)]", titleSize && titleWidth && "lg:max-w-[var(--title-w)]", titleSize && titleSize > 64 && "lg:leading-[0.9]")}
         >
           {title}
         </H>

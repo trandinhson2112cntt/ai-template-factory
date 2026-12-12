@@ -87,6 +87,13 @@ export const Layout = z.object({
     title_size: z.number().min(8).max(240).optional().describe("Largest heading size at wide size, px"),
     title_weight: z.number().int().min(100).max(1000).optional(),
     content_width: z.number().int().min(0).optional().describe("Width of the content block at wide size, px"),
+    panel: z.object({
+      background: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      radius: z.number().min(0),
+      width: z.number().int().min(0),
+      text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    }).optional().describe("The section's content sits in a coloured card of this width"),
+    overlay: z.boolean().optional().describe("Header drawn over the next section's photo/video (transparent, absolute at wide size)"),
     fixed: z.boolean().optional().describe("Bar-like section: exact height at wide size, content centred"),
     item_background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Background of repeated items (cards)"),
     pad_top: z.number().int().min(0).optional().describe("Space from the section top to its first element, px"),

@@ -19,7 +19,9 @@ Rules:
 - Sizes are logical pixels at 1x. Shadows as numbers.
 - Ground every token in the measured data. Pick colour roles from the measured palette; only add a colour not in it if a screenshot clearly shows it, and say so in notes.
 - Give columns for compact (phone), regular (tablet) and wide (desktop). The screenshots are wide; infer compact/regular the way a good designer would.
-- One section per screenshot, same order and index. Merge or split only if a screenshot clearly holds two unrelated sections or a fragment; explain in that section's notes.
+- One section per screenshot, same order, and "index" MUST equal the screenshot's "Section N" number (the layout facts are matched by it). Do not add sections for things that are only visible in hero frames.
+- A multi-line headline is ONE "title" slot; put line breaks in it as "\n" (never one slot per line).
+- One section per screenshot Merge or split only if a screenshot clearly holds two unrelated sections or a fragment; explain in that section's notes.
 - Content slots say WHAT goes where, filled with NEW copy: realistic text for a similar but different organisation, in the page's language, about as long as the source text (the layout facts give character counts). Never copy the source's brand name, logo text, slogans or sentences, and never write meta placeholders such as "Brand logo", "Short bold brand promise" or "About 1".
 - Keep the structure countable: one slot per visible navigation link or menu ("nav_link_1", "nav_link_2"...), per button ("primary_action", "secondary_action", "login_action"...) and per repeated item field ("item_1_title", "item_1_description", "item_2_title"...), so the rebuilt page has exactly as many links, buttons and cards as the layout facts say. A thin bar above the navigation (announcement / notice) is its own section with role "call_to_action" and name starting with "Announcement bar".
 - Layout facts per section are measured (positions, sizes, counts, a full-bleed photo or video behind the content). Follow them over your visual guess: a full-bleed photo/video behind text means background.kind "image" and the text sits on it.

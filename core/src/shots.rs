@@ -66,7 +66,9 @@ pub fn normalize(mut boxes: Vec<SectionBox>, page_h: u32) -> Vec<SectionBox> {
             b.h -= cursor - b.y;
             b.y = cursor;
         }
-        if b.y > cursor + 120 {
+        // A bar above the first detected block (often a fixed announcement bar) is its own section.
+        let min_gap = if cursor == 0 { 32 } else { 120 };
+        if b.y > cursor + min_gap {
             out.push(SectionBox { index: 0, tag: "gap".into(), y: cursor, h: b.y - cursor, heading: None });
         }
         cursor = b.y + b.h;

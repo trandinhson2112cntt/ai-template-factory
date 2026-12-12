@@ -53,8 +53,32 @@ function buttonStyles(f: LayoutFacts): Link["variant"][] {
     .map((b) => (b.filled ? "primary" : b.bordered ? "outline" : "ghost"));
 }
 
-export function applyLayoutFacts(section: Section, f: LayoutFacts, tokens: IrDesignTokens, opts: { first?: boolean } = {}): Section {
+/** Text colour inside a panel: the colour with most characters among texts in its box. */
+function textOnPanel(f: LayoutFacts, p: { x: number; y: number; w: number; h: number }): string | undefined {
+  const votes = new Map<string, number>();
+  for (const t of f.texts) {
+    if (t.x < p.x || t.x > p.x + p.w || t.y < p.y || t.y > p.y + p.h || t.link) continue;
+    const hex = cssColorToHex(t.color);
+    if (hex) votes.set(hex, (votes.get(hex) ?? 0) + t.chars);
+  }
+  return [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+/** Among the biggest texts (>= 80% of the largest size), the colour with the most characters. */
+export function mainTextColor(f: LayoutFacts): string | undefined {
+  const max = Math.max(0, ...f.texts.map((t) => t.size));
+  const votes = new Map<string, number>();
+  for (const t of f.texts) {
+    if (t.size < max * 0.8) continue;
+    const hex = cssColorToHex(t.color);
+    if (hex) votes.set(hex, (votes.get(hex) ?? 0) + Math.max(1, t.chars) * t.size);
+  }
+  return [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: IrDesignTokens, opts: { first?: boolean } = {}): Section {
   const s: Section = structuredClone(section);
+  let f = facts;
   const c = s.content;
   const measured: NonNullable<Section["layout"]["measured"]> = { height: Math.round(f.h) };
   // Bars (announcement, header) keep their exact height; content is centred in them.
@@ -80,11 +104,16 @@ export function applyLayoutFacts(section: Section, f: LayoutFacts, tokens: IrDes
       measured.background = f.background.toLowerCase();
     }
   }
-  if (f.text_color && HEX.test(f.text_color) && !nearestColorToken(f.text_color, tokens, 24)) measured.text = f.text_color.toLowerCase();
-  if (f.largest_text && f.largest_text.size >= 28) {
-    measured.title_size = Math.round(f.largest_text.size);
-    measured.title_weight = Math.round(f.largest_text.weight / 100) * 100 || undefined;
-    measured.title_width = Math.round(f.largest_text.w);
+  const textColor = mainTextColor(f) ?? f.text_color ?? undefined;
+  if (textColor && HEX.test(textColor) && !nearestColorToken(textColor, tokens, 24)) measured.text = textColor.toLowerCase();
+  // The title box: the widest heading at (about) the largest size; split-letter headlines report
+  // one box per letter, so prefer a real heading element when there is one.
+  const maxSize = Math.max(0, ...f.texts.map((t) => t.size));
+  const titleBox = [...f.texts].filter((t) => t.size >= maxSize * 0.8).sort((a, b) => (b.heading ? 1 : 0) - (a.heading ? 1 : 0) || b.w - a.w)[0] ?? f.largest_text;
+  if (titleBox && titleBox.size >= 28) {
+    measured.title_size = Math.round(titleBox.size);
+    measured.title_weight = Math.round(titleBox.weight / 100) * 100 || undefined;
+    measured.title_width = Math.round(titleBox.w);
   }
 
   // Full-bleed photo/video behind the content: keep it as a background slot with the source's tones.
@@ -94,7 +123,10 @@ export function applyLayoutFacts(section: Section, f: LayoutFacts, tokens: IrDes
     if (c.media && !c.media.src) delete c.media; // the AI's "hero image" slot is this background
     s.layout.background = { ...s.layout.background, kind: "image" };
     s.layout.width = "full_bleed";
-    if (f.text_color && HEX.test(f.text_color)) measured.text = f.text_color.toLowerCase();
+    // Text on a photo/video: light on dark footage, dark on light footage.
+    const tones = (f.cover.colors ?? []).map((x) => hexToRgb(x)).filter(Boolean) as [number, number, number][];
+    const lum = tones.length ? tones.reduce((a, [r, g, b]) => a + (0.299 * r + 0.587 * g + 0.114 * b) / 255, 0) / tones.length : 0.3;
+    measured.text = lum < 0.6 ? "#ffffff" : (textColor ?? "#111111").toLowerCase();
   } else {
     // A single large photo in the section: give its placeholder the source's tones and shape.
     const photo = f.media
@@ -111,7 +143,15 @@ export function applyLayoutFacts(section: Section, f: LayoutFacts, tokens: IrDes
     }
   }
 
+  // A big coloured card inside the section (dark panel with text, image + text card).
+  const panelBg = f.panel?.bg && HEX.test(f.panel.bg) ? f.panel.bg.toLowerCase() : undefined;
+  if (f.panel && panelBg && f.panel.w >= 500 && !f.cover && s.role !== "footer" && s.role !== "navigation" && panelBg !== (f.background ?? "").toLowerCase()) {
+    measured.panel = { background: panelBg, radius: Math.round(f.panel.radius), width: Math.round(f.panel.w), text: textOnPanel(f, f.panel) };
+  }
+
   // Same number of cards / items as the source.
+  const groupOk = !!f.group && Math.min(...f.group.items.map((i) => i.w)) >= Math.max(...f.group.items.map((i) => i.w)) * 0.6;
+  if (!groupOk) f = { ...f, group: null, counts: { ...f.counts, cards: 0 } };
   if (f.group && f.counts.cards >= 2 && s.role !== "footer" && s.role !== "navigation") {
     c.items = fitItems(c.items, f.counts.cards);
   }
@@ -149,8 +189,18 @@ export function applyLayoutFacts(section: Section, f: LayoutFacts, tokens: IrDes
       s.layout.columns = { compact: Math.min(s.layout.columns.compact, 2), regular: Math.min(Math.max(s.layout.columns.regular, 2), wide), wide };
     }
   }
+  // Footer link columns: headings on one row.
+  if (s.role === "footer") {
+    const heads = f.texts.filter((t) => (t.heading > 0 || t.weight >= 600) && !t.link);
+    const row = heads.length ? heads.filter((t) => Math.abs(t.y - heads[0].y) < 12) : [];
+    const cols = (c.items?.length ?? 0) || row.length;
+    if (row.length >= 2 && cols >= 2) {
+      const wide = Math.min(6, cols);
+      s.layout.columns = { compact: 2, regular: Math.min(3, wide), wide };
+    }
+  }
   // Where the main heading sits in a tall band (a cover hero puts it near the top, not centred).
-  if (f.largest_text && f.h > 500) measured.title_top = Math.max(0, Math.round(f.largest_text.y));
+  if (titleBox && f.h > 500) measured.title_top = Math.max(0, Math.round(titleBox.y));
   s.layout.measured = measured;
   return s;
 }

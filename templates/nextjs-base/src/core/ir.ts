@@ -124,6 +124,7 @@ export interface LayoutFacts {
   buttons: (LayoutBox & { chars: number; icon_only: boolean; card?: boolean; has_media?: boolean; button: boolean; filled: boolean; bordered?: boolean; bg: string | null; color: string; radius: number; nav: boolean; dropdown: boolean })[];
   media: (LayoutBox & { kind: "image" | "video" | "canvas" | "logo"; colors?: string[]; radius: number; nav: boolean })[];
   inputs: (LayoutBox & { type: string; radius: number; border: string | null; nav: boolean })[];
+  panel?: (LayoutBox & { bg: string | null; radius: number }) | null;
   group: (LayoutBox & { items: LayoutBox[]; item_bg: string | null; item_radius: number; item_blur: boolean }) | null;
   counts: { texts: number; links: number; dropdowns: number; buttons: number; filled_buttons: number; media: number; inputs: number; cards: number };
 }
