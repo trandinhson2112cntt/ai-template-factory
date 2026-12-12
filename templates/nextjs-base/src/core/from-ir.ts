@@ -83,6 +83,7 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
   const numbered_: { key: ItemKey; slot: IrContentSlot }[][] = []; // item_1_title, item_2_title...
   const footerCols: Item[] = []; // col_1_title, col_1_link_1...
   const social: Link[] = [];
+  const lists: { title?: string; rows: Item[] }[] = [];
 
   for (const slot of s.content_slots) {
     // "hero_title", "section_title", "footer_legal" -> "title", "title", "legal".
@@ -111,6 +112,19 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
     }
     if (/code_?(language|lang)/.test(name)) { c.code = { text: "", ...c.code, language: ph }; continue; }
     if (/^tabs?_?\d+$/.test(name)) { (c.code ??= { text: "" }).tabs = [...(c.code.tabs ?? []), ph]; continue; }
+    // Several ranked lists: list_2_title + list_2_items ("10 items: name / description / meta").
+    const list = /^list_?(\d+)_(title|heading|name|items|rows|entries)$/.exec(name);
+    if (list) {
+      const L = (lists[Number(list[1]) - 1] ??= { rows: [] });
+      if (/^(title|heading|name)$/.test(list[2])) L.title = ph;
+      else {
+        const m2 = /^(\d+)\s*items?\s*:\s*(.*)$/i.exec(ph);
+        const n = Math.min(12, Number(m2?.[1] ?? 5));
+        const [t, d, v] = (m2?.[2] ?? ph).split(/\s+\/\s+/);
+        L.rows = Array.from({ length: n }, (_, k) => ({ title: k ? `${t}-${k + 1}` : t, ...(d ? { description: d } : {}), ...(v ? { value: v } : {}) }));
+      }
+      continue;
+    }
     if (numberedItem) {
       const i = Number(numberedItem[2]) - 1;
       (numbered_[i] ??= []).push({ key: itemField(numberedItem[3], slot.kind), slot });
@@ -173,7 +187,9 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
 
   // Items
   const roleNeedsItems = DEFAULT_ITEMS[s.role] !== undefined;
-  if (footerCols.length) {
+  if (lists.length) {
+    c.items = lists.filter(Boolean).flatMap((L) => L.rows.map((r, k) => (k === 0 && L.title ? { ...r, group: L.title } : r)));
+  } else if (footerCols.length) {
     c.items = footerCols.filter(Boolean);
     const rest = [...social, ...links];
     if (rest.length) c.links = rest;

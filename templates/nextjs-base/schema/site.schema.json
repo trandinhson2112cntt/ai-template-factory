@@ -634,6 +634,10 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "group": {
+                            "description": "Starts a new titled list (content_list with several lists)",
+                            "type": "string"
                           }
                         },
                         "additionalProperties": false

@@ -165,7 +165,8 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   if (f.group && f.counts.cards >= 2 && rowsPer >= 3 && s.role !== "footer" && s.role !== "navigation") {
     measured.lists = f.counts.cards;
     if (s.role !== "content_list" && s.role !== "data_table") s.role = "content_list";
-    c.items = fitItems(c.items, f.counts.cards * Math.min(rowsPer, 12));
+    // Lists already built per list (list_N_items) keep their own rows.
+    if (!c.items?.some((it) => it.group)) c.items = fitItems(c.items, f.counts.cards * Math.min(rowsPer, 12));
   } else if (f.group && f.counts.cards >= 2 && s.role !== "footer" && s.role !== "navigation") {
     c.items = fitItems(c.items, f.counts.cards);
   }

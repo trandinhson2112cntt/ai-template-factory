@@ -50,6 +50,7 @@ export const Item = z.object({
   cta: Link.optional(),
   highlighted: z.boolean().optional(),
   links: z.array(Link).optional().describe("Footer link groups, nav dropdowns"),
+  group: z.string().optional().describe("Starts a new titled list (content_list with several lists)"),
 });
 
 export const SectionContent = z.object({
