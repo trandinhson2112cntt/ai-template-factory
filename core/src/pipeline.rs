@@ -137,7 +137,8 @@ pub fn run(url: &str, opt: &Options) -> Result<Report> {
     // 1. Crawl (cached 24h)
     let t = Instant::now();
     let cached = if opt.refresh { None } else { cache.get_crawl(url, 24 * 3600)? };
-    if cached.is_some() && run_dir.join("screenshot.png").exists() {
+    // Crawls from before layout facts existed (no layout.json) are taken again.
+    if cached.is_some() && run_dir.join("screenshot.png").exists() && run_dir.join("layout.json").exists() {
         report.crawl_cached = true;
     } else {
         let sc = sidecar.get_or_insert(Sidecar::spawn(&opt.node, &opt.sidecar_dir)?);
