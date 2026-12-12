@@ -1,11 +1,10 @@
 // Send the Rust-prepared payload (section crops + measured tokens + shrunk DOM)
 // to Claude and get back validated JSON: sections + semantic design tokens.
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import fs from "node:fs/promises";
 import { AnalysisSchema, IR_VERSION } from "./schema.mjs";
+import { generate, MODEL } from "./llm.mjs";
 
-export const MODEL = process.env.STUDIO_MODEL || "claude-opus-5-5";
+export { MODEL };
 
 const SYSTEM = `You analyse a screen of an existing app or website and describe it as a PLATFORM-NEUTRAL UI model, so that code generators can rebuild a screen with the SAME STRUCTURE AND STYLE but NEW CONTENT on any platform: web (Next.js), iOS, Android or Flutter.
 
@@ -25,10 +24,8 @@ Rules:
 - Motion: fill design_tokens.motion from the measured durations/easings. Fill each section's "animations" ONLY from what was observed in that section's motion data, the page-wide hovers that apply to its elements (cards, buttons), or visible differences between hero frames. Never invent motion; use [] when nothing was observed. Map reveal effects 1:1 (fade_up stays fade_up), infinite translateX loops on logo rows are "marquee", gentle infinite translateY is "float", hover translateY/shadow is "lift", hover shadow/glow only is "glow".
 - Keep strings short. No markdown.`;
 
-export async function analyze({ apiKey, payloadPath, effort = "medium" }) {
+export async function analyze({ apiKey, provider = "auto", payloadPath, effort = "medium" }) {
   const payload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
-  const client = new Anthropic(apiKey ? { apiKey } : {});
-
   const content = [];
   for (const s of payload.sections) {
     content.push({ type: "text", text: `Section ${s.index} (y=${s.y}px, h=${s.h}px, tag=<${s.tag}>${s.heading ? `, heading="${s.heading}"` : ""})${s.motion_observed ? `\nmotion_observed: ${JSON.stringify(s.motion_observed)}` : ""}` });
@@ -66,33 +63,19 @@ Return the analysis JSON.`,
   });
 
   const started = Date.now();
-  const response = await client.beta.messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    system: SYSTEM,
-    thinking: { type: "adaptive" },
-    output_config: { effort, format: betaZodOutputFormat(AnalysisSchema) },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    messages: [{ role: "user", content }],
-  });
-
-  if (response.stop_reason === "refusal") {
-    throw new Error(`Claude declined: ${JSON.stringify(response.stop_details)}`);
-  }
-  if (response.stop_reason === "max_tokens") throw new Error("Output hit max_tokens; raise it or shrink the schema");
-  if (!response.parsed_output) throw new Error("Claude returned no parseable JSON");
+  const response = await generate({ provider, apiKey, system: SYSTEM, content, schema: AnalysisSchema, effort, maxTokens: 16000 });
 
   // Wrap with provenance so generators know what they are reading.
   const ir = {
     ir_version: IR_VERSION,
     source: { platform: "web", url: payload.meta.url, viewport: payload.meta.viewport ?? "1440x900", captured_at: new Date().toISOString() },
-    ...response.parsed_output,
+    ...response.data,
   };
   return {
     analysis: ir,
     usage: response.usage,
     model: response.model,
+    provider: response.provider,
     ms: Date.now() - started,
   };
 }

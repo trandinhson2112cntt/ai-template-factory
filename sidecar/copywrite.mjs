@@ -1,10 +1,8 @@
 // AI copywriting: replace the IR placeholders in site.json with real copy for the user's product.
 // Claude returns only TEXT for existing slots (same sections, same number of actions/items),
 // so the layout from the reference site can never be broken by this step.
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { MODEL } from "./analyze.mjs";
+import { generate } from "./llm.mjs";
 
 const Str = z.string().nullable();
 const ItemCopy = z.object({
@@ -83,23 +81,11 @@ export function mergeCopy(site, patch) {
   return next;
 }
 
-export async function rewriteCopy({ apiKey, site, brief, language, effort = "low" }) {
-  const client = new Anthropic(apiKey ? { apiKey } : {});
-  const response = await client.beta.messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    system: SYSTEM,
-    thinking: { type: "adaptive" },
-    output_config: { effort, format: betaZodOutputFormat(CopyPatch) },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    messages: [{
-      role: "user",
-      content: `Product brief from the user:\n<brief>\n${brief}\n</brief>\n\nLanguage: ${language || site.meta.language}\n\nCurrent page (placeholders):\n<sections>\n${JSON.stringify(outline(site))}\n</sections>`,
-    }],
-  });
-  if (response.stop_reason === "refusal") throw new Error(`Claude declined: ${JSON.stringify(response.stop_details)}`);
-  if (response.stop_reason === "max_tokens") throw new Error("Copy hit max_tokens");
-  if (!response.parsed_output) throw new Error("Claude returned no parseable copy");
-  return { site: mergeCopy(site, response.parsed_output), usage: response.usage };
+export async function rewriteCopy({ apiKey, provider = "auto", site, brief, language, effort = "low" }) {
+  const content = [{
+    type: "text",
+    text: `Product brief from the user:\n<brief>\n${brief}\n</brief>\n\nLanguage: ${language || site.meta.language}\n\nCurrent page (placeholders):\n<sections>\n${JSON.stringify(outline(site))}\n</sections>`,
+  }];
+  const r = await generate({ provider, apiKey, system: SYSTEM, content, schema: CopyPatch, effort, maxTokens: 16000 });
+  return { site: mergeCopy(site, r.data), usage: r.usage, provider: r.provider };
 }

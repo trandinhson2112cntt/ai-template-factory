@@ -57,7 +57,10 @@ Requirements: Node 20+, Rust stable, Google Chrome installed (the sidecar drives
 
 ```bash
 npm install          # npm workspaces: spec/ + sidecar/
-# API key: stored in the OS keychain
+# AI: no setup needed if Claude Code (`claude`) or Cursor Agent (`cursor-agent`) is installed and signed in.
+cargo run -p studio-core --bin studio -- llm             # what is detected, which one will be used
+cargo run -p studio-core --bin studio -- llm use auto    # or claude-code | cursor-agent | api-key
+# Last resort, an API key in the OS keychain:
 printf '%s' "sk-ant-..." | cargo run -p studio-core --bin studio -- key set
 # or just: export ANTHROPIC_API_KEY=...
 
@@ -69,13 +72,30 @@ cargo run -p ai-template-studio      # run from src-tauri/ so it finds ../sideca
 # check UI IR / TemplateSpec files (shape + cross references)
 npm run spec:validate -- samples/crates-io.ui-ir.sample.json samples/roastery-shop.template-spec.json
 npm run spec:test
+npm run sidecar:test   # LLM provider layer, against fake claude / cursor-agent CLIs
 ```
 
-Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_DATA_DIR`, `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
+Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_LLM_PROVIDER` (overrides the saved choice), `STUDIO_CLAUDE_BIN` / `STUDIO_CURSOR_BIN` (CLI paths if not auto-found), `STUDIO_CLAUDE_CODE_MODEL`, `STUDIO_CURSOR_MODEL`, `STUDIO_CURSOR_ARGS` (extra flags for `cursor-agent`), `STUDIO_DATA_DIR`, `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
 
 Outputs per URL in `runs/<slug>/`: `screenshot.png`, `page.html`, `styles.json`, `sections.json`, `sections/*.jpg`, `payload.json` (what goes to Claude), `analysis.json` (UI IR).
 
-## Claude call
+## LLM providers
+
+All AI steps (Analyze, AI write) go through `sidecar/llm.mjs`. On the user's machine it uses, in this order:
+
+| Provider | How it is called | Notes |
+|---|---|---|
+| **Claude Code** (`claude`) | `claude -p --input-format stream-json --output-format stream-json --json-schema … --tools "" --system-prompt-file …` in a temp folder | Uses the user's own Claude login. Same system prompt, same images (sent as content blocks), schema enforced by the CLI, then re-validated with zod. Tools and MCP servers are off: it only generates. |
+| **Cursor Agent** (`cursor-agent`) | `cursor-agent -p --output-format json "Read ./PROMPT.md …"` in a temp folder holding `PROMPT.md` + image files | No schema flag, so the JSON Schema is in the prompt; the reply is parsed and validated with zod, with one retry on invalid output. Best effort: quality depends on the Cursor model. |
+| **Anthropic API key** | Anthropic SDK, `messages.parse` (the original path) | Keychain key or `ANTHROPIC_API_KEY`. Last resort. |
+
+"Auto" (default) skips providers that are not installed or not signed in (`claude auth status`, `cursor-agent status`) and, if a call fails (usage limit, bad output), falls through to the next one. The choice is stored in `<data_dir>/settings.json` and set from the **AI** badge in the app header (or `studio llm use …`). The result reports which provider was used (`report.provider`, `rewrite_copy().provider`).
+
+The CLIs are looked up in `PATH`, the usual install folders (`~/.local/bin`, `~/.claude/local`, Homebrew…) and the login shell, because an app opened from the Dock does not get the shell `PATH`.
+
+Using a personal Claude plan through Claude Code is meant for running the app on your own machine. A version shipped to other users should use their own API key (or Bedrock/Vertex), not the developer's plan.
+
+## Claude call (API key path)
 
 `sidecar/analyze.mjs`: `claude-opus-5-5`, adaptive thinking, effort `medium` (configurable), structured output validated by the zod schema (`messages.parse`), server-side refusal fallback (`fallbacks: "default"`). Input = section JPEGs + measured tokens + DOM outline. The prompt tells Claude to pick token roles only from measured values and to paraphrase content (no copied text, logos, brand names).
 
@@ -162,8 +182,9 @@ backends/keystone-commerce/                  Keystone 8 + Postgres + Stripe test
 6. **Very long pages** are capped at 16,000 px.
 7. **Keychain on Linux** needs a Secret Service (GNOME Keyring/KWallet); falls back to `ANTHROPIC_API_KEY`.
 8. **Copyright:** the IR stores structure and paraphrased placeholders only; screenshots stay local.
-9. **MVP not yet tested with a real API key.** Crawl, motion capture, preview, editor and both exports were tested locally; the Claude calls (analysis and copy rewrite) were tested against a mock of the Messages API only.
-10. **First-run install** of the runtime needs network and ~615 MB; to ship, pre-build `node_modules` into the installer or use a smaller runtime.
-11. **Static export** uses absolute `/_next/` paths, so it must be served from the domain root (opening `index.html` from disk shows no styles).
-12. **Stripe not called for real here.** api.stripe.com is blocked in the build environment: Checkout creation is tested with a stubbed client, webhooks with real Stripe signatures (`generateTestHeaderString`) against the running backend. First thing with a test key: one real checkout + `stripe listen`.
-13. **Commerce gaps (next):** no shipping/tax, no customer accounts, no refunds from the admin (done in Stripe), product images are URLs (R2 upload later), stock can go below zero if two people pay for the last item at the same moment.
+9. **Claude Code / Cursor Agent providers tested against fake CLIs only** (same protocol, see `sidecar/test/fixtures`); flags were checked against the real `claude` 2.1.346, which accepts them. Cursor's CLI flags (`-p --output-format json`) are from its docs, not a live run.
+10. **MVP not yet tested with a real API key.** Crawl, motion capture, preview, editor and both exports were tested locally; the Claude calls (analysis and copy rewrite) were tested against a mock of the Messages API only.
+11. **First-run install** of the runtime needs network and ~615 MB; to ship, pre-build `node_modules` into the installer or use a smaller runtime.
+12. **Static export** uses absolute `/_next/` paths, so it must be served from the domain root (opening `index.html` from disk shows no styles).
+13. **Stripe not called for real here.** api.stripe.com is blocked in the build environment: Checkout creation is tested with a stubbed client, webhooks with real Stripe signatures (`generateTestHeaderString`) against the running backend. First thing with a test key: one real checkout + `stripe listen`.
+14. **Commerce gaps (next):** no shipping/tax, no customer accounts, no refunds from the admin (done in Stripe), product images are URLs (R2 upload later), stock can go below zero if two people pay for the last item at the same moment.

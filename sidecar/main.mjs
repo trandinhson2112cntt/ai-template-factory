@@ -4,11 +4,13 @@
 //   node main.mjs crawl <url> <outDir>        one-shot crawl
 //   node main.mjs analyze <payload.json>      one-shot analysis (key from ANTHROPIC_API_KEY)
 //   node main.mjs schema                      print the JSON Schema sent to Claude
+//   node main.mjs llm                         which LLM providers (Claude Code, Cursor Agent, API key) are usable
 import readline from "node:readline";
 import { crawl } from "./crawl.mjs";
 import { analyze } from "./analyze.mjs";
 import * as studio from "./studio.mjs";
 import { rewriteCopy } from "./copywrite.mjs";
+import * as llm from "./llm.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
 
@@ -16,7 +18,8 @@ async function handle(req) {
   switch (req.cmd) {
     case "ping": return { pong: true };
     case "crawl": return crawl(req.url, req.outDir, { headless: req.headless });
-    case "analyze": return analyze({ apiKey: req.apiKey, payloadPath: req.payloadPath, effort: req.effort });
+    case "analyze": return analyze({ apiKey: req.apiKey, provider: req.provider, payloadPath: req.payloadPath, effort: req.effort });
+    case "llm.detect": return llm.detect({ apiKey: req.apiKey, provider: req.provider, refresh: req.refresh });
     // MVP project runtime (see studio.mjs)
     case "runtime.ensure": return studio.ensureRuntime(req);
     case "project.applyIr": return studio.applyIr(req);
@@ -48,12 +51,14 @@ if (cmd === "serve") {
 } else if (cmd === "crawl") {
   console.log(JSON.stringify(await handle({ cmd, url: args[0], outDir: args[1] }), null, 2));
 } else if (cmd === "analyze") {
-  console.log(JSON.stringify(await handle({ cmd, payloadPath: args[0] }), null, 2));
+  console.log(JSON.stringify(await handle({ cmd, payloadPath: args[0], provider: process.env.STUDIO_LLM_PROVIDER }), null, 2));
+} else if (cmd === "llm") {
+  console.log(JSON.stringify(await llm.detect({ provider: process.env.STUDIO_LLM_PROVIDER || "auto", refresh: true }), null, 2));
 } else if (cmd === "schema") {
   const { betaZodOutputFormat } = await import("@anthropic-ai/sdk/helpers/beta/zod");
   const { AnalysisSchema } = await import("./schema.mjs");
   console.log(JSON.stringify(betaZodOutputFormat(AnalysisSchema).schema, null, 2));
 } else {
-  console.error("usage: main.mjs serve | crawl <url> <outDir> | analyze <payload.json> | schema");
+  console.error("usage: main.mjs serve | crawl <url> <outDir> | analyze <payload.json> | schema | llm");
   process.exit(2);
 }

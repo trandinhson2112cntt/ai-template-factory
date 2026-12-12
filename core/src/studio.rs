@@ -10,7 +10,7 @@
 //!
 //! Plugins (Cart, Admin...) live in the template (src/plugins/<id>/plugin.json). A plugin with a
 //! `backend` ships that folder from backends/ next to the site in the source export.
-use crate::{export, pipeline, secrets, sidecar::Sidecar};
+use crate::{export, llm, pipeline, secrets, sidecar::Sidecar};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -295,10 +295,23 @@ impl Studio {
         let site: Value = serde_json::from_slice(&std::fs::read(dir.join("site.json"))?)?;
         let key = secrets::get_api_key();
         let r = self.sidecar.call(json!({
-            "cmd": "project.rewriteCopy", "apiKey": key, "site": site, "brief": brief, "language": language,
+            "cmd": "project.rewriteCopy", "apiKey": key, "provider": llm::preference(&self.cfg.data_dir),
+            "site": site, "brief": brief, "language": language,
         }))?;
         self.save_site(id, &r["site"])?;
         Ok(r)
+    }
+
+    /// Installed / signed-in LLM providers, the saved choice, and which one a call would use now.
+    pub fn llm_status(&mut self, refresh: bool) -> Result<Value> {
+        self.sidecar.call(json!({
+            "cmd": "llm.detect", "apiKey": secrets::get_api_key(), "provider": llm::preference(&self.cfg.data_dir), "refresh": refresh,
+        }))
+    }
+
+    pub fn set_llm_provider(&mut self, provider: &str) -> Result<Value> {
+        llm::set_preference(&self.cfg.data_dir, provider)?;
+        self.llm_status(false)
     }
 
     fn exports_dir(&self) -> PathBuf {

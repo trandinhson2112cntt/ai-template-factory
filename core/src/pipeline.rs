@@ -1,5 +1,5 @@
 //! crawl (sidecar) -> prepare (Rust) -> analyze (sidecar -> Claude), with caching.
-use crate::{cache::Cache, dom, secrets, shots, sidecar::Sidecar, tokens};
+use crate::{cache::Cache, dom, llm, secrets, shots, sidecar::Sidecar, tokens};
 use anyhow::{Context, Result};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -36,6 +36,8 @@ pub struct Report {
     pub analyze_ms: Option<u128>,
     pub analysis_cached: bool,
     pub usage: Option<Value>,
+    /// Which LLM produced the analysis: claude-code, cursor-agent or api-key.
+    pub provider: Option<String>,
     pub analysis_path: Option<PathBuf>,
 }
 
@@ -155,12 +157,14 @@ pub fn run(url: &str, opt: &Options) -> Result<Report> {
             None => sidecar.insert(Sidecar::spawn(&opt.node, &opt.sidecar_dir)?),
         };
         let key_opt = secrets::get_api_key();
-        let res = sc.analyze(&payload_path, key_opt.as_deref(), &opt.effort).context("analysis failed")?;
+        let provider = llm::preference(&opt.data_dir);
+        let res = sc.analyze(&payload_path, key_opt.as_deref(), &provider, &opt.effort).context("analysis failed")?;
         cache.put_analysis(&key, url, &opt.model, &res.to_string())?;
         res
     };
     report.analyze_ms = Some(t.elapsed().as_millis());
     report.usage = Some(result["usage"].clone());
+    report.provider = result["provider"].as_str().map(String::from);
     std::fs::write(&analysis_path, serde_json::to_vec_pretty(&result["analysis"])?)?;
     report.analysis_path = Some(analysis_path);
     Ok(report)

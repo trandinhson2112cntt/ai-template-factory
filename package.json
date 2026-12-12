@@ -6,6 +6,7 @@
   "scripts": {
     "spec:export": "node spec/src/cli.mjs export",
     "spec:validate": "node spec/src/cli.mjs validate",
-    "spec:test": "node --test spec/test/*.test.mjs"
+    "spec:test": "node --test spec/test/*.test.mjs",
+    "sidecar:test": "node --test sidecar/test/*.test.mjs"
   }
 }
