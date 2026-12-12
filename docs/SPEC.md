@@ -80,6 +80,10 @@ npm run spec:export
 - Giá trị lấy từ dữ liệu crawl đo được (transition, keyframes, reveal khi cuộn, hover, khung hình hero). Claude không được tự thêm hiệu ứng không có trên trang gốc.
 - Generator web dùng CSS thuần. Generator mobile sau này ánh xạ cùng các giá trị này sang Reanimated / Flutter animations / SwiftUI.
 
+## Plugin (bước 5)
+
+UI IR và site.json không chứa logic nghiệp vụ. Section `product_grid`, `cart`, `product_detail`, `auth`, `data_table`... chỉ mô tả giao diện; plugin dựng sẵn thay thế chúng bằng component có logic (ví dụ plugin Cart thay `product_grid` bằng lưới có nút thêm vào giỏ). Plugin khai báo trong `src/plugins/<id>/plugin.json` của template, bật theo từng site qua `site.json` `plugins`. Phần `core/` của plugin không phụ thuộc web nên generator mobile dùng lại được.
+
 ## Quy ước phiên bản
 
 `spec_version` (hiện là `0.2`) và `ir_version` (hiện là `0.3`) tăng mỗi khi có thay đổi phá vỡ tương thích. Generator khai báo những phiên bản nó hỗ trợ.

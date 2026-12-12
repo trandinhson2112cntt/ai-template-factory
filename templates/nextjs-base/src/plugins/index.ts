@@ -1,11 +1,10 @@
-// Plugin registry. Add a plugin by importing it here; enable it for a site by
-// listing its id in site.json "plugins". Nothing is registered in the base template.
-//
-//   import cart from "./cart";
-//   const registry: TemplatePlugin[] = [cart];
+// Plugin registry. Registered plugins do nothing until a site lists their id in
+// site.json "plugins" (the Studio editor's Plugin tab does that).
 import type { TemplatePlugin } from "./types";
+import admin from "./admin";
+import cart from "./cart";
 
-const registry: TemplatePlugin[] = [];
+export const registry: TemplatePlugin[] = [cart, admin];
 
 export function enabledPlugins(ids: string[]): TemplatePlugin[] {
   const byId = new Map(registry.map((p) => [p.id, p]));

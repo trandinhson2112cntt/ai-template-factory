@@ -1,0 +1,8 @@
+{
+  "id": "admin",
+  "name": "Admin",
+  "description": "Trang quản trị sản phẩm, đơn hàng và tài khoản admin (Keystone Admin UI) trên backend dùng chung.",
+  "routes": [],
+  "backend": "keystone-commerce",
+  "env": []
+}

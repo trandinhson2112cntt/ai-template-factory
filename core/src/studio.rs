@@ -7,6 +7,9 @@
 //!   projects/<id>/tokens.css, theme.json   generated from ir.json by the template's apply-ir
 //!   runtime/nextjs-base/         one shared copy of the template with node_modules (preview + static build)
 //!   exports/                     zips
+//!
+//! Plugins (Cart, Admin...) live in the template (src/plugins/<id>/plugin.json). A plugin with a
+//! `backend` ships that folder from backends/ next to the site in the source export.
 use crate::{export, pipeline, secrets, sidecar::Sidecar};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -28,6 +31,23 @@ pub struct ProjectMeta {
     pub source_url: Option<String>,
     pub created_at: u64,
     pub updated_at: u64,
+    /// Commerce backend URL for the Cart plugin (NEXT_PUBLIC_STORE_API_URL), e.g. http://localhost:3000.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store_api_url: Option<String>,
+}
+
+/// src/plugins/<id>/plugin.json in the template.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct PluginInfo {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    #[serde(default)]
+    pub routes: Vec<String>,
+    #[serde(default)]
+    pub backend: Option<String>,
+    #[serde(default)]
+    pub env: Vec<String>,
 }
 
 pub struct StudioConfig {
@@ -158,6 +178,7 @@ impl Studio {
             source_url: source_url.or_else(|| ir["source"]["url"].as_str().map(String::from)),
             created_at: now(),
             updated_at: now(),
+            store_api_url: None,
         };
         std::fs::write(dir.join("project.json"), serde_json::to_vec_pretty(&meta)?)?;
         self.sidecar
@@ -189,14 +210,66 @@ impl Studio {
         let runtime = self.runtime()?;
         let dir = self.project_dir(id);
         self.sidecar.call(json!({ "cmd": "project.open", "runtimeDir": runtime, "projectDir": dir }))?;
+        let env = self.site_env(id)?;
         let preview = if with_preview {
-            Some(self.sidecar.call(json!({ "cmd": "preview.start", "runtimeDir": runtime, "port": self.cfg.preview_port }))?["url"].clone())
+            Some(self.sidecar.call(json!({ "cmd": "preview.start", "runtimeDir": runtime, "port": self.cfg.preview_port, "env": env }))?["url"].clone())
         } else {
             None
         };
         let ir: Value = serde_json::from_slice(&std::fs::read(dir.join("ir.json"))?)?;
         let site: Value = serde_json::from_slice(&std::fs::read(dir.join("site.json"))?)?;
-        Ok(json!({ "meta": self.meta(id)?, "site": site, "design_tokens": ir["design_tokens"], "preview_url": preview }))
+        Ok(json!({ "meta": self.meta(id)?, "site": site, "design_tokens": ir["design_tokens"], "preview_url": preview, "plugins": self.list_plugins()? }))
+    }
+
+    /// Build-time env for the site (only NEXT_PUBLIC_* reach the browser).
+    fn site_env(&self, id: &str) -> Result<Value> {
+        let m = self.meta(id)?;
+        Ok(match m.store_api_url.filter(|u| !u.is_empty()) {
+            Some(u) => json!({ "NEXT_PUBLIC_STORE_API_URL": u }),
+            None => json!({}),
+        })
+    }
+
+    pub fn backends_dir(&self) -> PathBuf {
+        if let Ok(d) = std::env::var("STUDIO_BACKENDS_DIR") {
+            return PathBuf::from(d);
+        }
+        self.cfg.template_dir.join("../../backends")
+    }
+
+    /// Plugins the template offers (src/plugins/*/plugin.json), sorted by id.
+    pub fn list_plugins(&self) -> Result<Vec<PluginInfo>> {
+        let mut out = Vec::new();
+        let dir = self.cfg.template_dir.join("src/plugins");
+        for e in std::fs::read_dir(&dir).with_context(|| format!("cannot read {}", dir.display()))? {
+            let p = e?.path().join("plugin.json");
+            if p.exists() {
+                out.push(serde_json::from_slice::<PluginInfo>(&std::fs::read(&p)?).with_context(|| format!("bad {}", p.display()))?);
+            }
+        }
+        out.sort_by(|a, b| a.id.cmp(&b.id));
+        Ok(out)
+    }
+
+    /// Turn plugins on/off for a project and set the store URL; restarts the preview when the URL changes.
+    pub fn set_plugins(&mut self, id: &str, plugins: &[String], store_api_url: Option<String>, with_preview: bool) -> Result<Value> {
+        let known: Vec<String> = self.list_plugins()?.into_iter().map(|p| p.id).collect();
+        if let Some(bad) = plugins.iter().find(|p| !known.contains(p)) {
+            bail!("unknown plugin '{bad}' (available: {})", known.join(", "));
+        }
+        if let Some(u) = store_api_url.as_deref().filter(|u| !u.is_empty()) {
+            if !(u.starts_with("http://") || u.starts_with("https://")) {
+                bail!("store URL must start with http:// or https://");
+            }
+        }
+        let dir = self.project_dir(id);
+        let mut site: Value = serde_json::from_slice(&std::fs::read(dir.join("site.json"))?)?;
+        site["plugins"] = json!(plugins);
+        self.save_site(id, &site)?;
+        let mut m = self.meta(id)?;
+        m.store_api_url = store_api_url.map(|u| u.trim().trim_end_matches('/').to_string()).filter(|u| !u.is_empty());
+        std::fs::write(dir.join("project.json"), serde_json::to_vec_pretty(&m)?)?;
+        self.open(id, with_preview)
     }
 
     pub fn save_site(&mut self, id: &str, site: &Value) -> Result<()> {
@@ -239,15 +312,58 @@ impl Studio {
         overlay.push(("studio/ir.json".into(), dir.join("ir.json")));
         overlay.push(("studio/project.json".into(), dir.join("project.json")));
         let dest = dest_dir.map(Path::to_path_buf).unwrap_or_else(|| self.exports_dir()).join(format!("{id}-nextjs.zip"));
-        export::zip_tree(&self.cfg.template_dir, id, &overlay, &dest)?;
+        let backends = self.enabled_backends(id)?;
+        if backends.is_empty() {
+            export::zip_tree(&self.cfg.template_dir, id, &overlay, &dest)?;
+            return Ok(dest);
+        }
+        // Site + backend(s): <id>/web, <id>/backend (one backend today, keystone-commerce).
+        let meta = self.meta(id)?;
+        let env_example = format!("NEXT_PUBLIC_STORE_API_URL={}\n", meta.store_api_url.as_deref().unwrap_or("http://localhost:3000"));
+        let tmp = std::env::temp_dir().join(format!("studio-export-{id}-{}", now()));
+        std::fs::create_dir_all(tmp.join("root"))?;
+        std::fs::write(tmp.join("web.env.example"), env_example)?;
+        std::fs::write(tmp.join("root/README.md"), export_readme(&meta.name, &backends))?;
+        let mut parts: Vec<(PathBuf, String, Vec<(String, PathBuf)>)> = Vec::new();
+        let mut web_overlay = overlay.clone();
+        web_overlay.push((".env.example".into(), tmp.join("web.env.example")));
+        parts.push((self.cfg.template_dir.clone(), format!("{id}/web"), web_overlay));
+        for b in &backends {
+            let src = self.backends_dir().join(b);
+            if !src.join("package.json").exists() {
+                bail!("plugin backend '{b}' not found at {}", src.display());
+            }
+            let name = if backends.len() == 1 { "backend".to_string() } else { format!("backend-{b}") };
+            parts.push((src, format!("{id}/{name}"), vec![]));
+        }
+        parts.push((tmp.join("root"), id.to_string(), vec![]));
+        let r = export::zip_trees(&parts, &dest);
+        let _ = std::fs::remove_dir_all(&tmp);
+        r?;
         Ok(dest)
+    }
+
+    /// Backends needed by the project's enabled plugins (deduplicated, e.g. cart + admin -> keystone-commerce).
+    pub fn enabled_backends(&self, id: &str) -> Result<Vec<String>> {
+        let site: Value = serde_json::from_slice(&std::fs::read(self.project_dir(id).join("site.json"))?)?;
+        let enabled: Vec<&str> = site["plugins"].as_array().map(|a| a.iter().filter_map(|v| v.as_str()).collect()).unwrap_or_default();
+        let mut out: Vec<String> = Vec::new();
+        for p in self.list_plugins()? {
+            if let Some(b) = p.backend.filter(|_| enabled.contains(&p.id.as_str())) {
+                if !out.contains(&b) {
+                    out.push(b);
+                }
+            }
+        }
+        Ok(out)
     }
 
     /// next build with static export, zipped: upload anywhere (Cloudflare Pages, Netlify, S3).
     pub fn export_static(&mut self, id: &str, dest_dir: Option<&Path>) -> Result<PathBuf> {
         let runtime = self.runtime()?;
         self.sidecar.call(json!({ "cmd": "project.open", "runtimeDir": runtime, "projectDir": self.project_dir(id) }))?;
-        let out = self.sidecar.call(json!({ "cmd": "export.static", "runtimeDir": runtime }))?;
+        let env = self.site_env(id)?;
+        let out = self.sidecar.call(json!({ "cmd": "export.static", "runtimeDir": runtime, "env": env }))?;
         let built = PathBuf::from(out["dir"].as_str().context("no export dir")?);
         let dest = dest_dir.map(Path::to_path_buf).unwrap_or_else(|| self.exports_dir()).join(format!("{id}-static.zip"));
         export::zip_tree(&built, id, &[], &dest)?;
@@ -258,4 +374,28 @@ impl Studio {
         self.sidecar.call(json!({ "cmd": "preview.stop" }))?;
         Ok(())
     }
+}
+
+fn export_readme(name: &str, backends: &[String]) -> String {
+    format!(
+        "# {name}\n\n\
+Generated by AI Template Studio. Plugins need a backend: {b}.\n\n\
+## 1. Backend (Keystone 8 + Postgres + Stripe test mode)\n\n\
+```bash\n\
+cd backend\n\
+cp .env.example .env        # DATABASE_URL, SESSION_SECRET, STRIPE_* (sk_test_...), STORE_ALLOWED_ORIGINS\n\
+npm install\n\
+npm run dev                 # Admin UI + API on http://localhost:3000\n\
+npm run seed -- ../web/src/content/site.json   # products from the generated product grid\n\
+```\n\n\
+Stripe webhook in dev: `stripe listen --forward-to localhost:3000/api/store/webhooks/stripe` and put the printed `whsec_...` in STRIPE_WEBHOOK_SECRET. \
+Without STRIPE_SECRET_KEY the backend shows a built-in test checkout page instead (never in production).\n\n\
+## 2. Site (Next.js)\n\n\
+```bash\n\
+cd web\n\
+cp .env.example .env.local  # NEXT_PUBLIC_STORE_API_URL = backend URL\n\
+npm install && npm run dev\n\
+```\n",
+        b = backends.join(", ")
+    )
 }

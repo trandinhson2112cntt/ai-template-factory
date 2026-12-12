@@ -73,7 +73,7 @@ async fn create_from_ir(app: tauri::AppHandle, ir: Option<Value>, sample: Option
     with_studio(app, move |s| {
         let ir = match (ir, sample.unwrap_or(false)) {
             (Some(ir), _) => ir,
-            (None, true) => serde_json::from_slice(&std::fs::read(s.cfg.template_dir.join("fixtures/motion.ui-ir.json"))?)?,
+            (None, true) => serde_json::from_slice(&std::fs::read(s.cfg.template_dir.join("fixtures/shop.ui-ir.json"))?)?,
             _ => anyhow::bail!("no IR given"),
         };
         Ok(json!({ "project": s.create_from_ir(&ir, &name, None)? }))
@@ -84,6 +84,11 @@ async fn create_from_ir(app: tauri::AppHandle, ir: Option<Value>, sample: Option
 #[tauri::command]
 async fn open_project(app: tauri::AppHandle, id: String) -> Result<Value, String> {
     with_studio(app, move |s| s.open(&id, true)).await
+}
+
+#[tauri::command]
+async fn set_plugins(app: tauri::AppHandle, id: String, plugins: Vec<String>, store_api_url: Option<String>) -> Result<Value, String> {
+    with_studio(app, move |s| s.set_plugins(&id, &plugins, store_api_url, true)).await
 }
 
 #[tauri::command]
@@ -116,7 +121,7 @@ fn main() {
         .manage(AppState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             save_api_key, has_api_key, init_runtime, list_projects, create_from_url, create_from_ir,
-            open_project, save_site, save_tokens, rewrite_copy, export_project
+            open_project, set_plugins, save_site, save_tokens, rewrite_copy, export_project
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
