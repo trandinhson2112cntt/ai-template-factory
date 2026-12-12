@@ -1,18 +1,13 @@
 {
-  "name": "sidecar",
+  "name": "@ai-template-factory/sidecar",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "scripts": {},
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "playwright-core": "^1.66.0",
-    "zod": "^4.6.7"
-  }
+    "zod": "^4.6.7",
+    "@ai-template-factory/spec": "*"
+  },
+  "private": true
 }

@@ -1,0 +1,2202 @@
+{
+  "spec_version": "0.2",
+  "id": "roastery_shop",
+  "name": "Roastery shop",
+  "description": "Sample TemplateSpec: style from crates.io, shop flow, coffee shop features.",
+  "status": "draft",
+  "targets": [
+    {
+      "platform": "web",
+      "generator": "nextjs-tailwind"
+    },
+    {
+      "platform": "ios",
+      "generator": "react-native-expo"
+    },
+    {
+      "platform": "android",
+      "generator": "react-native-expo"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ref_style",
+      "url": "https://crates.io",
+      "platform": "web",
+      "roles": [
+        "style"
+      ],
+      "note": "Màu ấm, card gọn",
+      "captured_at": "2026-12-12T04:35:00Z"
+    },
+    {
+      "id": "ref_flow",
+      "url": "https://shop.example.com",
+      "platform": "web",
+      "roles": [
+        "flow",
+        "feature"
+      ],
+      "note": "Luồng mua hàng",
+      "captured_at": null
+    }
+  ],
+  "style_guide": {
+    "name": "Warm Forest",
+    "summary": "Earthy, friendly utility look: deep forest green bands top and bottom, warm cream canvas, honey-yellow actions. Dense but calm lists on white cards with a soft warm shadow.",
+    "style_keywords": [
+      "warm",
+      "earthy",
+      "friendly",
+      "utilitarian",
+      "rounded"
+    ],
+    "color_scheme": {
+      "default": "light",
+      "supports_dark": true
+    },
+    "color": {
+      "roles": {
+        "background": {
+          "light": "#f9f7ec",
+          "dark": "#141a13"
+        },
+        "surface": {
+          "light": "#ffffff",
+          "dark": "#1d251c"
+        },
+        "surface_alt": {
+          "light": "#f1eedc",
+          "dark": "#232d22"
+        },
+        "text": {
+          "light": "#383838",
+          "dark": "#ecebe4"
+        },
+        "text_muted": {
+          "light": "#76838a",
+          "dark": "#9aa59f"
+        },
+        "primary": {
+          "light": "#ffc933",
+          "dark": "#ffc933"
+        },
+        "on_primary": {
+          "light": "#383838",
+          "dark": "#1d1d1d"
+        },
+        "secondary": {
+          "light": "#264323",
+          "dark": "#3b6337"
+        },
+        "on_secondary": {
+          "light": "#ffffff",
+          "dark": "#ffffff"
+        },
+        "accent": {
+          "light": "#00ac5b",
+          "dark": "#2fd07f"
+        },
+        "on_accent": {
+          "light": "#ffffff",
+          "dark": "#0b1a10"
+        },
+        "border": {
+          "light": "#e8e3cf",
+          "dark": "#334031"
+        },
+        "focus_ring": {
+          "light": "#c4890e",
+          "dark": "#ffd666"
+        },
+        "success": {
+          "light": "#1f9d55",
+          "dark": "#3ccf7e"
+        },
+        "warning": {
+          "light": "#c4890e",
+          "dark": "#f0b43c"
+        },
+        "danger": {
+          "light": "#c8372d",
+          "dark": "#ff6b5e"
+        },
+        "info": {
+          "light": "#2f6fb3",
+          "dark": "#6aa8ec"
+        }
+      },
+      "palette": [
+        {
+          "name": "honey_dark",
+          "light": "#c4890e",
+          "dark": "#e0a52a"
+        },
+        {
+          "name": "honey_light",
+          "light": "#fede9e",
+          "dark": "#5a4a1c"
+        }
+      ],
+      "gradients": [
+        {
+          "name": "honey_button",
+          "angle_deg": 180,
+          "stops": [
+            {
+              "color": "color.honey_light",
+              "at": 0
+            },
+            {
+              "color": "color.primary",
+              "at": 1
+            }
+          ]
+        }
+      ]
+    },
+    "typography": {
+      "families": {
+        "heading": {
+          "name": "Fira Sans",
+          "fallbacks": [
+            "system-ui",
+            "sans-serif"
+          ],
+          "source": "google_fonts",
+          "license_note": "SIL Open Font License"
+        },
+        "body": {
+          "name": "Fira Sans",
+          "fallbacks": [
+            "system-ui",
+            "sans-serif"
+          ],
+          "source": "google_fonts",
+          "license_note": "SIL Open Font License"
+        },
+        "mono": {
+          "name": "Fira Mono",
+          "fallbacks": [
+            "ui-monospace",
+            "monospace"
+          ],
+          "source": "google_fonts",
+          "license_note": "SIL Open Font License"
+        }
+      },
+      "scale": [
+        {
+          "role": "display",
+          "family": "heading",
+          "size": 44,
+          "weight": 700,
+          "line_height": 1.1,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "h1",
+          "family": "heading",
+          "size": 36,
+          "weight": 700,
+          "line_height": 1.15,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "h2",
+          "family": "heading",
+          "size": 27,
+          "weight": 700,
+          "line_height": 1.2,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "h3",
+          "family": "heading",
+          "size": 17,
+          "weight": 700,
+          "line_height": 1.25,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "body_lg",
+          "family": "body",
+          "size": 16,
+          "weight": 400,
+          "line_height": 1.5,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "body",
+          "family": "body",
+          "size": 14,
+          "weight": 400,
+          "line_height": 1.6,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "small",
+          "family": "body",
+          "size": 13,
+          "weight": 400,
+          "line_height": 1.4,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "caption",
+          "family": "body",
+          "size": 12,
+          "weight": 400,
+          "line_height": 1.3,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "button",
+          "family": "body",
+          "size": 16,
+          "weight": 500,
+          "line_height": 1.15,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "label",
+          "family": "body",
+          "size": 13,
+          "weight": 500,
+          "line_height": 1.2,
+          "letter_spacing": 0,
+          "case": "none"
+        },
+        {
+          "role": "code",
+          "family": "mono",
+          "size": 13,
+          "weight": 400,
+          "line_height": 1.5,
+          "letter_spacing": 0,
+          "case": "none"
+        }
+      ]
+    },
+    "space": {
+      "base_unit": 9,
+      "scale": [
+        0,
+        5,
+        9,
+        14,
+        18,
+        27,
+        36,
+        54,
+        72
+      ]
+    },
+    "radius": {
+      "none": 0,
+      "sm": 5,
+      "md": 5,
+      "lg": 9,
+      "xl": 14,
+      "pill": 9999
+    },
+    "elevation": [
+      {
+        "level": 0,
+        "y": 0,
+        "blur": 0,
+        "spread": 0,
+        "color": "#00000000"
+      },
+      {
+        "level": 1,
+        "y": 2,
+        "blur": 3,
+        "spread": 0,
+        "color": "rgba(168,151,56,0.35)"
+      },
+      {
+        "level": 2,
+        "y": 4,
+        "blur": 12,
+        "spread": 0,
+        "color": "rgba(40,70,37,0.25)"
+      }
+    ],
+    "motion": {
+      "fast_ms": 120,
+      "normal_ms": 200,
+      "slow_ms": 320,
+      "easing": "standard",
+      "notes": "Subtle; no parallax."
+    },
+    "layout": {
+      "breakpoints": {
+        "compact_max": 640,
+        "regular_max": 1024
+      },
+      "max_content_width": 960,
+      "grid_columns": {
+        "compact": 4,
+        "regular": 8,
+        "wide": 12
+      },
+      "gutter": "space.4",
+      "section_spacing": "space.6"
+    },
+    "components": [
+      {
+        "primitive": "button",
+        "variants": [
+          {
+            "name": "filled",
+            "usage": "Main action per screen",
+            "background": "color.primary",
+            "foreground": "color.on_primary",
+            "border": null,
+            "radius": "radius.pill",
+            "elevation": "elevation.1",
+            "text_style": "type.button"
+          },
+          {
+            "name": "outline",
+            "usage": "Secondary actions",
+            "background": null,
+            "foreground": "color.text",
+            "border": "color.border",
+            "radius": "radius.pill",
+            "elevation": null,
+            "text_style": "type.button"
+          },
+          {
+            "name": "ghost",
+            "usage": "Low-emphasis actions in toolbars",
+            "background": null,
+            "foreground": "color.text_muted",
+            "border": null,
+            "radius": "radius.sm",
+            "elevation": null,
+            "text_style": "type.button"
+          }
+        ],
+        "sizes": [
+          {
+            "name": "sm",
+            "height": 32,
+            "padding_x": "space.3",
+            "text_style": "type.label"
+          },
+          {
+            "name": "md",
+            "height": 40,
+            "padding_x": "space.4",
+            "text_style": "type.button"
+          },
+          {
+            "name": "lg",
+            "height": 48,
+            "padding_x": "space.5",
+            "text_style": "type.button"
+          }
+        ],
+        "states": [
+          "hover",
+          "pressed",
+          "focused",
+          "disabled",
+          "loading"
+        ],
+        "notes": "Filled may use gradient color.honey_button on web; solid primary on mobile is fine."
+      },
+      {
+        "primitive": "card",
+        "variants": [
+          {
+            "name": "elevated",
+            "usage": "List rows, product cards",
+            "background": "color.surface",
+            "foreground": "color.text",
+            "border": null,
+            "radius": "radius.sm",
+            "elevation": "elevation.1",
+            "text_style": null
+          },
+          {
+            "name": "outlined",
+            "usage": "Forms, summaries",
+            "background": "color.surface",
+            "foreground": "color.text",
+            "border": "color.border",
+            "radius": "radius.lg",
+            "elevation": null,
+            "text_style": null
+          }
+        ],
+        "sizes": [],
+        "states": [
+          "hover",
+          "pressed",
+          "selected"
+        ],
+        "notes": null
+      },
+      {
+        "primitive": "input",
+        "variants": [
+          {
+            "name": "pill",
+            "usage": "Search",
+            "background": "color.surface",
+            "foreground": "color.text",
+            "border": "color.primary",
+            "radius": "radius.pill",
+            "elevation": null,
+            "text_style": "type.body_lg"
+          },
+          {
+            "name": "default",
+            "usage": "Forms",
+            "background": "color.surface",
+            "foreground": "color.text",
+            "border": "color.border",
+            "radius": "radius.sm",
+            "elevation": null,
+            "text_style": "type.body"
+          }
+        ],
+        "sizes": [
+          {
+            "name": "md",
+            "height": 40,
+            "padding_x": "space.3",
+            "text_style": "type.body"
+          },
+          {
+            "name": "lg",
+            "height": 52,
+            "padding_x": "space.4",
+            "text_style": "type.body_lg"
+          }
+        ],
+        "states": [
+          "focused",
+          "disabled",
+          "error"
+        ],
+        "notes": null
+      },
+      {
+        "primitive": "navigation_bar",
+        "variants": [
+          {
+            "name": "brand",
+            "usage": "Top bar on the dark band",
+            "background": "color.secondary",
+            "foreground": "color.on_secondary",
+            "border": null,
+            "radius": null,
+            "elevation": null,
+            "text_style": "type.body"
+          }
+        ],
+        "sizes": [],
+        "states": [],
+        "notes": "Becomes a tab bar on compact (see Flow Map navigation)."
+      },
+      {
+        "primitive": "badge",
+        "variants": [
+          {
+            "name": "soft",
+            "usage": "Status, counts",
+            "background": "color.surface_alt",
+            "foreground": "color.text",
+            "border": null,
+            "radius": "radius.pill",
+            "elevation": null,
+            "text_style": "type.caption"
+          }
+        ],
+        "sizes": [],
+        "states": [],
+        "notes": null
+      }
+    ],
+    "iconography": {
+      "style": "outline",
+      "stroke_width": 1.75,
+      "corner_style": "rounded",
+      "suggested_set": "lucide"
+    },
+    "imagery": {
+      "kinds": [
+        "photo",
+        "illustration"
+      ],
+      "aspect_ratios": [
+        "4:3",
+        "1:1"
+      ],
+      "treatment": "Rounded radius.lg corners, no border, warm-tinted photos"
+    },
+    "voice": {
+      "tone": [
+        "friendly",
+        "plain",
+        "helpful"
+      ],
+      "heading_case": "sentence",
+      "button_case": "sentence"
+    },
+    "accessibility": {
+      "target": "AA",
+      "min_touch_target": 44,
+      "notes": [
+        "Muted text #76838a on #f9f7ec is below 4.5:1; use it only for 18px+ or non-essential text, or darken."
+      ]
+    },
+    "sources": [
+      {
+        "source_id": "ref_style",
+        "screen_id": "ref_home",
+        "section_index": null,
+        "note": "Colours, type and card style measured from this page"
+      }
+    ]
+  },
+  "flow_map": {
+    "navigation": {
+      "pattern": {
+        "compact": "tab_bar",
+        "regular": "top_bar",
+        "wide": "top_bar"
+      },
+      "primary": [
+        {
+          "label": "Shop",
+          "screen_id": "catalog",
+          "icon": "store"
+        },
+        {
+          "label": "Search",
+          "screen_id": "search",
+          "icon": "search"
+        },
+        {
+          "label": "Cart",
+          "screen_id": "cart",
+          "icon": "shopping-cart"
+        },
+        {
+          "label": "Account",
+          "screen_id": "account",
+          "icon": "user"
+        }
+      ],
+      "secondary": [
+        {
+          "label": "About",
+          "screen_id": "about"
+        },
+        {
+          "label": "Sign in",
+          "screen_id": "sign_in"
+        }
+      ]
+    },
+    "initial_screen": {
+      "guest": "home",
+      "signed_in": "catalog"
+    },
+    "screens": [
+      {
+        "id": "home",
+        "name": "Home",
+        "kind": "marketing_page",
+        "purpose": "Welcome, search, highlight collections",
+        "access": "public",
+        "roles": [],
+        "route": "/",
+        "params": [],
+        "entry_point": true,
+        "ui_screen_id": "ref_home",
+        "main_content": [
+          "hero with search",
+          "highlights",
+          "ranked product lists",
+          "footer"
+        ],
+        "states": [
+          "loading",
+          "error"
+        ],
+        "sources": [
+          {
+            "source_id": "ref_style",
+            "screen_id": "ref_home",
+            "section_index": null,
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "catalog",
+        "name": "Catalog",
+        "kind": "list",
+        "purpose": "Browse all products with filters",
+        "access": "public",
+        "roles": [],
+        "route": "/products",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "filter bar",
+          "product grid",
+          "pagination"
+        ],
+        "states": [
+          "loading",
+          "empty",
+          "error"
+        ],
+        "sources": []
+      },
+      {
+        "id": "search",
+        "name": "Search",
+        "kind": "list",
+        "purpose": "Find products by text",
+        "access": "public",
+        "roles": [],
+        "route": "/search",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "search field",
+          "results list"
+        ],
+        "states": [
+          "empty",
+          "loading"
+        ],
+        "sources": []
+      },
+      {
+        "id": "product_detail",
+        "name": "Product",
+        "kind": "detail",
+        "purpose": "See one product and add it to the cart",
+        "access": "public",
+        "roles": [],
+        "route": "/products/:product_id",
+        "params": [
+          {
+            "name": "product_id",
+            "entity": "product",
+            "description": "Product to show"
+          }
+        ],
+        "entry_point": true,
+        "ui_screen_id": null,
+        "main_content": [
+          "gallery",
+          "price",
+          "options",
+          "add to cart"
+        ],
+        "states": [
+          "loading",
+          "error"
+        ],
+        "sources": []
+      },
+      {
+        "id": "cart",
+        "name": "Cart",
+        "kind": "cart",
+        "purpose": "Review items before paying",
+        "access": "public",
+        "roles": [],
+        "route": "/cart",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "line items",
+          "totals",
+          "checkout button"
+        ],
+        "states": [
+          "empty",
+          "loading"
+        ],
+        "sources": []
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout",
+        "kind": "checkout",
+        "purpose": "Pay for the order",
+        "access": "signed_in",
+        "roles": [],
+        "route": "/checkout",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "address",
+          "payment",
+          "summary"
+        ],
+        "states": [
+          "loading",
+          "error",
+          "success"
+        ],
+        "sources": []
+      },
+      {
+        "id": "order_confirmation",
+        "name": "Order placed",
+        "kind": "detail",
+        "purpose": "Confirm the order",
+        "access": "signed_in",
+        "roles": [],
+        "route": "/orders/:order_id/thanks",
+        "params": [
+          {
+            "name": "order_id",
+            "entity": "order",
+            "description": "New order"
+          }
+        ],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "thank you",
+          "order summary"
+        ],
+        "states": [
+          "loading",
+          "error"
+        ],
+        "sources": []
+      },
+      {
+        "id": "sign_in",
+        "name": "Sign in",
+        "kind": "auth",
+        "purpose": "Sign in or create an account",
+        "access": "public",
+        "roles": [],
+        "route": "/sign-in",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "email field",
+          "password field",
+          "social buttons"
+        ],
+        "states": [
+          "error"
+        ],
+        "sources": []
+      },
+      {
+        "id": "account",
+        "name": "Account",
+        "kind": "profile",
+        "purpose": "Profile and past orders",
+        "access": "signed_in",
+        "roles": [],
+        "route": "/account",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "profile",
+          "order history"
+        ],
+        "states": [
+          "loading",
+          "empty",
+          "unauthorized"
+        ],
+        "sources": []
+      },
+      {
+        "id": "order_detail",
+        "name": "Order",
+        "kind": "detail",
+        "purpose": "One past order",
+        "access": "signed_in",
+        "roles": [],
+        "route": "/account/orders/:order_id",
+        "params": [
+          {
+            "name": "order_id",
+            "entity": "order",
+            "description": "Order to show"
+          }
+        ],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "status",
+          "items",
+          "totals"
+        ],
+        "states": [
+          "loading",
+          "error"
+        ],
+        "sources": []
+      },
+      {
+        "id": "admin_products",
+        "name": "Manage products",
+        "kind": "dashboard",
+        "purpose": "Create and edit products",
+        "access": "role",
+        "roles": [
+          "admin"
+        ],
+        "route": "/admin/products",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "product table",
+          "create button"
+        ],
+        "states": [
+          "loading",
+          "empty",
+          "unauthorized"
+        ],
+        "sources": []
+      },
+      {
+        "id": "about",
+        "name": "About",
+        "kind": "marketing_page",
+        "purpose": "Story of the shop",
+        "access": "public",
+        "roles": [],
+        "route": "/about",
+        "params": [],
+        "entry_point": false,
+        "ui_screen_id": null,
+        "main_content": [
+          "story",
+          "team"
+        ],
+        "states": [
+          "loading",
+          "error"
+        ],
+        "sources": []
+      }
+    ],
+    "transitions": [
+      {
+        "id": "home_to_search",
+        "from": "home",
+        "to": "search",
+        "trigger": "submit",
+        "element": "Hero search field",
+        "condition": null,
+        "presentation": "push",
+        "passes": [
+          "query"
+        ]
+      },
+      {
+        "id": "home_to_product",
+        "from": "home",
+        "to": "product_detail",
+        "trigger": "tap",
+        "element": "Product row",
+        "condition": null,
+        "presentation": "push",
+        "passes": [
+          "product_id"
+        ]
+      },
+      {
+        "id": "catalog_to_product",
+        "from": "catalog",
+        "to": "product_detail",
+        "trigger": "tap",
+        "element": "Product card",
+        "condition": null,
+        "presentation": "push",
+        "passes": [
+          "product_id"
+        ]
+      },
+      {
+        "id": "search_to_product",
+        "from": "search",
+        "to": "product_detail",
+        "trigger": "tap",
+        "element": "Result row",
+        "condition": null,
+        "presentation": "push",
+        "passes": [
+          "product_id"
+        ]
+      },
+      {
+        "id": "product_add_to_cart",
+        "from": "product_detail",
+        "to": "cart",
+        "trigger": "tap",
+        "element": "Add to cart button",
+        "condition": null,
+        "presentation": "sheet",
+        "passes": []
+      },
+      {
+        "id": "cart_to_checkout",
+        "from": "cart",
+        "to": "checkout",
+        "trigger": "tap",
+        "element": "Checkout button",
+        "condition": "cart not empty",
+        "presentation": "push",
+        "passes": []
+      },
+      {
+        "id": "checkout_requires_sign_in",
+        "from": "checkout",
+        "to": "sign_in",
+        "trigger": "auto",
+        "element": "Guard",
+        "condition": "user not signed in",
+        "presentation": "modal",
+        "passes": []
+      },
+      {
+        "id": "checkout_to_confirmation",
+        "from": "checkout",
+        "to": "order_confirmation",
+        "trigger": "submit",
+        "element": "Pay button",
+        "condition": "payment succeeded",
+        "presentation": "replace",
+        "passes": [
+          "order_id"
+        ]
+      },
+      {
+        "id": "account_to_order",
+        "from": "account",
+        "to": "order_detail",
+        "trigger": "tap",
+        "element": "Order row",
+        "condition": null,
+        "presentation": "push",
+        "passes": [
+          "order_id"
+        ]
+      },
+      {
+        "id": "account_to_admin",
+        "from": "account",
+        "to": "admin_products",
+        "trigger": "tap",
+        "element": "Manage products link",
+        "condition": "user is admin",
+        "presentation": "push",
+        "passes": []
+      },
+      {
+        "id": "footer_to_github",
+        "from": "home",
+        "to": "external",
+        "trigger": "tap",
+        "element": "Social link",
+        "condition": null,
+        "presentation": "external",
+        "passes": []
+      }
+    ],
+    "flows": [
+      {
+        "id": "buy_product",
+        "name": "Buy a product",
+        "goal": "Guest finds a product and pays",
+        "actor": "customer",
+        "feature_ids": [
+          "catalog",
+          "cart",
+          "checkout"
+        ],
+        "steps": [
+          {
+            "screen_id": "home",
+            "action": "Search for a product",
+            "transition_id": "home_to_search"
+          },
+          {
+            "screen_id": "search",
+            "action": "Open a result",
+            "transition_id": "search_to_product"
+          },
+          {
+            "screen_id": "product_detail",
+            "action": "Add to cart",
+            "transition_id": "product_add_to_cart"
+          },
+          {
+            "screen_id": "cart",
+            "action": "Go to checkout",
+            "transition_id": "cart_to_checkout"
+          },
+          {
+            "screen_id": "checkout",
+            "action": "Pay",
+            "transition_id": "checkout_to_confirmation"
+          },
+          {
+            "screen_id": "order_confirmation",
+            "action": "See confirmation",
+            "transition_id": null
+          }
+        ],
+        "edge_cases": [
+          "out of stock after adding",
+          "payment declined",
+          "user not signed in at checkout"
+        ]
+      },
+      {
+        "id": "review_past_order",
+        "name": "Check a past order",
+        "goal": "Customer checks an order status",
+        "actor": "customer",
+        "feature_ids": [
+          "orders"
+        ],
+        "steps": [
+          {
+            "screen_id": "account",
+            "action": "Open order history",
+            "transition_id": "account_to_order"
+          },
+          {
+            "screen_id": "order_detail",
+            "action": "Read status",
+            "transition_id": null
+          }
+        ],
+        "edge_cases": [
+          "no orders yet"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "ref_flow",
+        "screen_id": null,
+        "section_index": null,
+        "note": "Shop flow the user wants to mirror"
+      }
+    ]
+  },
+  "feature_spec": {
+    "product": {
+      "name": "Roastery",
+      "one_liner": "Small online shop for a local coffee roaster",
+      "target_users": [
+        "coffee lovers",
+        "small roastery owners"
+      ],
+      "platforms": [
+        "web",
+        "ios",
+        "android"
+      ],
+      "languages": [
+        "vi",
+        "en"
+      ]
+    },
+    "roles": [
+      {
+        "id": "customer",
+        "name": "Customer",
+        "description": "Signed-in buyer",
+        "signed_in": true
+      },
+      {
+        "id": "admin",
+        "name": "Admin",
+        "description": "Shop staff managing products and orders",
+        "signed_in": true
+      }
+    ],
+    "entities": [
+      {
+        "id": "user",
+        "name": "User",
+        "description": "Account",
+        "owned_by": "global",
+        "plugin": "auth",
+        "fields": [
+          {
+            "name": "email",
+            "type": "email",
+            "required": true,
+            "unique": true,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Sign-in email"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Display name"
+          },
+          {
+            "name": "role",
+            "type": "enum",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [
+              "customer",
+              "admin"
+            ],
+            "ref_entity": null,
+            "default": "customer",
+            "description": "Access role"
+          }
+        ]
+      },
+      {
+        "id": "category",
+        "name": "Category",
+        "description": "Product grouping",
+        "owned_by": "global",
+        "plugin": null,
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Name"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "URL-safe name"
+          }
+        ]
+      },
+      {
+        "id": "product",
+        "name": "Product",
+        "description": "Item for sale",
+        "owned_by": "global",
+        "plugin": null,
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Product name"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "required": true,
+            "unique": true,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "URL-safe name"
+          },
+          {
+            "name": "description",
+            "type": "rich_text",
+            "required": false,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Long description"
+          },
+          {
+            "name": "price",
+            "type": "money",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Unit price"
+          },
+          {
+            "name": "images",
+            "type": "image",
+            "required": true,
+            "unique": false,
+            "many": true,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Gallery"
+          },
+          {
+            "name": "category",
+            "type": "ref",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": "category",
+            "default": null,
+            "description": "Category"
+          },
+          {
+            "name": "stock",
+            "type": "integer",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": "0",
+            "description": "Units in stock"
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [
+              "draft",
+              "active",
+              "archived"
+            ],
+            "ref_entity": null,
+            "default": "draft",
+            "description": "Visibility"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "name": "Order",
+        "description": "Paid purchase",
+        "owned_by": "user",
+        "plugin": "checkout",
+        "fields": [
+          {
+            "name": "customer",
+            "type": "ref",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": "user",
+            "default": null,
+            "description": "Buyer"
+          },
+          {
+            "name": "items",
+            "type": "json",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Snapshot of lines: product, qty, unit price"
+          },
+          {
+            "name": "total",
+            "type": "money",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Total charged"
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [
+              "pending",
+              "paid",
+              "shipped",
+              "cancelled"
+            ],
+            "ref_entity": null,
+            "default": "pending",
+            "description": "Fulfilment status"
+          },
+          {
+            "name": "shipping_address",
+            "type": "json",
+            "required": true,
+            "unique": false,
+            "many": false,
+            "enum_values": [],
+            "ref_entity": null,
+            "default": null,
+            "description": "Address snapshot"
+          }
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "catalog",
+        "name": "Product catalog",
+        "summary": "Browse, filter and search products",
+        "priority": "must",
+        "plugin": "search",
+        "user_stories": [
+          {
+            "as": "guest",
+            "i_want": "to browse products by category",
+            "so_that": "I can find coffee I like"
+          }
+        ],
+        "acceptance_criteria": [
+          "Only products with status 'active' are listed",
+          "Search matches name and description",
+          "Empty search shows a friendly empty state"
+        ],
+        "screen_ids": [
+          "home",
+          "catalog",
+          "search",
+          "product_detail"
+        ],
+        "entity_ids": [
+          "product",
+          "category"
+        ],
+        "operations": [
+          {
+            "id": "list_products",
+            "name": "List products",
+            "kind": "list",
+            "entity": "product",
+            "roles": [
+              "guest",
+              "customer",
+              "admin"
+            ],
+            "scope": "any",
+            "inputs": [
+              "category?",
+              "page"
+            ],
+            "effects": "None"
+          },
+          {
+            "id": "search_products",
+            "name": "Search products",
+            "kind": "search",
+            "entity": "product",
+            "roles": [
+              "guest",
+              "customer",
+              "admin"
+            ],
+            "scope": "any",
+            "inputs": [
+              "query"
+            ],
+            "effects": "None"
+          },
+          {
+            "id": "get_product",
+            "name": "Get product",
+            "kind": "read",
+            "entity": "product",
+            "roles": [
+              "guest",
+              "customer",
+              "admin"
+            ],
+            "scope": "any",
+            "inputs": [
+              "product_id"
+            ],
+            "effects": "None"
+          }
+        ],
+        "integrations": [],
+        "sources": [
+          {
+            "source_id": "ref_style",
+            "screen_id": "ref_home",
+            "section_index": 3,
+            "note": "Ranked lists pattern"
+          }
+        ]
+      },
+      {
+        "id": "cart",
+        "name": "Cart",
+        "summary": "Keep items before paying; works for guests",
+        "priority": "must",
+        "plugin": "cart",
+        "user_stories": [
+          {
+            "as": "guest",
+            "i_want": "to add items without an account",
+            "so_that": "I can decide later"
+          }
+        ],
+        "acceptance_criteria": [
+          "Cart survives app restart",
+          "Quantity cannot exceed stock"
+        ],
+        "screen_ids": [
+          "cart",
+          "product_detail"
+        ],
+        "entity_ids": [
+          "product"
+        ],
+        "operations": [],
+        "integrations": [],
+        "sources": []
+      },
+      {
+        "id": "checkout",
+        "name": "Checkout",
+        "summary": "Pay with card, create an order",
+        "priority": "must",
+        "plugin": "checkout",
+        "user_stories": [
+          {
+            "as": "customer",
+            "i_want": "to pay by card",
+            "so_that": "my order ships"
+          }
+        ],
+        "acceptance_criteria": [
+          "Order is created only after payment succeeds",
+          "Stock decreases on payment",
+          "Customer gets a confirmation email"
+        ],
+        "screen_ids": [
+          "checkout",
+          "order_confirmation"
+        ],
+        "entity_ids": [
+          "order",
+          "product"
+        ],
+        "operations": [
+          {
+            "id": "place_order",
+            "name": "Place order",
+            "kind": "custom",
+            "entity": "order",
+            "roles": [
+              "customer"
+            ],
+            "scope": "own",
+            "inputs": [
+              "cart",
+              "shipping_address"
+            ],
+            "effects": "Charges card, creates order, decrements stock, sends email"
+          }
+        ],
+        "integrations": [
+          {
+            "kind": "payment",
+            "provider_hint": "Stripe",
+            "note": "Test mode first"
+          },
+          {
+            "kind": "email",
+            "provider_hint": null,
+            "note": "Order confirmation"
+          }
+        ],
+        "sources": [
+          {
+            "source_id": "ref_flow",
+            "screen_id": null,
+            "section_index": null,
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "accounts",
+        "name": "Accounts",
+        "summary": "Email sign-in",
+        "priority": "must",
+        "plugin": "auth",
+        "user_stories": [
+          {
+            "as": "guest",
+            "i_want": "to create an account at checkout",
+            "so_that": "I can track orders"
+          }
+        ],
+        "acceptance_criteria": [],
+        "screen_ids": [
+          "sign_in",
+          "account"
+        ],
+        "entity_ids": [
+          "user"
+        ],
+        "operations": [],
+        "integrations": [
+          {
+            "kind": "auth_provider",
+            "provider_hint": "Google",
+            "note": "Optional social sign-in"
+          }
+        ],
+        "sources": []
+      },
+      {
+        "id": "orders",
+        "name": "Order history",
+        "summary": "Customers see their orders",
+        "priority": "should",
+        "plugin": null,
+        "user_stories": [
+          {
+            "as": "customer",
+            "i_want": "to see my past orders",
+            "so_that": "I know what shipped"
+          }
+        ],
+        "acceptance_criteria": [
+          "A customer only sees their own orders",
+          "Orders sorted newest first"
+        ],
+        "screen_ids": [
+          "account",
+          "order_detail"
+        ],
+        "entity_ids": [
+          "order"
+        ],
+        "operations": [
+          {
+            "id": "list_my_orders",
+            "name": "List my orders",
+            "kind": "list",
+            "entity": "order",
+            "roles": [
+              "customer"
+            ],
+            "scope": "own",
+            "inputs": [
+              "page"
+            ],
+            "effects": "None"
+          },
+          {
+            "id": "get_my_order",
+            "name": "Get my order",
+            "kind": "read",
+            "entity": "order",
+            "roles": [
+              "customer"
+            ],
+            "scope": "own",
+            "inputs": [
+              "order_id"
+            ],
+            "effects": "None"
+          }
+        ],
+        "integrations": [],
+        "sources": []
+      },
+      {
+        "id": "product_admin",
+        "name": "Product admin",
+        "summary": "Staff manage products",
+        "priority": "must",
+        "plugin": "admin",
+        "user_stories": [
+          {
+            "as": "admin",
+            "i_want": "to add and edit products",
+            "so_that": "the catalog stays current"
+          }
+        ],
+        "acceptance_criteria": [
+          "Only admins can open admin screens",
+          "Archived products disappear from the catalog"
+        ],
+        "screen_ids": [
+          "admin_products"
+        ],
+        "entity_ids": [
+          "product",
+          "category"
+        ],
+        "operations": [
+          {
+            "id": "create_product",
+            "name": "Create product",
+            "kind": "create",
+            "entity": "product",
+            "roles": [
+              "admin"
+            ],
+            "scope": "any",
+            "inputs": [
+              "product fields"
+            ],
+            "effects": "None"
+          },
+          {
+            "id": "update_product",
+            "name": "Update product",
+            "kind": "update",
+            "entity": "product",
+            "roles": [
+              "admin"
+            ],
+            "scope": "any",
+            "inputs": [
+              "product_id",
+              "fields"
+            ],
+            "effects": "None"
+          },
+          {
+            "id": "archive_product",
+            "name": "Archive product",
+            "kind": "update",
+            "entity": "product",
+            "roles": [
+              "admin"
+            ],
+            "scope": "any",
+            "inputs": [
+              "product_id"
+            ],
+            "effects": "Sets status to archived"
+          }
+        ],
+        "integrations": [
+          {
+            "kind": "storage",
+            "provider_hint": "Cloudflare R2",
+            "note": "Product images"
+          }
+        ],
+        "sources": []
+      }
+    ],
+    "non_functional": {
+      "seo": true,
+      "offline": false,
+      "analytics": true,
+      "accessibility": "AA",
+      "notes": [
+        "Prices in VND, no decimals"
+      ]
+    },
+    "out_of_scope": [
+      "Subscriptions",
+      "Multi-vendor marketplace"
+    ],
+    "open_questions": [
+      "Ship outside Vietnam?"
+    ]
+  },
+  "ui_screens": [
+    {
+      "id": "ref_home",
+      "name": "Registry home",
+      "kind": "marketing_page",
+      "sections": [
+        {
+          "index": 0,
+          "role": "hero",
+          "name": "Dark search hero with top bar",
+          "purpose": "Brand, sign-in, and a prominent search field as the main action.",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 1,
+              "wide": 1
+            },
+            "alignment": "center",
+            "width": "full_bleed",
+            "background": {
+              "kind": "color",
+              "token": "color.secondary",
+              "description": "Solid deep green band"
+            },
+            "padding_y": "space.6",
+            "gap": "space.4",
+            "description": "Top bar with logo left and theme toggle + sign-in right; centred title; wide pill search field with a yellow submit button inside."
+          },
+          "nodes": [
+            {
+              "primitive": "navigation_bar",
+              "role": "top_bar",
+              "count": 1,
+              "variant": "brand",
+              "style_tokens": [
+                "color.on_secondary"
+              ],
+              "notes": "Logo mark + wordmark left; icon button and text button right. On compact, collapses to a menu button."
+            },
+            {
+              "primitive": "heading",
+              "role": "page_title",
+              "count": 1,
+              "variant": "",
+              "style_tokens": [
+                "type.h1",
+                "color.on_secondary"
+              ],
+              "notes": "Centred"
+            },
+            {
+              "primitive": "input",
+              "role": "search",
+              "count": 1,
+              "variant": "pill",
+              "style_tokens": [
+                "radius.pill",
+                "color.surface",
+                "color.primary"
+              ],
+              "notes": "Thick primary-coloured outline, trailing icon button filled with primary; keyboard shortcut hint as placeholder"
+            }
+          ],
+          "content_slots": [
+            {
+              "name": "brand",
+              "kind": "logo",
+              "placeholder": "Your logo"
+            },
+            {
+              "name": "title",
+              "kind": "text",
+              "placeholder": "The community's package registry"
+            },
+            {
+              "name": "search_placeholder",
+              "kind": "text",
+              "placeholder": "Search packages"
+            },
+            {
+              "name": "sign_in",
+              "kind": "link",
+              "placeholder": "Sign in"
+            }
+          ],
+          "interactions": [
+            "search submits on enter",
+            "theme toggle opens a menu"
+          ],
+          "confidence": 0.9,
+          "notes": "Detected as <header>; navigation and hero share one band."
+        },
+        {
+          "index": 1,
+          "role": "stats",
+          "name": "Quick actions and headline numbers",
+          "purpose": "Two primary actions, a short intro, and two big counters.",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 2,
+              "wide": 2
+            },
+            "alignment": "split",
+            "width": "contained",
+            "background": {
+              "kind": "none",
+              "token": "",
+              "description": "Page background"
+            },
+            "padding_y": "space.5",
+            "gap": "space.5",
+            "description": "Centred row of two pill buttons, a divider, then intro text left and stacked stat counters with icons right."
+          },
+          "nodes": [
+            {
+              "primitive": "button",
+              "role": "primary_action",
+              "count": 2,
+              "variant": "filled",
+              "style_tokens": [
+                "color.primary",
+                "radius.pill",
+                "elevation.1"
+              ],
+              "notes": "Leading icon, vertical yellow gradient"
+            },
+            {
+              "primitive": "divider",
+              "role": "separator",
+              "count": 1,
+              "variant": "",
+              "style_tokens": [
+                "color.border"
+              ],
+              "notes": ""
+            },
+            {
+              "primitive": "text",
+              "role": "intro",
+              "count": 1,
+              "variant": "",
+              "style_tokens": [
+                "type.body_lg",
+                "color.text"
+              ],
+              "notes": "Max ~60 characters per line"
+            },
+            {
+              "primitive": "custom",
+              "role": "stat_counter",
+              "count": 2,
+              "variant": "",
+              "style_tokens": [
+                "type.h2",
+                "color.text_muted"
+              ],
+              "notes": "Big number, small label below, outline icon to the right"
+            }
+          ],
+          "content_slots": [
+            {
+              "name": "action_1",
+              "kind": "link",
+              "placeholder": "Get started"
+            },
+            {
+              "name": "action_2",
+              "kind": "link",
+              "placeholder": "Read the guide"
+            },
+            {
+              "name": "intro",
+              "kind": "text",
+              "placeholder": "Publish and install packages in seconds."
+            },
+            {
+              "name": "stat_value",
+              "kind": "number",
+              "placeholder": "1,234,567"
+            },
+            {
+              "name": "stat_label",
+              "kind": "text",
+              "placeholder": "Downloads"
+            }
+          ],
+          "interactions": [],
+          "confidence": 0.85,
+          "notes": "Merged from two small blocks (buttons row + blurb)."
+        },
+        {
+          "index": 2,
+          "role": "content_list",
+          "name": "News card",
+          "purpose": "Latest posts from the project blog.",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 1,
+              "wide": 1
+            },
+            "alignment": "start",
+            "width": "contained",
+            "background": {
+              "kind": "none",
+              "token": "",
+              "description": ""
+            },
+            "padding_y": "space.4",
+            "gap": "space.2",
+            "description": "Section title left with 'see all' link right, then one white card holding a list of posts."
+          },
+          "nodes": [
+            {
+              "primitive": "heading",
+              "role": "section_title",
+              "count": 1,
+              "variant": "",
+              "style_tokens": [
+                "type.h3"
+              ],
+              "notes": ""
+            },
+            {
+              "primitive": "link",
+              "role": "see_all",
+              "count": 1,
+              "variant": "",
+              "style_tokens": [
+                "color.text_muted"
+              ],
+              "notes": ""
+            },
+            {
+              "primitive": "card",
+              "role": "post_list",
+              "count": 1,
+              "variant": "elevated",
+              "style_tokens": [
+                "color.surface",
+                "radius.sm",
+                "elevation.1"
+              ],
+              "notes": "Showed an error state in the capture"
+            }
+          ],
+          "content_slots": [
+            {
+              "name": "title",
+              "kind": "text",
+              "placeholder": "News"
+            },
+            {
+              "name": "posts",
+              "kind": "list",
+              "placeholder": "Post title, date"
+            }
+          ],
+          "interactions": [],
+          "confidence": 0.5,
+          "notes": "Posts failed to load during capture, so the list item design is unknown."
+        },
+        {
+          "index": 3,
+          "role": "content_list",
+          "name": "Ranked lists grid",
+          "purpose": "Six ranked lists (new, most downloaded, updated, recent, keywords, categories).",
+          "layout": {
+            "direction": "vertical",
+            "columns": {
+              "compact": 1,
+              "regular": 2,
+              "wide": 3
+            },
+            "alignment": "start",
+            "width": "contained",
+            "background": {
+              "kind": "none",
+              "token": "",
+              "description": ""
+            },
+            "padding_y": "space.5",
+            "gap": "space.4",
+            "description": "Grid of list columns; each has a small title and 10 stacked white row cards."
+          },
+          "nodes": [
+            {
+              "primitive": "heading",
+              "role": "list_title",
+              "count": 6,
+              "variant": "",
+              "style_tokens": [
+                "type.h3"
+              ],
+              "notes": ""
+            },
+            {
+              "primitive": "list",
+              "role": "ranked_list",
+              "count": 6,
+              "variant": "",
+              "style_tokens": [
+                "space.2"
+              ],
+              "notes": "10 items each"
+            },
+            {
+              "primitive": "card",
+              "role": "list_row",
+              "count": 60,
+              "variant": "elevated",
+              "style_tokens": [
+                "color.surface",
+                "radius.sm",
+                "elevation.1"
+              ],
+              "notes": "Name + one-line truncated description left; version or download count or chevron right"
+            }
+          ],
+          "content_slots": [
+            {
+              "name": "list_title",
+              "kind": "text",
+              "placeholder": "Most popular"
+            },
+            {
+              "name": "item_name",
+              "kind": "text",
+              "placeholder": "package-name"
+            },
+            {
+              "name": "item_description",
+              "kind": "text",
+              "placeholder": "Short description of the package"
+            },
+            {
+              "name": "item_meta",
+              "kind": "number",
+              "placeholder": "1.2M"
+            }
+          ],
+          "interactions": [
+            "each row is a link",
+            "description truncates with ellipsis"
+          ],
+          "confidence": 0.9,
+          "notes": "On compact, lists could become tabs to avoid a very long page."
+        },
+        {
+          "index": 4,
+          "role": "footer",
+          "name": "Dark link columns footer",
+          "purpose": "Grouped links and social accounts.",
+          "layout": {
+            "direction": "horizontal",
+            "columns": {
+              "compact": 2,
+              "regular": 4,
+              "wide": 4
+            },
+            "alignment": "start",
+            "width": "contained",
+            "background": {
+              "kind": "color",
+              "token": "color.secondary",
+              "description": "Same deep green as hero"
+            },
+            "padding_y": "space.6",
+            "gap": "space.5",
+            "description": "Four columns: yellow group title, then white links; last column has icon + handle."
+          },
+          "nodes": [
+            {
+              "primitive": "heading",
+              "role": "group_title",
+              "count": 4,
+              "variant": "",
+              "style_tokens": [
+                "color.primary",
+                "type.h3"
+              ],
+              "notes": ""
+            },
+            {
+              "primitive": "link",
+              "role": "footer_link",
+              "count": 17,
+              "variant": "",
+              "style_tokens": [
+                "color.on_secondary",
+                "type.small"
+              ],
+              "notes": ""
+            },
+            {
+              "primitive": "icon",
+              "role": "social_icon",
+              "count": 3,
+              "variant": "",
+              "style_tokens": [
+                "color.on_secondary"
+              ],
+              "notes": ""
+            }
+          ],
+          "content_slots": [
+            {
+              "name": "group_title",
+              "kind": "text",
+              "placeholder": "Resources"
+            },
+            {
+              "name": "link",
+              "kind": "link",
+              "placeholder": "Documentation"
+            },
+            {
+              "name": "social",
+              "kind": "link",
+              "placeholder": "@yourhandle"
+            }
+          ],
+          "interactions": [],
+          "confidence": 0.9,
+          "notes": ""
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Generators read only 'approved' specs; this one is a draft sample."
+  ]
+}

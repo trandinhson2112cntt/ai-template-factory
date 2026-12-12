@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "navigation": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "compact": {
+              "type": "string",
+              "enum": [
+                "top_bar",
+                "sidebar",
+                "tab_bar",
+                "drawer",
+                "stack_only",
+                "none"
+              ]
+            },
+            "regular": {
+              "type": "string",
+              "enum": [
+                "top_bar",
+                "sidebar",
+                "tab_bar",
+                "drawer",
+                "stack_only",
+                "none"
+              ]
+            },
+            "wide": {
+              "type": "string",
+              "enum": [
+                "top_bar",
+                "sidebar",
+                "tab_bar",
+                "drawer",
+                "stack_only",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "compact",
+            "regular",
+            "wide"
+          ],
+          "additionalProperties": false,
+          "description": "Primary navigation per size class, e.g. top_bar on wide, tab_bar on compact"
+        },
+        "primary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "screen_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "snake_case id, unique within its list"
+              },
+              "icon": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "screen_id",
+              "icon"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Top-level destinations, max ~5 for tab bars"
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "screen_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "snake_case id, unique within its list"
+              }
+            },
+            "required": [
+              "label",
+              "screen_id"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Footer, account menu, overflow"
+        }
+      },
+      "required": [
+        "pattern",
+        "primary",
+        "secondary"
+      ],
+      "additionalProperties": false
+    },
+    "initial_screen": {
+      "type": "object",
+      "properties": {
+        "guest": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "snake_case id, unique within its list"
+        },
+        "signed_in": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "snake_case id, unique within its list"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "guest",
+        "signed_in"
+      ],
+      "additionalProperties": false
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case id, unique within its list"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "marketing_page",
+              "list",
+              "detail",
+              "form",
+              "dashboard",
+              "auth",
+              "settings",
+              "checkout",
+              "cart",
+              "profile",
+              "other"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "public",
+              "signed_in",
+              "role"
+            ],
+            "description": "'role' means only the roles listed"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "snake_case id, unique within its list"
+            },
+            "description": "Feature Spec role ids; empty unless access = 'role'"
+          },
+          "route": {
+            "type": "string",
+            "description": "Neutral path used for web URLs and mobile deep links, e.g. '/products/:product_id'"
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "snake_case id, unique within its list"
+                },
+                "entity": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "description": "snake_case id, unique within its list"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "entity",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "entry_point": {
+            "type": "boolean",
+            "description": "Can be opened directly (home, deep link, notification)"
+          },
+          "ui_screen_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "snake_case id, unique within its list"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "UI IR screen that shows its layout, if one was captured"
+          },
+          "main_content": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Short list of what is on the screen"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "loading",
+                "empty",
+                "error",
+                "success",
+                "offline",
+                "unauthorized"
+              ]
+            },
+            "description": "States the generator must design"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "snake_case id, unique within its list"
+                },
+                "screen_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "description": "snake_case id, unique within its list"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "section_index": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "source_id",
+                "screen_id",
+                "section_index",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "purpose",
+          "access",
+          "roles",
+          "route",
+          "params",
+          "entry_point",
+          "ui_screen_id",
+          "main_content",
+          "states",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case id, unique within its list"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case id, unique within its list"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Screen id, or 'external' for a link out"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "tap",
+              "submit",
+              "auto",
+              "back",
+              "deep_link",
+              "notification",
+              "timeout"
+            ]
+          },
+          "element": {
+            "type": "string",
+            "description": "What the user acts on, e.g. 'Add to cart button'"
+          },
+          "condition": {
+            "description": "e.g. 'form valid', 'user signed in'",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "presentation": {
+            "type": "string",
+            "enum": [
+              "push",
+              "replace",
+              "modal",
+              "sheet",
+              "tab_switch",
+              "external"
+            ]
+          },
+          "passes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Params or data carried, e.g. ['product_id']"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "trigger",
+          "element",
+          "condition",
+          "presentation",
+          "passes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case id, unique within its list"
+          },
+          "name": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Feature Spec role id, or 'guest'"
+          },
+          "feature_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "snake_case id, unique within its list"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "screen_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "snake_case id, unique within its list"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "transition_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "description": "snake_case id, unique within its list"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Transition used to reach the next step; null on the last step"
+                }
+              },
+              "required": [
+                "screen_id",
+                "action",
+                "transition_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edge_cases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "goal",
+          "actor",
+          "feature_ids",
+          "steps",
+          "edge_cases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case id, unique within its list"
+          },
+          "screen_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "snake_case id, unique within its list"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "section_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source_id",
+          "screen_id",
+          "section_index",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "navigation",
+    "initial_screen",
+    "screens",
+    "transitions",
+    "flows",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "$id": "https://ai-template-factory/schema/flow-map.schema.json",
+  "title": "flow-map"
+}
