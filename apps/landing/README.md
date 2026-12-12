@@ -33,18 +33,27 @@ npm test                            # validation unit tests
 curl -H "Authorization: Bearer change-me" http://localhost:8788/api/waitlist/stats
 ```
 
-## Deploy (not done yet)
+## Deploy
 
-Nothing has been created on Cloudflare. When ready:
+The D1 database `ai-template-studio-waitlist` is already created (id in `wrangler.toml`) with `0001_waitlist.sql` applied.
+
+**Option A: Git integration (recommended, auto-deploys on every push to main)**
+
+1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repo.
+2. Production branch `main`, framework preset *None*, **root directory `apps/landing`**, build command empty, output directory `public`.
+3. Save and deploy. The D1 binding `DB` comes from `wrangler.toml`.
+4. Project → Settings → Variables and secrets → add `ADMIN_TOKEN` (type *Secret*), then redeploy.
+
+**Option B: from a terminal**
 
 ```bash
 npx wrangler login
-npx wrangler d1 create ai-template-studio-waitlist   # put the printed id in wrangler.toml
-npm run db:migrate:remote
 npx wrangler pages project create ai-template-studio-landing --production-branch main
-npx wrangler pages secret put ADMIN_TOKEN
+npx wrangler pages secret put ADMIN_TOKEN --project-name ai-template-studio-landing
 npm run deploy
 ```
+
+New migrations: `npm run db:migrate:remote`.
 
 Export the list (for the beta invite email):
 
