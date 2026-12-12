@@ -142,18 +142,26 @@ async function waitForHttp(url, ms) {
   return false;
 }
 
-export async function startPreview({ runtimeDir, port = 4377 }) {
-  if (preview && preview.runtimeDir === runtimeDir && preview.child.exitCode === null) return { url: preview.url, reused: true };
+/** Only public build-time vars may reach the site (they end up in the browser bundle). */
+function siteEnv(env) {
+  return Object.fromEntries(Object.entries(env ?? {}).filter(([k, v]) => k.startsWith("NEXT_PUBLIC_") && typeof v === "string"));
+}
+
+export async function startPreview({ runtimeDir, port = 4377, env }) {
+  const extra = siteEnv(env);
+  const key = JSON.stringify(extra);
+  // NEXT_PUBLIC_* are inlined when Next compiles, so a different value needs a restart.
+  if (preview && preview.runtimeDir === runtimeDir && preview.envKey === key && preview.child.exitCode === null) return { url: preview.url, reused: true };
   await stopPreview();
   const log = createWriteStream(path.join(runtimeDir, ".studio-preview.log"));
   const nextBin = path.join(runtimeDir, "node_modules", "next", "dist", "bin", "next");
   const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port), "-H", "127.0.0.1"], {
-    cwd: runtimeDir, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+    cwd: runtimeDir, env: { ...process.env, ...extra, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout.pipe(log);
   child.stderr.pipe(log);
   const url = `http://127.0.0.1:${port}/`;
-  preview = { child, port, url, runtimeDir };
+  preview = { child, port, url, runtimeDir, envKey: key };
   // First request compiles the page; give it time.
   if (!(await waitForHttp(url, 90_000))) throw new Error(`preview server did not start, see ${path.join(runtimeDir, ".studio-preview.log")}`);
   return { url, reused: false };
@@ -168,13 +176,13 @@ export async function stopPreview() {
 process.on("exit", () => preview?.child.kill());
 
 /** next build with static export; returns the folder holding index.html etc. */
-export async function buildStatic({ runtimeDir }) {
+export async function buildStatic({ runtimeDir, env }) {
   const distRel = ".studio-export";
   await fs.rm(path.join(runtimeDir, distRel), { recursive: true, force: true });
   const nextBin = path.join(runtimeDir, "node_modules", "next", "dist", "bin", "next");
   await run(process.execPath, [nextBin, "build"], {
     cwd: runtimeDir,
-    env: { STUDIO_EXPORT: "static", STUDIO_DIST_DIR: distRel, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...siteEnv(env), STUDIO_EXPORT: "static", STUDIO_DIST_DIR: distRel, NEXT_TELEMETRY_DISABLED: "1" },
   });
   return { dir: path.join(runtimeDir, distRel) };
 }

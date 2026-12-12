@@ -1,0 +1,7 @@
+node_modules
+.keystone/
+generated/
+schema.prisma
+schema.graphql
+*.log
+.env

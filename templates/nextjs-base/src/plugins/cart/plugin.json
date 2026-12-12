@@ -1,0 +1,8 @@
+{
+  "id": "cart",
+  "name": "Giỏ hàng",
+  "description": "Nút thêm vào giỏ trên lưới sản phẩm, trang /cart, thanh toán Stripe (test mode), trang trạng thái đơn hàng.",
+  "routes": ["/cart", "/checkout/success"],
+  "backend": "keystone-commerce",
+  "env": ["NEXT_PUBLIC_STORE_API_URL"]
+}

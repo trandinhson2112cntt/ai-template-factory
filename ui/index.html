@@ -68,6 +68,7 @@
       <button data-tab="content" class="on">Nội dung</button>
       <button data-tab="style">Giao diện</button>
       <button data-tab="ai">AI viết</button>
+      <button data-tab="plugins">Tính năng</button>
       <button data-tab="export">Xuất</button>
     </div>
     <div class="pane on" id="pane-content"><div id="sections" class="muted">Chưa mở dự án.</div></div>
@@ -79,6 +80,14 @@
       <label>Ngôn ngữ</label>
       <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
       <div class="row" style="margin-top:12px"><button class="primary" id="copyBtn">Viết nội dung</button><span id="copyInfo" class="muted"></span></div>
+    </div>
+    <div class="pane" id="pane-plugins">
+      <p class="muted">Plugin dựng sẵn gắn vào site mà không sửa code giao diện. Giỏ hàng và Admin dùng chung một backend (Keystone 8 + Postgres, Stripe test mode).</p>
+      <div id="pluginList" class="muted">Chưa mở dự án.</div>
+      <label>URL backend cửa hàng</label>
+      <input id="storeUrl" placeholder="http://localhost:3000">
+      <p class="muted" style="font-size:11px;margin-top:4px">Chạy backend: <code>cd backends/keystone-commerce && npm run dev</code>. Để trống thì preview hiện sản phẩm mẫu do AI tạo, nút thêm giỏ bị tắt.</p>
+      <div class="row" style="margin-top:12px"><button class="primary" id="pluginsBtn">Áp dụng</button><span id="pluginsInfo" class="muted"></span></div>
     </div>
     <div class="pane" id="pane-export">
       <p class="muted">File zip được lưu vào thư mục Downloads (nếu máy không có thì lưu trong thư mục dữ liệu của app, đường dẫn hiện bên dưới).</p>
@@ -167,6 +176,7 @@ async function openProject(id) {
   $("pvUrl").textContent = cur.preview_url;
   renderSections();
   renderStyle();
+  renderPlugins();
 }
 async function created(r) { await loadProjects(r.project.id); await openProject(r.project.id); }
 $("createUrl").onclick = async () => {
@@ -187,13 +197,36 @@ $("irFile").onchange = async () => {
   created(await busy("Dựng trang từ UI IR", () => invoke("create_from_ir", { ir, name })));
 };
 
+// ---- plugins -----------------------------------------------------------------------------
+function renderPlugins() {
+  const on = new Set(cur.site.plugins || []);
+  $("pluginList").className = "";
+  $("pluginList").innerHTML = (cur.plugins || []).map((p) => `
+    <label class="card" style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:var(--fg);cursor:pointer;margin-top:8px">
+      <input type="checkbox" data-plugin="${esc(p.id)}" ${on.has(p.id) ? "checked" : ""} style="appearance:auto;-webkit-appearance:checkbox;width:16px;height:16px;padding:0;margin-top:2px;accent-color:#3b82f6">
+      <span><b>${esc(p.name)}</b>${p.backend ? ` <span class="pill">${esc(p.backend)}</span>` : ""}<br>
+      <span class="muted">${esc(p.description)}</span>${p.routes.length ? `<br><span class="muted">Trang: ${p.routes.map(esc).join(", ")}</span>` : ""}</span>
+    </label>`).join("") || `<p class="muted">Template chưa có plugin.</p>`;
+  $("storeUrl").value = cur.meta.store_api_url || "";
+}
+$("pluginsBtn").onclick = async () => {
+  if (!cur) return;
+  const plugins = [...document.querySelectorAll("[data-plugin]:checked")].map((c) => c.dataset.plugin);
+  const storeApiUrl = $("storeUrl").value.trim() || null;
+  cur = await busy("Cập nhật plugin và khởi động lại preview", () => invoke("set_plugins", { id: cur.meta.id, plugins, storeApiUrl }));
+  $("preview").src = cur.preview_url + "?t=" + Date.now();
+  renderSections();
+  renderPlugins();
+  $("pluginsInfo").textContent = plugins.length ? "Đã bật: " + plugins.join(", ") : "Đã tắt hết plugin";
+};
+
 // ---- preview -----------------------------------------------------------------------------
 document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => ($("preview").style.width = b.dataset.w)));
 $("reload").onclick = () => { if (cur) $("preview").src = cur.preview_url + "?t=" + Date.now(); };
 function scrollPreviewTo(id) { if (cur) $("preview").src = cur.preview_url.replace(/\/$/, "") + "/#" + id; }
 
 // ---- content editor ----------------------------------------------------------------------
-const ROLE_VI = { navigation: "Thanh điều hướng", hero: "Hero", stats: "Số liệu", features: "Tính năng", footer: "Chân trang", pricing: "Bảng giá", faq: "Hỏi đáp", testimonials: "Đánh giá", call_to_action: "Kêu gọi hành động", logo_cloud: "Logo đối tác", content_list: "Danh sách" };
+const ROLE_VI = { navigation: "Thanh điều hướng", hero: "Hero", stats: "Số liệu", features: "Tính năng", footer: "Chân trang", pricing: "Bảng giá", faq: "Hỏi đáp", testimonials: "Đánh giá", call_to_action: "Kêu gọi hành động", logo_cloud: "Logo đối tác", content_list: "Danh sách", product_grid: "Lưới sản phẩm" };
 const ENTRANCES = ["none", "fade", "fade_up", "fade_down", "fade_left", "fade_right", "scale", "blur"];
 const HOVERS = ["none", "lift", "scale", "glow"];
 const LOOPS = ["none", "float", "pulse", "marquee"];

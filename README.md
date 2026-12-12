@@ -5,6 +5,7 @@ Desktop app (Tauri): paste a URL, the app crawls it locally, Claude turns it int
 - Step 1 (spike): **1 URL → crawl (Playwright) → Rust processing → Claude → UI IR (JSON)**.
 - Step 2: Style Guide / Flow Map / Feature Spec / TemplateSpec schemas ([docs/SPEC.md](docs/SPEC.md)) and the `templates/nextjs-base` generator.
 - Step 4 (MVP): **1 URL → landing page with a simple editor + export**, including animation crawl. See [MVP: editor + export](#mvp-editor--export).
+- Step 5: first plugins, **Cart + Admin** on a shared Keystone 8 backend with Stripe in test mode. See [Plugins: Cart + Admin](#plugins-cart--admin).
 
 ```
 ┌──────────── Tauri app (src-tauri, ui/) ────────────┐
@@ -132,6 +133,24 @@ cargo run -p studio-core --bin studio -- project copy <id> --brief "quán cà ph
 
 UI IR 0.3 adds `design_tokens.motion` (fast/normal/slow ms, easing, intensity) and `section.animations[]` (trigger load / scroll_into_view / scroll_progress / hover / click / loop, effect, duration, stagger, easing). The template maps them to `data-motion-*` attributes and pure CSS (an IntersectionObserver adds `is-inview`); everything is off under `prefers-reduced-motion`. Claude is told to map only observed motion, never invent it. Canvas/WebGL and scroll-jacking effects are not reproduced, only noted.
 
+## Plugins: Cart + Admin
+
+Business features are ready-made plugins; the AI only restyles them. Step 5 ships two that share one backend:
+
+```
+templates/nextjs-base/src/plugins/cart/      plugin.json + index.ts (contract: src/plugins/types.ts)
+  core/   types, cart reducer, money, REST client   <- platform-neutral, reused by Expo later
+  ui/     React provider (localStorage), product grid with add-to-cart, /cart, /checkout/success
+templates/nextjs-base/src/plugins/admin/     plugin.json: the backend's Admin UI, nothing on the public site
+backends/keystone-commerce/                  Keystone 8 + Postgres + Stripe test mode (see its README)
+```
+
+- **In the app:** tab *Tính năng* turns plugins on per project and sets the backend URL (`NEXT_PUBLIC_STORE_API_URL`). The preview restarts with it; without a URL the grid shows the AI's placeholder products with the button disabled.
+- **Flow:** product grid loads live products → cart (localStorage, synced to live prices and stock) → `POST /api/store/checkout` (server prices, pending order) → Stripe Checkout (or the built-in test page) → webhook marks the order paid and takes stock → `/checkout/success` shows the order.
+- **Export:** with a backend plugin on, the source zip becomes `<id>/web` (Next.js) + `<id>/backend` (Keystone) + a README; `npm run seed -- ../web/src/content/site.json` turns the generated product grid into products. The static zip has the store URL built in.
+- **CLI:** `studio project plugins` lists plugins; `studio project plugins <id> --enable cart,admin --store-url http://localhost:3000`.
+- Version: Keystone `@keystone-6/core` 8.3.0 as planned in the roadmap. 9.0 came out on 2026-11-25 (two weeks ago) with breaking auth/session changes; moving later is contained in `keystone.ts`, `auth.ts` and `src/http/`.
+
 ## Known risks / next steps
 
 1. **AI quality not yet measured.** First thing to do with a real key: run the ~10-URL eval set and score section roles, token roles, layout columns.
@@ -145,3 +164,5 @@ UI IR 0.3 adds `design_tokens.motion` (fast/normal/slow ms, easing, intensity) a
 9. **MVP not yet tested with a real API key.** Crawl, motion capture, preview, editor and both exports were tested locally; the Claude calls (analysis and copy rewrite) were tested against a mock of the Messages API only.
 10. **First-run install** of the runtime needs network and ~615 MB; to ship, pre-build `node_modules` into the installer or use a smaller runtime.
 11. **Static export** uses absolute `/_next/` paths, so it must be served from the domain root (opening `index.html` from disk shows no styles).
+12. **Stripe not called for real here.** api.stripe.com is blocked in the build environment: Checkout creation is tested with a stubbed client, webhooks with real Stripe signatures (`generateTestHeaderString`) against the running backend. First thing with a test key: one real checkout + `stripe listen`.
+13. **Commerce gaps (next):** no shipping/tax, no customer accounts, no refunds from the admin (done in Stripe), product images are URLs (R2 upload later), stock can go below zero if two people pay for the last item at the same moment.
