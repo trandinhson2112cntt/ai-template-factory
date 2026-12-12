@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Template Studio: turn reference sites into your own Next.js SaaS template</title>
+  <meta name="description" content="A desktop app that crawls the sites you like from your own browser, lets you review a style guide, flow map and feature spec, then generates a Next.js + Tailwind + shadcn template with ready-made plugins. Free beta, bring your own API key.">
+  <meta property="og:title" content="AI Template Studio">
+  <meta property="og:description" content="Paste reference URLs. Review the spec. Get a Next.js SaaS template with cart, auth and admin plugins. Free beta with your own API key.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/img/editor.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>AI Template Studio</a>
+      <nav class="nav-links">
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#desktop" data-i18n="nav.desktop">Why desktop</a>
+        <a href="#plugins" data-i18n="nav.plugins">Plugins</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="vi">VI</button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="#waitlist" data-i18n="nav.cta">Join the waitlist</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Desktop app · Free beta · Bring your own API key</p>
+        <h1 data-i18n="hero.title">Point at the sites you like.<br>Get a SaaS template you own.</h1>
+        <p class="lead" data-i18n="hero.lead">AI Template Studio crawls reference websites from your own browser, turns them into a style guide, a flow map and a feature spec you can edit, then generates a Next.js + Tailwind + shadcn project. Cart, auth and admin come as ready-made plugins, so the AI only restyles them.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#waitlist" data-i18n="hero.cta">Join the waitlist</a>
+          <a class="btn btn-ghost" href="#how" data-i18n="hero.secondary">See how it works</a>
+        </div>
+        <ul class="chips">
+          <li>Tauri</li><li>Next.js</li><li>Tailwind</li><li>shadcn/ui</li><li>Claude</li><li>Stripe</li>
+        </ul>
+        <figure class="shot">
+          <div class="shot-bar"><span></span><span></span><span></span></div>
+          <img src="/img/editor.jpg" width="1440" height="900" alt="The AI Template Studio editor: section list on the left, live preview of a generated landing page on the right" data-i18n-alt="hero.shotAlt">
+        </figure>
+        <p class="caption" data-i18n="hero.caption">The current build: one URL in, an editable landing page out, with desktop, tablet and phone preview.</p>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="wrap">
+        <h2 data-i18n="how.title">From reference sites to code, with you in the loop</h2>
+        <p class="sub" data-i18n="how.sub">The AI never jumps straight to code. You approve a plain description first, so the output matches what you meant.</p>
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <h3 data-i18n="how.s1.t">Paste URLs and give each a role</h3>
+            <p data-i18n="how.s1.d">Take the visual style from site A, the signup flow from site B and the features from site C. Add a sentence of your own if you like.</p>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <h3 data-i18n="how.s2.t">Crawl on your machine</h3>
+            <p data-i18n="how.s2.d">Playwright drives your own Chrome. Rust splits screenshots into sections, trims the DOM and measures colors, fonts and spacing before anything goes to the AI.</p>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <h3 data-i18n="how.s3.t">Review three specs</h3>
+            <p data-i18n="how.s3.d">A Style Guide, a Flow Map and a Feature Spec, written as platform-neutral JSON. Drop a step, add a field, change a color.</p>
+          </li>
+          <li>
+            <span class="num">4</span>
+            <h3 data-i18n="how.s4.t">Generate, edit, export</h3>
+            <p data-i18n="how.s4.d">Get a Next.js + Tailwind + shadcn project, tweak it in the built-in editor and export it as a repo you fully own.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="desktop" class="section alt">
+      <div class="wrap">
+        <h2 data-i18n="desk.title">Why a desktop app?</h2>
+        <p class="sub" data-i18n="desk.sub">Because the crawl is the hard part, and it works much better from your computer than from a server.</p>
+        <div class="grid4">
+          <div class="card">
+            <h3 data-i18n="desk.c1.t">Your browser, your IP</h3>
+            <p data-i18n="desk.c1.d">Sites block server crawlers far more often than a real browser. You can also sign in, so the app can study dashboards and checkout pages too.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="desk.c2.t">Record mode</h3>
+            <p data-i18n="desk.c2.d">Click through a flow yourself and the app records it. A web app can't do this, because browsers block recording another site inside an iframe.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="desk.c3.t">Your key stays local</h3>
+            <p data-i18n="desk.c3.d">Your API key lives in the OS keychain, and crawls and generated code stay on your disk. Nothing passes through our servers.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="desk.c4.t">Free while in beta</h3>
+            <p data-i18n="desk.c4.d">The browser runs on your machine and you bring your own Claude API key, so we can keep the beta free.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plugins" class="section">
+      <div class="wrap split">
+        <div>
+          <h2 data-i18n="plug.title">Business logic comes as plugins, not guesses</h2>
+          <p class="sub" data-i18n="plug.sub">A crawler only sees the frontend. So carts, payments and admin are real, tested plugins on a shared backend (Keystone + Postgres), and the AI just restyles their UI to match your design.</p>
+          <ul class="plugins">
+            <li><b data-i18n="plug.cart">Cart / Checkout</b><span class="tag ready" data-i18n="plug.ready">Working</span></li>
+            <li><b data-i18n="plug.admin">Admin</b><span class="tag ready" data-i18n="plug.ready">Working</span></li>
+            <li><b data-i18n="plug.auth">Auth</b><span class="tag" data-i18n="plug.next">Planned</span></li>
+            <li><b data-i18n="plug.billing">Billing</b><span class="tag" data-i18n="plug.next">Planned</span></li>
+            <li><b data-i18n="plug.blog">Blog</b><span class="tag" data-i18n="plug.next">Planned</span></li>
+            <li><b data-i18n="plug.booking">Booking</b><span class="tag" data-i18n="plug.next">Planned</span></li>
+          </ul>
+        </div>
+        <figure class="shot small">
+          <div class="shot-bar"><span></span><span></span><span></span></div>
+          <img src="/img/plugins.jpg" width="1440" height="900" loading="lazy" alt="Plugins tab: Cart and Admin enabled, generated shop page with Add to cart buttons" data-i18n-alt="plug.shotAlt">
+        </figure>
+      </div>
+    </section>
+
+    <section id="mobile" class="section alt">
+      <div class="wrap mobile">
+        <div>
+          <p class="eyebrow" data-i18n="mob.eyebrow">On the roadmap</p>
+          <h2 data-i18n="mob.title">Need a mobile app too?</h2>
+          <p class="sub" data-i18n="mob.sub">The specs are platform-neutral from day one. The same description can later become an Expo (React Native) app that shares the backend and the plugins with your web template. We start building it once enough of you ask, so tell us in the form below.</p>
+        </div>
+        <div class="phone" aria-hidden="true">
+          <div class="phone-screen">
+            <div class="ph-bar"></div><div class="ph-hero"></div><div class="ph-row"></div><div class="ph-row"></div><div class="ph-row short"></div>
+            <div class="ph-tabs"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="wrap">
+        <h2 data-i18n="price.title">Pricing, honestly</h2>
+        <div class="grid2">
+          <div class="card price now">
+            <p class="tag ready" data-i18n="price.now.tag">Beta</p>
+            <h3 data-i18n="price.now.t">Free</h3>
+            <p data-i18n="price.now.d">Everything in the beta, with your own Anthropic API key. You pay Anthropic for what you use, nothing to us.</p>
+          </div>
+          <div class="card price">
+            <p class="tag" data-i18n="price.later.tag">Later</p>
+            <h3 data-i18n="price.later.t">Paid plans</h3>
+            <p data-i18n="price.later.d">Monthly, yearly or lifetime, with Pro plugins, ready-made templates and hosting. Waitlist members get early pricing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="section alt">
+      <div class="wrap narrow">
+        <h2 data-i18n="form.title">Join the waitlist</h2>
+        <p class="sub" data-i18n="form.sub">We'll email you when the beta opens. Five quick questions help us decide what to build first.</p>
+
+        <form id="waitlist-form" class="form" novalidate>
+          <label class="field">
+            <span data-i18n="form.email">Email</span>
+            <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </label>
+
+          <fieldset class="field">
+            <legend data-i18n="form.mobile">Do you also need a mobile app (iOS / Android)? <em>*</em></legend>
+            <div class="options">
+              <label><input type="radio" name="mobile" value="need" required> <span data-i18n="form.mobile.need">Yes, I need an app</span></label>
+              <label><input type="radio" name="mobile" value="later"> <span data-i18n="form.mobile.later">Maybe later</span></label>
+              <label><input type="radio" name="mobile" value="no"> <span data-i18n="form.mobile.no">Web is enough</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend data-i18n="form.builds">What would you build? (pick any)</legend>
+            <div class="options">
+              <label><input type="checkbox" name="builds" value="landing"> <span data-i18n="form.builds.landing">Landing page</span></label>
+              <label><input type="checkbox" name="builds" value="saas"> <span data-i18n="form.builds.saas">SaaS app</span></label>
+              <label><input type="checkbox" name="builds" value="shop"> <span data-i18n="form.builds.shop">Online shop</span></label>
+              <label><input type="checkbox" name="builds" value="dashboard"> <span data-i18n="form.builds.dashboard">Dashboard</span></label>
+              <label><input type="checkbox" name="builds" value="booking"> <span data-i18n="form.builds.booking">Booking site</span></label>
+              <label><input type="checkbox" name="builds" value="other"> <span data-i18n="form.other">Other</span></label>
+            </div>
+          </fieldset>
+
+          <div class="row2">
+            <label class="field">
+              <span data-i18n="form.role">You are</span>
+              <select name="role">
+                <option value="" data-i18n="form.choose">Choose…</option>
+                <option value="indie" data-i18n="form.role.indie">Indie hacker / solo founder</option>
+                <option value="freelancer" data-i18n="form.role.freelancer">Freelancer / agency</option>
+                <option value="startup" data-i18n="form.role.startup">Startup team</option>
+                <option value="company" data-i18n="form.role.company">Developer at a company</option>
+                <option value="other" data-i18n="form.other">Other</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="form.os">Your computer</span>
+              <select name="os">
+                <option value="" data-i18n="form.choose">Choose…</option>
+                <option value="mac">macOS</option>
+                <option value="windows">Windows</option>
+                <option value="linux">Linux</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span data-i18n="form.pricing">After the beta, what would you prefer?</span>
+            <select name="pricing">
+              <option value="" data-i18n="form.choose">Choose…</option>
+              <option value="byok" data-i18n="form.pricing.byok">Stay free with my own API key</option>
+              <option value="monthly" data-i18n="form.pricing.monthly">Monthly plan with extras</option>
+              <option value="lifetime" data-i18n="form.pricing.lifetime">One-time lifetime license</option>
+              <option value="unsure" data-i18n="form.pricing.unsure">Not sure yet</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="form.note">Anything else? A site you'd clone the style of, a feature you need…</span>
+            <textarea name="note" rows="3" maxlength="500"></textarea>
+          </label>
+
+          <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="form.submit">Join the waitlist</button>
+          <p class="form-msg" role="status" aria-live="polite"></p>
+          <p class="fine" data-i18n="form.fine">One email when the beta opens, and occasional progress notes. No spam, unsubscribe any time.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="wrap narrow">
+        <h2 data-i18n="faq.title">FAQ</h2>
+        <details>
+          <summary data-i18n="faq.q1">Does it copy other people's websites?</summary>
+          <p data-i18n="faq.a1">No. It extracts structure and patterns: layout, spacing, type scale, flows. Text, images and logos are paraphrased or replaced with placeholders. You end up with your own design inspired by the references.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">Which AI does it use, and what does it cost?</summary>
+          <p data-i18n="faq.a2">Claude, through your own Anthropic API key. The app shrinks screenshots and the DOM before sending them, to keep token use low. In the beta you only pay Anthropic.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">Which platforms are supported?</summary>
+          <p data-i18n="faq.a3">The app is built with Tauri for macOS, Windows and Linux. Tell us your OS in the form so we know which builds to sign and test first.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">What do I get at the end?</summary>
+          <p data-i18n="faq.a4">A normal Next.js + Tailwind + shadcn project with the plugins you picked. No lock-in: it's your code, deploy it anywhere. One-click deploy to Cloudflare is planned.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q5">When does the beta open?</summary>
+          <p data-i18n="faq.a5">Soon. The core flow (URL to editable landing page, cart and admin plugins) already works. Waitlist members get access first.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> AI Template Studio</span>
+      <a href="#waitlist" data-i18n="nav.cta">Join the waitlist</a>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

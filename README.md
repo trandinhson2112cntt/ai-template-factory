@@ -5,6 +5,7 @@ Desktop app (Tauri): paste a URL, the app crawls it locally, Claude turns it int
 - Step 1 (spike): **1 URL → crawl (Playwright) → Rust processing → Claude → UI IR (JSON)**.
 - Step 2: Style Guide / Flow Map / Feature Spec / TemplateSpec schemas ([docs/SPEC.md](docs/SPEC.md)) and the `templates/nextjs-base` generator.
 - Step 4 (MVP): **1 URL → landing page with a simple editor + export**, including animation crawl. See [MVP: editor + export](#mvp-editor--export).
+- Landing page + waitlist (Cloudflare Pages + D1): [apps/landing](apps/landing/README.md).
 
 ```
 ┌──────────── Tauri app (src-tauri, ui/) ────────────┐
