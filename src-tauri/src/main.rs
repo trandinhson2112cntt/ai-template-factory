@@ -49,6 +49,17 @@ fn has_api_key() -> bool {
     secrets::get_api_key().is_some()
 }
 
+/// { preference, providers: [{ id, label, installed, signedIn, available, detail }], active }
+#[tauri::command]
+async fn llm_status(app: tauri::AppHandle, refresh: Option<bool>) -> Result<Value, String> {
+    with_studio(app, move |s| s.llm_status(refresh.unwrap_or(false))).await
+}
+
+#[tauri::command]
+async fn set_llm_provider(app: tauri::AppHandle, provider: String) -> Result<Value, String> {
+    with_studio(app, move |s| s.set_llm_provider(&provider)).await
+}
+
 #[tauri::command]
 async fn init_runtime(app: tauri::AppHandle) -> Result<Value, String> {
     with_studio(app, |s| s.ensure_runtime()).await
@@ -120,7 +131,7 @@ fn main() {
     tauri::Builder::default()
         .manage(AppState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
-            save_api_key, has_api_key, init_runtime, list_projects, create_from_url, create_from_ir,
+            save_api_key, has_api_key, llm_status, set_llm_provider, init_runtime, list_projects, create_from_url, create_from_ir,
             open_project, set_plugins, save_site, save_tokens, rewrite_copy, export_project
         ])
         .run(tauri::generate_context!())

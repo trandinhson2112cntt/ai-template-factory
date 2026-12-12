@@ -55,8 +55,8 @@ impl Sidecar {
         self.call(json!({ "cmd": "crawl", "url": url, "outDir": out_dir }))
     }
 
-    pub fn analyze(&mut self, payload: &Path, api_key: Option<&str>, effort: &str) -> Result<Value> {
-        self.call(json!({ "cmd": "analyze", "payloadPath": payload, "apiKey": api_key, "effort": effort }))
+    pub fn analyze(&mut self, payload: &Path, api_key: Option<&str>, provider: &str, effort: &str) -> Result<Value> {
+        self.call(json!({ "cmd": "analyze", "payloadPath": payload, "apiKey": api_key, "provider": provider, "effort": effort }))
     }
 }
 

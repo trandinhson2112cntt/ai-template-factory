@@ -2,6 +2,8 @@
 //!
 //!   studio key set            read the API key from stdin, store it in the OS keychain
 //!   studio key delete
+//!   studio llm [status]       which LLM providers are installed / signed in, and which one is used
+//!   studio llm use <auto|claude-code|cursor-agent|api-key>
 //!   studio run <url> [--dry-run] [--refresh] [--effort low|medium|high]
 //!   studio prepare <crawl_dir>   re-run only the Rust step on an existing crawl
 //!   studio project new (--ir <file> | --url <url>) --name <name>
@@ -45,6 +47,15 @@ fn main() -> Result<()> {
             Some("delete") => secrets::delete_api_key()?,
             _ => bail!("usage: studio key set|delete"),
         },
+        Some("llm") => {
+            let mut st = studio_from_env()?;
+            let out = match args.get(1).map(String::as_str) {
+                None | Some("status") => st.llm_status(true)?,
+                Some("use") => st.set_llm_provider(args.get(2).map(String::as_str).unwrap_or("auto"))?,
+                _ => bail!("usage: studio llm [status] | llm use <auto|claude-code|cursor-agent|api-key>"),
+            };
+            println!("{}", serde_json::to_string_pretty(&out)?);
+        }
         Some("run") => {
             let url = args.get(1).ok_or_else(|| anyhow::anyhow!("missing url"))?;
             let opt = Options {
@@ -92,7 +103,7 @@ fn main() -> Result<()> {
                     let id = args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?;
                     let brief = value("--brief").ok_or_else(|| anyhow::anyhow!("missing --brief"))?;
                     let r = st.rewrite_copy(id, &brief, value("--lang").as_deref())?;
-                    serde_json::json!({ "usage": r["usage"] })
+                    serde_json::json!({ "usage": r["usage"], "provider": r["provider"] })
                 }
                 Some("plugins") => match args.get(2) {
                     // studio project plugins            -> plugins the template offers
@@ -108,7 +119,7 @@ fn main() -> Result<()> {
             };
             println!("{}", serde_json::to_string_pretty(&out)?);
         }
-        _ => bail!("usage: studio key set|delete | run <url> [--dry-run] [--refresh] [--effort e] | prepare <dir> | project ..."),
+        _ => bail!("usage: studio key set|delete | llm [status|use <p>] | run <url> [--dry-run] [--refresh] [--effort e] | prepare <dir> | project ..."),
     }
     Ok(())
 }

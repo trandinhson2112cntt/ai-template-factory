@@ -5,12 +5,14 @@
 //! - `shots`: crop / resize / compress section screenshots
 //! - `cache`: SQLite cache for crawls and analyses
 //! - `secrets`: API key in the OS keychain
+//! - `llm`: which LLM provider to use (Claude Code CLI, Cursor Agent CLI, API key)
 //! - `sidecar`: JSON-lines client for the Node/Playwright sidecar
 //! - `pipeline`: glue: crawl -> prepare -> analyze
 pub mod cache;
 pub mod color;
 pub mod dom;
 pub mod export;
+pub mod llm;
 pub mod studio;
 pub mod motion;
 pub mod pipeline;
