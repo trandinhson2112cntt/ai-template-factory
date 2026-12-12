@@ -1,5 +1,5 @@
 # Cloudflare Pages project for the marketing site + waitlist API.
-# Nothing here is deployed yet. See README.md before running `npm run deploy`.
+# The D1 database exists; the Pages project is set up from the dashboard (see README.md).
 name = "ai-template-studio-landing"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "public"
@@ -7,7 +7,6 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "ai-template-studio-waitlist"
-# Replace with the id printed by `npx wrangler d1 create ai-template-studio-waitlist`.
-# Local dev (`npm run dev`) works without a real id.
-database_id = "00000000-0000-0000-0000-000000000000"
+# Created 2026-12-12 (APAC) with migration 0001 applied. Local dev uses a local copy.
+database_id = "4c376416-1ae2-443d-a1e0-1d402d79a984"
 migrations_dir = "migrations"
