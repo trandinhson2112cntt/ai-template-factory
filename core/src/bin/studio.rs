@@ -24,7 +24,7 @@ fn studio_from_env() -> Result<Studio> {
         node: std::env::var("STUDIO_NODE").unwrap_or_else(|_| "node".into()),
         model: std::env::var("STUDIO_MODEL").unwrap_or_else(|_| "claude-opus-5-5".into()),
         effort: "medium".into(),
-        preview_port: 4377,
+        preview_port: std::env::var("STUDIO_PREVIEW_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(4377),
     })
 }
 

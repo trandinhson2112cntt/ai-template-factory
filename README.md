@@ -75,7 +75,7 @@ npm run spec:test
 npm run sidecar:test   # LLM provider layer, against fake claude / cursor-agent CLIs
 ```
 
-Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_LLM_PROVIDER` (overrides the saved choice), `STUDIO_CLAUDE_BIN` / `STUDIO_CURSOR_BIN` (CLI paths if not auto-found), `STUDIO_CLAUDE_CODE_MODEL`, `STUDIO_CURSOR_MODEL`, `STUDIO_CURSOR_ARGS` (extra flags for `cursor-agent`), `STUDIO_DATA_DIR`, `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
+Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_LLM_PROVIDER` (overrides the saved choice), `STUDIO_CLAUDE_BIN` / `STUDIO_CURSOR_BIN` (CLI paths if not auto-found), `STUDIO_CLAUDE_CODE_MODEL`, `STUDIO_CURSOR_MODEL`, `STUDIO_CURSOR_ARGS` (extra flags for `cursor-agent`), `STUDIO_DATA_DIR`, `STUDIO_PREVIEW_PORT` (CLI preview port, default 4377), `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
 
 Outputs per URL in `runs/<slug>/`: `screenshot.png`, `page.html`, `styles.json`, `sections.json`, `sections/*.jpg`, `payload.json` (what goes to Claude), `analysis.json` (UI IR).
 
