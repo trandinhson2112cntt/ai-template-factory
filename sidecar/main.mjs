@@ -38,20 +38,11 @@ if (cmd === "serve") {
   console.log(JSON.stringify(await handle({ cmd, url: args[0], outDir: args[1] }), null, 2));
 } else if (cmd === "analyze") {
   console.log(JSON.stringify(await handle({ cmd, payloadPath: args[0] }), null, 2));
-} else if (cmd === "validate") {
-  // Check a UI IR file against the schema (eval harness / hand-written samples).
-  const fs = await import("node:fs/promises");
-  const { AnalysisSchema } = await import("./schema.mjs");
-  const ir = JSON.parse(await fs.readFile(args[0], "utf8"));
-  const { ir_version, source, ...body } = ir;
-  const r = AnalysisSchema.strict().safeParse(body);
-  if (r.success) console.log(`valid (ir_version=${ir_version}, ${body.screens.reduce((n, s) => n + s.sections.length, 0)} sections)`);
-  else { console.error(JSON.stringify(r.error.issues.slice(0, 20), null, 2)); process.exit(1); }
 } else if (cmd === "schema") {
   const { betaZodOutputFormat } = await import("@anthropic-ai/sdk/helpers/beta/zod");
   const { AnalysisSchema } = await import("./schema.mjs");
   console.log(JSON.stringify(betaZodOutputFormat(AnalysisSchema).schema, null, 2));
 } else {
-  console.error("usage: main.mjs serve | crawl <url> <outDir> | analyze <payload.json> | validate <ir.json> | schema");
+  console.error("usage: main.mjs serve | crawl <url> <outDir> | analyze <payload.json> | schema");
   process.exit(2);
 }

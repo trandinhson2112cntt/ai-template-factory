@@ -15,7 +15,7 @@ You receive:
 3. A shrunk DOM outline.
 
 Rules:
-- Never describe things in web terms (no CSS, Tailwind classes, HTML tags, shadcn names). Use the generic primitives in the schema and token references like "color.surface", "space.6", "radius.md".
+- Never describe things in web terms (no CSS, Tailwind classes, HTML tags, shadcn names). Use the generic primitives in the schema and token references like "color.surface", "type.h1", "space.6", "radius.md", "elevation.1".
 - Sizes are logical pixels at 1x. Shadows as numbers.
 - Ground every token in the measured data. Pick colour roles from the measured palette; only add a colour not in it if a screenshot clearly shows it, and say so in notes.
 - Give columns for compact (phone), regular (tablet) and wide (desktop). The screenshots are wide; infer compact/regular the way a good designer would.

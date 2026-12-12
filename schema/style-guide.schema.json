@@ -1,0 +1,1483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Two or three sentences a designer would agree with"
+    },
+    "style_keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "color_scheme": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "supports_dark": {
+          "type": "boolean",
+          "description": "If true, every role must have a dark value"
+        }
+      },
+      "required": [
+        "default",
+        "supports_dark"
+      ],
+      "additionalProperties": false
+    },
+    "color": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "surface": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "surface_alt": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "text": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "text_muted": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "primary": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "on_primary": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "secondary": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "on_secondary": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "accent": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "on_accent": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "border": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "focus_ring": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "success": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "warning": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "danger": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            },
+            "info": {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                  "description": "Hex colour #rrggbb or #rrggbbaa"
+                },
+                "dark": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                      "description": "Hex colour #rrggbb or #rrggbbaa"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "background",
+            "surface",
+            "surface_alt",
+            "text",
+            "text_muted",
+            "primary",
+            "on_primary",
+            "secondary",
+            "on_secondary",
+            "accent",
+            "on_accent",
+            "border",
+            "focus_ring",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "additionalProperties": false,
+          "description": "Token: color.<role>"
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "light": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                "description": "Hex colour #rrggbb or #rrggbbaa"
+              },
+              "dark": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+                    "description": "Hex colour #rrggbb or #rrggbbaa"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "light",
+              "dark"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Extra named colours. Token: color.<name>"
+        },
+        "gradients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "angle_deg": {
+                "type": "number"
+              },
+              "stops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    "at": {
+                      "type": "number",
+                      "description": "0..1"
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "angle_deg",
+              "stops"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "roles",
+        "palette",
+        "gradients"
+      ],
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "families": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Family name as designed, e.g. 'Inter'"
+                },
+                "fallbacks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Generic fallbacks, e.g. ['system-ui', 'sans-serif']"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "google_fonts",
+                    "system",
+                    "custom",
+                    "unknown"
+                  ]
+                },
+                "license_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "fallbacks",
+                "source",
+                "license_note"
+              ],
+              "additionalProperties": false
+            },
+            "body": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Family name as designed, e.g. 'Inter'"
+                },
+                "fallbacks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Generic fallbacks, e.g. ['system-ui', 'sans-serif']"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "google_fonts",
+                    "system",
+                    "custom",
+                    "unknown"
+                  ]
+                },
+                "license_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "fallbacks",
+                "source",
+                "license_note"
+              ],
+              "additionalProperties": false
+            },
+            "mono": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Family name as designed, e.g. 'Inter'"
+                },
+                "fallbacks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Generic fallbacks, e.g. ['system-ui', 'sans-serif']"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "google_fonts",
+                    "system",
+                    "custom",
+                    "unknown"
+                  ]
+                },
+                "license_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "fallbacks",
+                "source",
+                "license_note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "heading",
+            "body",
+            "mono"
+          ],
+          "additionalProperties": false
+        },
+        "scale": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "display",
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4",
+                  "body_lg",
+                  "body",
+                  "small",
+                  "caption",
+                  "button",
+                  "label",
+                  "code"
+                ]
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "heading",
+                  "body",
+                  "mono"
+                ]
+              },
+              "size": {
+                "type": "number"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "line_height": {
+                "type": "number",
+                "description": "Unitless ratio"
+              },
+              "letter_spacing": {
+                "type": "number",
+                "description": "Logical px, 0 if default"
+              },
+              "case": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "upper",
+                  "title"
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "family",
+              "size",
+              "weight",
+              "line_height",
+              "letter_spacing",
+              "case"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Token: type.<role>"
+        }
+      },
+      "required": [
+        "families",
+        "scale"
+      ],
+      "additionalProperties": false
+    },
+    "space": {
+      "type": "object",
+      "properties": {
+        "base_unit": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "scale": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Index i is token space.<i>; index 0 should be 0"
+        }
+      },
+      "required": [
+        "base_unit",
+        "scale"
+      ],
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "object",
+      "properties": {
+        "none": {
+          "type": "number"
+        },
+        "sm": {
+          "type": "number"
+        },
+        "md": {
+          "type": "number"
+        },
+        "lg": {
+          "type": "number"
+        },
+        "xl": {
+          "type": "number"
+        },
+        "pill": {
+          "type": "number",
+          "description": "Use 9999"
+        }
+      },
+      "required": [
+        "none",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "pill"
+      ],
+      "additionalProperties": false,
+      "description": "Token: radius.<key>"
+    },
+    "elevation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Token: elevation.<level>; 0 = flat"
+          },
+          "y": {
+            "type": "number"
+          },
+          "blur": {
+            "type": "number"
+          },
+          "spread": {
+            "type": "number"
+          },
+          "color": {
+            "type": "string",
+            "description": "rgba() or #rrggbbaa"
+          }
+        },
+        "required": [
+          "level",
+          "y",
+          "blur",
+          "spread",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "fast_ms": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "normal_ms": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "slow_ms": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "easing": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "emphasized",
+            "linear",
+            "spring"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "fast_ms",
+        "normal_ms",
+        "slow_ms",
+        "easing",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "description": "Token: motion.fast | motion.normal | motion.slow"
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "breakpoints": {
+          "type": "object",
+          "properties": {
+            "compact_max": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Width below which the compact (phone) layout applies, e.g. 640"
+            },
+            "regular_max": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Width below which the regular (tablet) layout applies, e.g. 1024"
+            }
+          },
+          "required": [
+            "compact_max",
+            "regular_max"
+          ],
+          "additionalProperties": false,
+          "description": "Token: breakpoint.compact | breakpoint.regular"
+        },
+        "max_content_width": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "grid_columns": {
+          "type": "object",
+          "properties": {
+            "compact": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "regular": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "wide": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "compact",
+            "regular",
+            "wide"
+          ],
+          "additionalProperties": false
+        },
+        "gutter": {
+          "type": "string",
+          "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+          "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+        },
+        "section_spacing": {
+          "type": "string",
+          "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+          "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+        }
+      },
+      "required": [
+        "breakpoints",
+        "max_content_width",
+        "grid_columns",
+        "gutter",
+        "section_spacing"
+      ],
+      "additionalProperties": false
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "primitive": {
+            "type": "string",
+            "enum": [
+              "text",
+              "heading",
+              "button",
+              "link",
+              "icon",
+              "image",
+              "video",
+              "avatar",
+              "badge",
+              "card",
+              "list",
+              "grid",
+              "carousel",
+              "tabs",
+              "accordion",
+              "input",
+              "textarea",
+              "select",
+              "checkbox",
+              "radio",
+              "switch",
+              "slider",
+              "date_picker",
+              "form",
+              "table",
+              "code_block",
+              "divider",
+              "navigation_bar",
+              "tab_bar",
+              "sidebar",
+              "menu",
+              "breadcrumb",
+              "pagination",
+              "modal",
+              "sheet",
+              "toast",
+              "tooltip",
+              "progress",
+              "skeleton",
+              "rating",
+              "map",
+              "chart",
+              "custom"
+            ]
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "e.g. 'filled', 'outline', 'ghost', 'elevated'"
+                },
+                "usage": {
+                  "type": "string",
+                  "description": "When to use it"
+                },
+                "background": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "foreground": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "border": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "radius": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "elevation": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text_style": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "usage",
+                "background",
+                "foreground",
+                "border",
+                "radius",
+                "elevation",
+                "text_style"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "xs",
+                    "sm",
+                    "md",
+                    "lg",
+                    "xl"
+                  ]
+                },
+                "height": {
+                  "description": "Logical px; null if content-driven",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "padding_x": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text_style": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(color|type|space|radius|elevation|motion|breakpoint)\\.[a-z0-9_]+$",
+                      "description": "Token reference, e.g. 'color.surface', 'type.h1', 'space.4', 'radius.md'"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "height",
+                "padding_x",
+                "text_style"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hover",
+                "pressed",
+                "focused",
+                "disabled",
+                "loading",
+                "selected",
+                "error"
+              ]
+            }
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "primitive",
+          "variants",
+          "sizes",
+          "states",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Variants the generators must provide; UI IR nodes reference them by variant name"
+    },
+    "iconography": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "outline",
+            "filled",
+            "duotone",
+            "mixed",
+            "none"
+          ]
+        },
+        "stroke_width": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "corner_style": {
+          "type": "string",
+          "enum": [
+            "sharp",
+            "rounded"
+          ]
+        },
+        "suggested_set": {
+          "description": "A free icon set with the same feel, e.g. 'lucide'",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "style",
+        "stroke_width",
+        "corner_style",
+        "suggested_set"
+      ],
+      "additionalProperties": false
+    },
+    "imagery": {
+      "type": "object",
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "photo",
+              "illustration",
+              "3d",
+              "screenshot",
+              "abstract",
+              "none"
+            ]
+          }
+        },
+        "aspect_ratios": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "e.g. '16:9', '1:1'"
+        },
+        "treatment": {
+          "type": "string",
+          "description": "e.g. 'rounded corners with soft shadow'"
+        }
+      },
+      "required": [
+        "kinds",
+        "aspect_ratios",
+        "treatment"
+      ],
+      "additionalProperties": false
+    },
+    "voice": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "heading_case": {
+          "type": "string",
+          "enum": [
+            "sentence",
+            "title",
+            "upper"
+          ]
+        },
+        "button_case": {
+          "type": "string",
+          "enum": [
+            "sentence",
+            "title",
+            "upper"
+          ]
+        }
+      },
+      "required": [
+        "tone",
+        "heading_case",
+        "button_case"
+      ],
+      "additionalProperties": false
+    },
+    "accessibility": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": [
+            "AA",
+            "AAA"
+          ]
+        },
+        "min_touch_target": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "Logical px, 44 recommended"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "target",
+        "min_touch_target",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case id, unique within its list"
+          },
+          "screen_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "snake_case id, unique within its list"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "section_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source_id",
+          "screen_id",
+          "section_index",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "name",
+    "summary",
+    "style_keywords",
+    "color_scheme",
+    "color",
+    "typography",
+    "space",
+    "radius",
+    "elevation",
+    "motion",
+    "layout",
+    "components",
+    "iconography",
+    "imagery",
+    "voice",
+    "accessibility",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "$id": "https://ai-template-factory/schema/style-guide.schema.json",
+  "title": "style-guide"
+}

@@ -26,7 +26,7 @@ Roadmap step 1: **1 URL → crawl (Playwright) → Rust processing → Claude �
 
 ## Platform-neutral by design (web now, mobile later)
 
-The AI output is a **UI IR** (`schema/ui-ir.schema.json`, source of truth `sidecar/schema.mjs`), not Next.js code or CSS:
+The AI output is a **UI IR** (`schema/ui-ir.schema.json`, source of truth `spec/src/ui-ir.mjs`), not Next.js code or CSS. Step 2 adds the Style Guide, Flow Map, Feature Spec and the TemplateSpec bundle: see [docs/SPEC.md](docs/SPEC.md).
 
 - `source.platform` records where the screen came from (`web` today; a future mobile capture can produce the same IR).
 - `screens[]`: one crawled URL = one screen. Record mode / flows later add more screens to the same app.
@@ -50,7 +50,7 @@ interface Generator {
 Requirements: Node 20+, Rust stable, Google Chrome installed (the sidecar drives the user's own Chrome, no browser download). Tauri on Linux also needs `libwebkit2gtk-4.1-dev` etc.
 
 ```bash
-cd sidecar && npm install && cd ..
+npm install          # npm workspaces: spec/ + sidecar/
 # API key: stored in the OS keychain
 printf '%s' "sk-ant-..." | cargo run -p studio-core --bin studio -- key set
 # or just: export ANTHROPIC_API_KEY=...
@@ -60,8 +60,9 @@ cargo run --release -p studio-core --bin studio -- run https://example.com --dry
 cargo run --release -p studio-core --bin studio -- run https://example.com            # full analysis
 # desktop app
 cargo run -p ai-template-studio      # run from src-tauri/ so it finds ../sidecar
-# check an IR file against the schema
-node sidecar/main.mjs validate samples/crates-io.ui-ir.sample.json
+# check UI IR / TemplateSpec files (shape + cross references)
+npm run spec:validate -- samples/crates-io.ui-ir.sample.json samples/roastery-shop.template-spec.json
+npm run spec:test
 ```
 
 Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_DATA_DIR`, `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
