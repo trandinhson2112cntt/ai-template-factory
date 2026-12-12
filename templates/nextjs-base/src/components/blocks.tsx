@@ -74,11 +74,17 @@ export function SectionShell({
       data-section-role={section.role}
       data-section-variant={section.variant ?? "default"}
       data-ir-index={section.source?.index}
+      data-motion-entrance={section.motion && section.motion.entrance !== "none" ? section.motion.entrance : undefined}
+      data-motion-hover={section.motion && section.motion.hover !== "none" ? section.motion.hover : undefined}
+      data-motion-loop={section.motion && section.motion.loop !== "none" ? section.motion.loop : undefined}
       className={cn("w-full", band && "[--muted-foreground:color-mix(in_oklab,currentColor_72%,transparent)] [--border:color-mix(in_oklab,currentColor_18%,transparent)]", className)}
       style={{
         ...backgroundStyle(layout.background),
         paddingBlock: tv(layout.padding_y, "var(--space-7)"),
         ["--section-gap" as string]: tv(layout.gap, "var(--space-5)"),
+        ...(section.motion
+          ? { ["--motion-duration" as string]: `${section.motion.duration_ms}ms`, ["--motion-stagger" as string]: `${section.motion.stagger_ms}ms` }
+          : {}),
       }}
     >
       <div
@@ -165,9 +171,10 @@ export function MediaBox({ media, className, rounded = true }: { media?: Media; 
   const style = { aspectRatio: media.aspect ?? "16/10" };
   if (media.src)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={media.src} alt={media.alt} style={style} className={cn("w-full object-cover", rounded && "rounded-lg", className)} />;
+    return <img data-slot="media" src={media.src} alt={media.alt} style={style} className={cn("w-full object-cover", rounded && "rounded-lg", className)} />;
   return (
     <div
+      data-slot="media"
       role="img"
       aria-label={media.alt}
       style={style}

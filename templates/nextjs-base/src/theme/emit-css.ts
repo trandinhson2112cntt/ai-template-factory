@@ -25,6 +25,8 @@ export function emitCss(t: ThemeTokens, header = ""): string {
     `--font-body: ${fontStack(t.font.body, "ui-sans-serif, system-ui, sans-serif")};`,
     `--font-mono: ${fontStack(t.font.mono, "ui-monospace, SFMono-Regular, monospace")};`,
   );
+  const m = t.motion ?? { fast: 150, normal: 250, slow: 500, easing: "ease-out", intensity: "subtle" };
+  v.push(`--motion-fast: ${m.fast}ms;`, `--motion-normal: ${m.normal}ms;`, `--motion-slow: ${m.slow}ms;`, `--motion-easing: ${m.easing};`);
   for (const [role, s] of Object.entries(t.type)) {
     const r = role.replace(/_/g, "-");
     v.push(`--type-${r}-size: ${s.size}px;`, `--type-${r}-weight: ${s.weight};`, `--type-${r}-leading: ${s.lineHeight};`);

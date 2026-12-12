@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { site } from "@/content/load";
 import { enabledPlugins } from "@/plugins";
+import { MotionObserver } from "@/components/motion-observer";
 import theme from "@/theme/theme.json";
 import "./globals.css";
 
@@ -22,7 +23,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {theme.fontHrefs.length > 0 && <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />}
         {theme.fontHrefs.map((href) => <link key={href} rel="stylesheet" href={href} />)}
       </head>
-      <body>{wrapped}</body>
+      <body>
+        {wrapped}
+        <MotionObserver />
+      </body>
     </html>
   );
 }

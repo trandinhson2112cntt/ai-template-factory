@@ -52,6 +52,8 @@ Node 22.18+ is required (scripts run TypeScript directly).
 - **Tokens.** IR token ref `group.name` becomes CSS variable `--group-name` (`color.text_muted` -> `--color-text-muted`, `space.6` -> `--space-6`). shadcn's variables (`--primary`, `--card`, `--muted-foreground`...) alias them, so stock shadcn components follow the source site's palette. Each colour `X` also gets `--color-on-X` (readable text colour on it); a section with `background.token: color.accent` gets `color: var(--color-on-accent)` automatically. Typography roles become utilities `type-h1`, `type-body`, `type-button`...; elevation becomes `shadow-1`, `shadow-2`.
 - **Layout.** `columns.compact/regular/wide` -> grid columns at base / `md` / `lg`. `padding_y` and `gap` -> `var(--space-N)`. `width` -> container width. `alignment` -> centred or split layouts.
 - **Content.** `content_slots` become a fixed content shape (`title`, `subtitle`, `actions`, `items[]`, `fields[]`, `brand`...) using the IR placeholders, never copied text. Repeated nodes (`count`) become `items`.
+- **Motion.** `design_tokens.motion` becomes `--motion-fast/normal/slow/easing`. `section.animations` becomes `site.json` `motion` (`entrance`, `hover`, `loop`, `duration`, `stagger`) and `data-motion-*` attributes; `globals.css` holds the effects and `motion-observer.tsx` adds `is-inview` on scroll. Nothing animates under `prefers-reduced-motion`.
+- **Static export.** `STUDIO_EXPORT=static STUDIO_DIST_DIR=.studio-export next build` writes plain HTML to `.studio-export/`.
 - **Preview mapping.** Every section renders `id`, `data-section-role` and `data-ir-index`, so the desktop app can highlight the IR section for a clicked element (and vice versa).
 
 ## Plugins

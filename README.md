@@ -1,6 +1,10 @@
-# AI Template Studio: technical spike
+# AI Template Studio
 
-Roadmap step 1: **1 URL → crawl (Playwright) → Rust processing → Claude → UI IR (JSON)**, inside a Tauri desktop app.
+Desktop app (Tauri): paste a URL, the app crawls it locally, Claude turns it into a platform-neutral UI IR, and the app generates an editable Next.js + Tailwind + shadcn landing page that you can export.
+
+- Step 1 (spike): **1 URL → crawl (Playwright) → Rust processing → Claude → UI IR (JSON)**.
+- Step 2: Style Guide / Flow Map / Feature Spec / TemplateSpec schemas ([docs/SPEC.md](docs/SPEC.md)) and the `templates/nextjs-base` generator.
+- Step 4 (MVP): **1 URL → landing page with a simple editor + export**, including animation crawl. See [MVP: editor + export](#mvp-editor--export).
 
 ```
 ┌──────────── Tauri app (src-tauri, ui/) ────────────┐
@@ -86,6 +90,48 @@ Estimated cost per URL on Opus 5.5 ($4 / $20 per MTok): ~$0.05 input + ~$0.10–
 
 The real Claude call was **not** run in the spike environment (no API key there, and api.anthropic.com is not reachable from it). The request path was tested end to end against a local mock of the Messages API (request shape, images, structured-output schema, parsing). `samples/crates-io.ui-ir.sample.json` is a hand-filled example from the real crates.io payload that passes `validate`; it shows the target output, it is not a model output.
 
+## MVP: editor + export
+
+```
+URL ─► crawl (+ motion) ─► Rust prepare ─► Claude ─► UI IR 0.3 ─► project
+                                                               │ apply-ir.ts
+                                                               ▼
+              <data>/projects/<id>/ ir.json site.json tokens.css theme.json project.json
+                                                               │ copied into
+                                                               ▼
+              <data>/runtime/nextjs-base  (one shared copy of the template + node_modules)
+                ├─ next dev on 127.0.0.1:4377  ──► preview iframe in the app (hot reload)
+                └─ next build (output: export) ──► static zip
+```
+
+- **Editor (ui/index.html, Vietnamese UI).** Tabs: *Nội dung* (per-section text, actions, items, reorder/duplicate/delete, motion per section; autosave), *Giao diện* (8 colours, fonts, radius, motion speed and easing → rewrites `design_tokens` and re-applies tokens only), *AI viết* (brief + language → Claude rewrites the copy only, the structure is kept), *Xuất* (source zip or static HTML zip). Preview has Desktop / Tablet / Phone widths.
+- **Runtime.** The first project installs the template once (~615 MB `node_modules`, re-installed only when the template hash changes). Projects only store a few small JSON/CSS files, so 100 projects stay small.
+- **Export.** *Source*: template + project files + `studio/ir.json`, builds standalone with `npm ci && npm run build`. *Static*: `next build` with `output: "export"`, ready for Cloudflare Pages / Netlify / S3. Zips go to Downloads (or `<data>/exports/` when there is no Downloads folder).
+- **CLI (same code as the app):**
+
+```bash
+cargo run -p studio-core --bin studio -- project new --url https://example.com --name "My site"
+cargo run -p studio-core --bin studio -- project new --ir templates/nextjs-base/fixtures/motion.ui-ir.json --name "Demo"
+cargo run -p studio-core --bin studio -- project list
+cargo run -p studio-core --bin studio -- project export <id> [--static]
+cargo run -p studio-core --bin studio -- project copy <id> --brief "quán cà phê ở Đà Lạt" --lang vi
+```
+
+### Animation crawl
+
+`sidecar/motion.mjs` records motion while crawling; `core/src/motion.rs` turns it into tokens and per-section hints for Claude.
+
+| What | How it is captured |
+|---|---|
+| CSS transitions / keyframe animations | computed `transition-*` / `animation-*`, `@keyframes` from stylesheets, `document.getAnimations()` (also catches Web Animations API, used by Framer Motion / GSAP in many cases) |
+| Reveal on scroll | snapshot of below-fold elements before scrolling, then compare opacity / transform / clip-path / filter after each scroll step → `fade_up`, `fade_left`, `scale`, `clip`, `blur`..., offset, duration, stagger |
+| Intro / JS animation | 3 hero frames at 0 / 400 / 1400 ms after `load`, kept only when they differ; sent to Claude as images |
+| Hover | hovers up to 8 interactive elements and diffs transform / shadow / colour / opacity |
+| Libraries | fingerprints for GSAP, ScrollTrigger, AOS, Framer Motion, Lottie, Swiper, Lenis, Locomotive, anime.js |
+| Accessibility | whether the site has a `prefers-reduced-motion` rule |
+
+UI IR 0.3 adds `design_tokens.motion` (fast/normal/slow ms, easing, intensity) and `section.animations[]` (trigger load / scroll_into_view / scroll_progress / hover / click / loop, effect, duration, stagger, easing). The template maps them to `data-motion-*` attributes and pure CSS (an IntersectionObserver adds `is-inview`); everything is off under `prefers-reduced-motion`. Claude is told to map only observed motion, never invent it. Canvas/WebGL and scroll-jacking effects are not reproduced, only noted.
+
 ## Known risks / next steps
 
 1. **AI quality not yet measured.** First thing to do with a real key: run the ~10-URL eval set and score section roles, token roles, layout columns.
@@ -96,3 +142,6 @@ The real Claude call was **not** run in the spike environment (no API key there,
 6. **Very long pages** are capped at 16,000 px.
 7. **Keychain on Linux** needs a Secret Service (GNOME Keyring/KWallet); falls back to `ANTHROPIC_API_KEY`.
 8. **Copyright:** the IR stores structure and paraphrased placeholders only; screenshots stay local.
+9. **MVP not yet tested with a real API key.** Crawl, motion capture, preview, editor and both exports were tested locally; the Claude calls (analysis and copy rewrite) were tested against a mock of the Messages API only.
+10. **First-run install** of the runtime needs network and ~615 MB; to ship, pre-build `node_modules` into the installer or use a smaller runtime.
+11. **Static export** uses absolute `/_next/` paths, so it must be served from the domain root (opening `index.html` from disk shows no styles).

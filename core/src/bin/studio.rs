@@ -4,10 +4,25 @@
 //!   studio key delete
 //!   studio run <url> [--dry-run] [--refresh] [--effort low|medium|high]
 //!   studio prepare <crawl_dir>   re-run only the Rust step on an existing crawl
+//!   studio project new (--ir <file> | --url <url>) --name <name>
+//!   studio project list | show <id> | export <id> [--static] | copy <id> --brief "..." [--lang vi]
 use anyhow::{bail, Result};
 use std::io::Read;
 use studio_core::pipeline::{self, Options, Report};
+use studio_core::studio::{default_template_dir, Studio, StudioConfig};
 use studio_core::{secrets, sidecar};
+
+fn studio_from_env() -> Result<Studio> {
+    Studio::new(StudioConfig {
+        data_dir: data_dir(),
+        template_dir: default_template_dir(),
+        sidecar_dir: sidecar::default_dir(),
+        node: std::env::var("STUDIO_NODE").unwrap_or_else(|_| "node".into()),
+        model: std::env::var("STUDIO_MODEL").unwrap_or_else(|_| "claude-opus-5-5".into()),
+        effort: "medium".into(),
+        preview_port: 4377,
+    })
+}
 
 fn data_dir() -> std::path::PathBuf {
     std::env::var("STUDIO_DATA_DIR")
@@ -51,7 +66,39 @@ fn main() -> Result<()> {
             eprintln!("payload: {}", p.display());
             println!("{}", serde_json::to_string_pretty(&r)?);
         }
-        _ => bail!("usage: studio key set|delete | run <url> [--dry-run] [--refresh] [--effort e] | prepare <dir>"),
+        Some("project") => {
+            let mut st = studio_from_env()?;
+            let out = match args.get(1).map(String::as_str) {
+                Some("new") => {
+                    let name = value("--name").unwrap_or_else(|| "My site".into());
+                    if let Some(ir) = value("--ir") {
+                        let ir: serde_json::Value = serde_json::from_slice(&std::fs::read(ir)?)?;
+                        serde_json::to_value(st.create_from_ir(&ir, &name, None)?)?
+                    } else if let Some(url) = value("--url") {
+                        let (m, r) = st.create_from_url(&url, &name)?;
+                        serde_json::json!({ "project": m, "report": r })
+                    } else {
+                        bail!("project new needs --ir <file> or --url <url>")
+                    }
+                }
+                Some("list") => serde_json::to_value(st.list_projects()?)?,
+                Some("show") => st.open(args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?, false)?,
+                Some("export") => {
+                    let id = args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?;
+                    let p = if flag("--static") { st.export_static(id, None)? } else { st.export_source(id, None)? };
+                    serde_json::json!({ "zip": p })
+                }
+                Some("copy") => {
+                    let id = args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?;
+                    let brief = value("--brief").ok_or_else(|| anyhow::anyhow!("missing --brief"))?;
+                    let r = st.rewrite_copy(id, &brief, value("--lang").as_deref())?;
+                    serde_json::json!({ "usage": r["usage"] })
+                }
+                _ => bail!("usage: studio project new|list|show|export|copy"),
+            };
+            println!("{}", serde_json::to_string_pretty(&out)?);
+        }
+        _ => bail!("usage: studio key set|delete | run <url> [--dry-run] [--refresh] [--effort e] | prepare <dir> | project ..."),
     }
     Ok(())
 }

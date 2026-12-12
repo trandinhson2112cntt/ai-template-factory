@@ -3,8 +3,8 @@
 // same role, same layout), and its content_slots become placeholder content.
 // The AI generator then rewrites copy, picks variants or adds custom sections on
 // top of this baseline instead of starting from a blank page.
-import type { IrContentSlot, IrNode, IrSection, SectionRole, UiIr } from "./ir.ts";
-import { type Item, type Link, type Section, type SectionContent, type Site, SITE_VERSION } from "./site.ts";
+import type { IrAnimation, IrContentSlot, IrNode, IrSection, SectionRole, UiIr } from "./ir.ts";
+import { type Item, type Link, type Motion, type Section, type SectionContent, type Site, SITE_VERSION } from "./site.ts";
 
 const DEFAULT_ITEMS: Partial<Record<SectionRole, number>> = {
   logo_cloud: 6, features: 3, steps: 3, stats: 3, testimonials: 3, pricing: 3, faq: 4,
@@ -46,6 +46,29 @@ function numbered(text: string, i: number, n: number): string {
 }
 
 const NAV_LIKE = new Set<SectionRole>(["navigation", "footer"]);
+
+const ENTRANCE_OF: Partial<Record<IrAnimation["effect"], Motion["entrance"]>> = {
+  fade: "fade", fade_up: "fade_up", fade_down: "fade_down", fade_left: "fade_left", fade_right: "fade_right",
+  scale: "scale", blur: "blur", clip: "fade", slide: "fade_up",
+};
+
+/** IR animations -> one Motion per section (the platform-neutral subset the templates render). */
+export function motionFromIr(animations: IrAnimation[] | undefined): Motion | undefined {
+  if (!animations?.length) return undefined;
+  const entranceAnim = animations.find((a) => (a.trigger === "scroll_into_view" || a.trigger === "load") && ENTRANCE_OF[a.effect]);
+  const hoverAnim = animations.find((a) => a.trigger === "hover");
+  const loopAnim = animations.find((a) => a.trigger === "loop" || ["marquee", "float", "pulse"].includes(a.effect));
+  const hover: Motion["hover"] = !hoverAnim ? "none" : hoverAnim.effect === "glow" ? "glow" : hoverAnim.effect === "scale" ? "scale" : "lift";
+  const loop: Motion["loop"] = !loopAnim ? "none" : (["marquee", "float", "pulse"] as const).find((e) => e === loopAnim.effect) ?? "float";
+  const motion: Motion = {
+    entrance: entranceAnim ? ENTRANCE_OF[entranceAnim.effect]! : "none",
+    duration_ms: Math.min(3000, Math.max(0, entranceAnim?.duration_ms ?? 600)),
+    stagger_ms: Math.min(1000, Math.max(0, entranceAnim?.stagger_ms ?? 0)),
+    hover,
+    loop,
+  };
+  return motion.entrance === "none" && hover === "none" && loop === "none" ? undefined : motion;
+}
 
 export function sectionFromIr(screenId: string, s: IrSection): Section {
   const c: SectionContent = {};
@@ -168,6 +191,7 @@ export function sectionFromIr(screenId: string, s: IrSection): Section {
       },
     },
     content: c,
+    ...(motionFromIr(s.animations) ? { motion: motionFromIr(s.animations) } : {}),
     source: { screen: screenId, index: s.index, confidence: s.confidence },
   };
 }

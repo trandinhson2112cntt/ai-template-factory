@@ -73,9 +73,16 @@ npm run spec:export
 
 `samples/roastery-shop.template-spec.json` là ví dụ đầy đủ: style lấy từ crates.io, luồng mua hàng, các tính năng của một shop cà phê, target là web và iOS/Android.
 
+## Chuyển động (UI IR 0.3)
+
+- `design_tokens.motion`: `fast_ms`, `normal_ms`, `slow_ms`, `easing` (CSS easing hoặc `cubic-bezier(...)`), `intensity` (`none`/`subtle`/`moderate`/`expressive`), `respects_reduced_motion`.
+- `sections[].animations[]`: mỗi phần tử có `trigger` (`load`, `scroll_into_view`, `scroll_progress`, `hover`, `click`, `loop`), `effect` (ví dụ `fade_up`, `scale`, `lift`, `glow`, `float`, `marquee`), `target` (vai trò node, ví dụ `feature_card`, `whole_section`), `duration_ms`, `delay_ms`, `stagger_ms`, `easing`, `notes`.
+- Giá trị lấy từ dữ liệu crawl đo được (transition, keyframes, reveal khi cuộn, hover, khung hình hero). Claude không được tự thêm hiệu ứng không có trên trang gốc.
+- Generator web dùng CSS thuần. Generator mobile sau này ánh xạ cùng các giá trị này sang Reanimated / Flutter animations / SwiftUI.
+
 ## Quy ước phiên bản
 
-`spec_version` (hiện là `0.2`) và `ir_version` tăng mỗi khi có thay đổi phá vỡ tương thích. Generator khai báo những phiên bản nó hỗ trợ.
+`spec_version` (hiện là `0.2`) và `ir_version` (hiện là `0.3`) tăng mỗi khi có thay đổi phá vỡ tương thích. Generator khai báo những phiên bản nó hỗ trợ.
 
 ## Bước tiếp theo đề xuất
 

@@ -7,6 +7,8 @@
 import readline from "node:readline";
 import { crawl } from "./crawl.mjs";
 import { analyze } from "./analyze.mjs";
+import * as studio from "./studio.mjs";
+import { rewriteCopy } from "./copywrite.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
 
@@ -15,6 +17,15 @@ async function handle(req) {
     case "ping": return { pong: true };
     case "crawl": return crawl(req.url, req.outDir, { headless: req.headless });
     case "analyze": return analyze({ apiKey: req.apiKey, payloadPath: req.payloadPath, effort: req.effort });
+    // MVP project runtime (see studio.mjs)
+    case "runtime.ensure": return studio.ensureRuntime(req);
+    case "project.applyIr": return studio.applyIr(req);
+    case "project.open": return studio.openProject(req);
+    case "project.saveSite": return studio.saveSite(req);
+    case "project.rewriteCopy": return rewriteCopy(req);
+    case "preview.start": return studio.startPreview(req);
+    case "preview.stop": return studio.stopPreview();
+    case "export.static": return studio.buildStatic(req);
     default: throw new Error(`unknown cmd ${req.cmd}`);
   }
 }

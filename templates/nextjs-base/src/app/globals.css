@@ -58,3 +58,36 @@
   html { @apply scroll-smooth; }
   body { @apply bg-background text-foreground type-body antialiased; }
 }
+
+/* Section motion (site.json section.motion, from IR animations). Timings come from motion tokens.
+   Hidden start states only apply after JS adds html.motion-ready, and never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready [data-motion-entrance] :is(:scope > div > *, [data-slot="card"]) {
+    transition:
+      opacity var(--motion-duration, var(--motion-slow)) var(--motion-easing),
+      transform var(--motion-duration, var(--motion-slow)) var(--motion-easing),
+      filter var(--motion-duration, var(--motion-slow)) var(--motion-easing);
+    transition-delay: calc(var(--motion-i, 0) * var(--motion-stagger, 0ms));
+  }
+  .motion-ready [data-motion-entrance]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { opacity: 0; }
+  .motion-ready [data-motion-entrance="fade_up"]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { transform: translateY(32px); }
+  .motion-ready [data-motion-entrance="fade_down"]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { transform: translateY(-32px); }
+  .motion-ready [data-motion-entrance="fade_left"]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { transform: translateX(32px); }
+  .motion-ready [data-motion-entrance="fade_right"]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { transform: translateX(-32px); }
+  .motion-ready [data-motion-entrance="scale"]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { transform: scale(0.94); }
+  .motion-ready [data-motion-entrance="blur"]:not(.is-inview) :is(:scope > div > *, [data-slot="card"]) { filter: blur(8px); }
+
+  [data-motion-hover] :is([data-slot="card"], [data-slot="button"]) {
+    transition: transform var(--motion-fast) var(--motion-easing), box-shadow var(--motion-fast) var(--motion-easing);
+  }
+  [data-motion-hover="lift"] :is([data-slot="card"], [data-slot="button"]):hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
+  [data-motion-hover="scale"] :is([data-slot="card"], [data-slot="button"]):hover { transform: scale(1.03); }
+  [data-motion-hover="glow"] :is([data-slot="card"], [data-slot="button"]):hover { box-shadow: 0 0 0 1px var(--color-primary), 0 8px 30px color-mix(in oklab, var(--color-primary) 35%, transparent); }
+
+  [data-motion-loop="float"] :is(img, [data-slot="media"]) { animation: studio-float 4s ease-in-out infinite; }
+  [data-motion-loop="pulse"] :is(img, [data-slot="media"]) { animation: studio-pulse 2.4s ease-in-out infinite; }
+  [data-motion-loop="marquee"] > div > :last-child { animation: studio-marquee 30s linear infinite; width: max-content; }
+}
+@keyframes studio-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes studio-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+@keyframes studio-marquee { to { transform: translateX(-50%); } }

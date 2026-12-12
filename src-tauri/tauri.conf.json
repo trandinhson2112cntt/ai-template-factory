@@ -6,7 +6,7 @@
   "build": { "frontendDist": "../ui" },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{ "title": "AI Template Studio (spike)", "width": 1100, "height": 800 }],
+    "windows": [{ "title": "AI Template Studio", "width": 1440, "height": 900 }],
     "security": { "csp": null }
   },
   "bundle": { "active": false, "icon": ["icons/icon.png"] }

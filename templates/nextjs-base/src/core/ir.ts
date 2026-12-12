@@ -1,5 +1,5 @@
 // TypeScript view of the UI IR (repo: schema/ui-ir.schema.json, source of truth
-// sidecar/schema.mjs). Platform-neutral: this folder (src/core) must never import
+// spec/src/ui-ir.mjs). Platform-neutral: this folder (src/core) must never import
 // React, Next.js or CSS, so a future Expo / React Native target can reuse it as is.
 
 export const SECTION_ROLES = [
@@ -48,6 +48,22 @@ export type IrSlotKind =
 
 export interface IrContentSlot { name: string; kind: IrSlotKind; placeholder: string }
 
+// Motion (IR 0.3). Optional here so IR 0.1/0.2 files still apply.
+export type IrAnimationTrigger = "load" | "scroll_into_view" | "scroll_progress" | "hover" | "click" | "loop";
+export type IrAnimationEffect =
+  | "fade" | "fade_up" | "fade_down" | "fade_left" | "fade_right" | "scale" | "blur" | "clip" | "slide"
+  | "parallax" | "marquee" | "float" | "pulse" | "rotate" | "counter" | "typewriter" | "lift" | "glow" | "color_shift" | "other";
+export interface IrAnimation {
+  trigger: IrAnimationTrigger;
+  effect: IrAnimationEffect;
+  target: string;
+  duration_ms: number;
+  delay_ms: number;
+  stagger_ms: number;
+  easing: string;
+  notes: string;
+}
+
 export interface IrSection {
   index: number;
   role: SectionRole;
@@ -57,6 +73,7 @@ export interface IrSection {
   nodes: IrNode[];
   content_slots: IrContentSlot[];
   interactions: string[];
+  animations?: IrAnimation[];
   confidence: number;
   notes: string;
 }
@@ -84,6 +101,10 @@ export interface IrDesignTokens {
   radius: { sm: number; md: number; lg: number; pill_used: boolean };
   elevation: { level: number; y: number; blur: number; color: string }[];
   color_scheme: "light" | "dark";
+  motion?: {
+    fast_ms: number; normal_ms: number; slow_ms: number; easing: string;
+    intensity: "none" | "subtle" | "moderate" | "expressive"; respects_reduced_motion: boolean;
+  };
 }
 
 export interface UiIr {
