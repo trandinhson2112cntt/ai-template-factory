@@ -6,11 +6,14 @@ import type { SectionComponent } from "@/sections/types";
  * without editing it. Enabled per site via site.json "plugins": ["cart", ...].
  *
  * Folder layout of a plugin, src/plugins/<id>/:
- *   index.ts        default export: TemplatePlugin
+ *   plugin.json     id, name, description, routes, backend, env (read by the Studio app)
+ *   index.ts        default export: TemplatePlugin (plugin.json + components)
  *   sections/       components registered under `sections`
- *   routes/         Next.js route files; the generator copies them to
- *                   src/app/(plugins)/<id>/... (App Router routes are file-based)
+ *   core/           platform-neutral logic (no React DOM / Next.js), shared with mobile later
+ *   ui/             web components, providers and page bodies
  *   content.ts      optional zod schema for the plugin's own content
+ * Pages live in src/app/(plugins)/<route>/page.tsx (App Router is file-based) and
+ * call PluginPage, which returns 404 when the plugin is not enabled in site.json.
  */
 export interface TemplatePlugin {
   id: string;
@@ -27,4 +30,11 @@ export interface TemplatePlugin {
   Provider?: ComponentType<{ children: ReactNode }>;
   /** Route paths the plugin adds, for the sitemap and the generator's checks. */
   routes?: string[];
+  /**
+   * Backend this plugin talks to: a folder in the repo's backends/ (e.g. "keystone-commerce").
+   * The Studio export ships it next to the site. Plugins that share a backend share one database.
+   */
+  backend?: string;
+  /** Env vars the site needs at build time, e.g. NEXT_PUBLIC_STORE_API_URL. */
+  env?: string[];
 }

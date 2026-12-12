@@ -94,7 +94,17 @@ fn main() -> Result<()> {
                     let r = st.rewrite_copy(id, &brief, value("--lang").as_deref())?;
                     serde_json::json!({ "usage": r["usage"] })
                 }
-                _ => bail!("usage: studio project new|list|show|export|copy"),
+                Some("plugins") => match args.get(2) {
+                    // studio project plugins            -> plugins the template offers
+                    // studio project plugins <id> --enable cart,admin [--store-url http://localhost:3000]
+                    None => serde_json::to_value(st.list_plugins()?)?,
+                    Some(id) => {
+                        let enable: Vec<String> = value("--enable").unwrap_or_default().split(',').map(str::trim).filter(|s| !s.is_empty()).map(String::from).collect();
+                        let r = st.set_plugins(id, &enable, value("--store-url"), false)?;
+                        serde_json::json!({ "plugins": r["site"]["plugins"], "store_api_url": r["meta"]["store_api_url"], "backends": st.enabled_backends(id)? })
+                    }
+                },
+                _ => bail!("usage: studio project new|list|show|export|copy|plugins"),
             };
             println!("{}", serde_json::to_string_pretty(&out)?);
         }

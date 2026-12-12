@@ -58,20 +58,22 @@ Node 22.18+ is required (scripts run TypeScript directly).
 
 ## Plugins
 
-```ts
-// src/plugins/cart/index.ts
-import type { TemplatePlugin } from "../types";
-export default {
-  id: "cart",
-  name: "Cart",
-  description: "Cart state + add-to-cart on product grids",
-  Provider: CartProvider,                     // wraps every page
-  sections: { product_grid: ProductGridWithCart, "navigation.with_cart": NavWithCart },
-  routes: ["/cart", "/checkout"],              // files in src/plugins/cart/routes -> src/app/(plugins)/cart/
-} satisfies TemplatePlugin;
+Contract: `src/plugins/types.ts`. A plugin is a folder `src/plugins/<id>/`:
+
+```
+plugin.json   { id, name, description, routes, backend, env }   <- the Studio app reads this
+index.ts      default export: { ...plugin.json, Provider?, sections? } satisfies TemplatePlugin
+core/         platform-neutral logic (no React DOM / Next.js), shared with an Expo target later
+ui/           web components and page bodies
 ```
 
-Register it in `src/plugins/index.ts` and list `"cart"` in `site.json` `plugins`. `requires` pulls in dependencies (admin -> auth).
+- `sections` replace a role (`product_grid`) or add a variant (`navigation.with_cart`); the registry picks custom, then plugin, then base.
+- `Provider` wraps every page (cart state).
+- Pages are real files in `src/app/(plugins)/<route>/page.tsx` that call `PluginPage`, which 404s when the plugin is off.
+- `backend` names a folder in the repo's `backends/`; the Studio source export ships it next to the site.
+- Enable per site with `site.json` `"plugins": ["cart", "admin"]` (the app's *Tính năng* tab does it). Registered plugins cost nothing when off.
+
+Shipped: **cart** (add to cart, `/cart`, Stripe Checkout test mode, `/checkout/success`; needs `NEXT_PUBLIC_STORE_API_URL`) and **admin** (the Keystone Admin UI of `backends/keystone-commerce`).
 
 ## Mobile later
 
