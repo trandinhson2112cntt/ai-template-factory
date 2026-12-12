@@ -1,7 +1,7 @@
 // Repeating-item sections. Each reads content.items and lays them out with the
 // IR's per-size-class columns (compact / regular / wide).
 import { Quote, Star } from "lucide-react";
-import { Actions, Icon, ItemLink, LinkButton, MediaBox, SectionHeading, SectionShell, gridCols } from "@/components/blocks";
+import { Actions, Icon, ItemLink, LinkButton, MediaBox, SectionHeading, titleProps, SectionShell, gridCols } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Item, Section } from "@/core/site";
@@ -10,7 +10,7 @@ import type { SectionProps } from "./types";
 
 function Header({ section }: { section: Section }) {
   const c = section.content;
-  return <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={section.layout.alignment === "center" ? "center" : "start"} />;
+  return <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={section.layout.alignment === "center" ? "center" : "start"} />;
 }
 
 function Grid({ section, className, children, cap }: { section: Section; className?: string; children: React.ReactNode; cap?: number }) {

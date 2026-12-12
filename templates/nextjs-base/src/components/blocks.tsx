@@ -148,6 +148,12 @@ export function Icon({ name, ...props }: { name?: string } & LucideProps) {
   return Cmp ? <Cmp aria-hidden {...props} /> : null;
 }
 
+/** Measured heading size/weight/width from the source (layout facts), as SectionHeading props. */
+export function titleProps(section: { layout: { measured?: { title_size?: number; title_weight?: number; title_width?: number } } }) {
+  const m = section.layout.measured;
+  return { titleSize: m?.title_size, titleWeight: m?.title_weight, titleWidth: m?.title_width };
+}
+
 export function SectionHeading({
   eyebrow,
   title,

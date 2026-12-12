@@ -110,6 +110,7 @@ export const Layout = z.object({
     item_height: z.number().int().min(0).optional().describe("Typical height of one repeated item (card) at wide size, px"),
     title_top: z.number().int().min(0).optional().describe("Distance from the section top to the main heading at wide size, px"),
     media_first: z.boolean().optional().describe("Media sits before (left of) the text at wide size"),
+    no_brand: z.boolean().optional().describe("Footer: the source has no brand/logo column"),
   }).optional(),
 });
 

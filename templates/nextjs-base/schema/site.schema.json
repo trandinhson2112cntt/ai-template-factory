@@ -302,6 +302,10 @@
                         "media_first": {
                           "description": "Media sits before (left of) the text at wide size",
                           "type": "boolean"
+                        },
+                        "no_brand": {
+                          "description": "Footer: the source has no brand/logo column",
+                          "type": "boolean"
                         }
                       },
                       "additionalProperties": false

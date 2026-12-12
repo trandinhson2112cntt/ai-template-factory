@@ -114,8 +114,10 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   if (textColor && HEX.test(textColor) && !nearestColorToken(textColor, tokens, 24)) measured.text = textColor.toLowerCase();
   // The title box: the widest heading at (about) the largest size; split-letter headlines report
   // one box per letter, so prefer a real heading element when there is one.
-  const maxSize = Math.max(0, ...f.texts.map((t) => t.size));
-  const titleBox = [...f.texts].filter((t) => t.size >= maxSize * 0.8).sort((a, b) => (b.heading ? 1 : 0) - (a.heading ? 1 : 0) || b.w - a.w)[0] ?? f.largest_text;
+  // Quote marks and other glyph-only boxes are decoration, not the heading.
+  const words = f.texts.filter((t) => (t.chars ?? 3) > 2);
+  const maxSize = Math.max(0, ...words.map((t) => t.size));
+  const titleBox = [...words].filter((t) => t.size >= maxSize * 0.8).sort((a, b) => (b.heading ? 1 : 0) - (a.heading ? 1 : 0) || b.w - a.w)[0] ?? (f.largest_text && (f.largest_text.chars ?? 3) > 2 ? f.largest_text : undefined);
   if (titleBox && titleBox.size >= 28) {
     measured.title_size = Math.round(titleBox.size);
     measured.title_weight = Math.round(titleBox.weight / 100) * 100 || undefined;
@@ -138,6 +140,9 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
     const photo = f.media
       .filter((m) => m.kind !== "logo" && !m.nav && m.colors?.length)
       .sort((a, b) => b.w * b.h - a.w * a.h)[0];
+    // A big photo the analysis left out (not one inside a repeated card): add a placeholder for it.
+    const inItem = photo && f.group?.items.some((it) => photo.x >= it.x - 4 && photo.x + photo.w <= it.x + it.w + 4 && photo.y >= it.y - 4 && photo.y <= it.y + it.h);
+    if (photo && !c.media && !inItem && photo.w * photo.h > 120_000 && !["navigation", "footer", "logo_cloud"].includes(s.role)) c.media = { alt: "Photo", aspect: "4/3" };
     if (photo && c.media && !c.media.src && photo.w * photo.h > 40_000) {
       c.media = { ...c.media, aspect: `${photo.w}/${photo.h}`, tones: photo.colors!.filter((x) => HEX.test(x)) };
       // Photo beside the text (not above/below it): two columns, on the photo's side.
@@ -158,6 +163,9 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   // Same number of cards / items as the source.
   const groupOk = !!f.group && Math.min(...f.group.items.map((i) => i.w)) >= Math.max(...f.group.items.map((i) => i.w)) * 0.6;
   if (!groupOk) f = { ...f, group: null, counts: { ...f.counts, cards: 0 } };
+  // Generic "Item N" cards made up for a role default, where the source shows no repeated items: drop them.
+  const generic = (it: NonNullable<typeof c.items>[number]) => /^Item \d+$/.test(it.title ?? "") && !it.description && !it.media && !it.links?.length;
+  if (!f.group && c.items?.length && c.items.every(generic)) delete c.items;
   // Lists of rows (a column of links / entries per card): keep the number of lists AND rows.
   const rowsPer = f.group
     ? median(f.group.items.map((it) => f.buttons.filter((b) => !b.icon_only && b.x >= it.x - 2 && b.x < it.x + it.w && b.y >= it.y - 2 && b.y < it.y + it.h).length))
@@ -173,6 +181,13 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
 
   // Buttons: filled / outline / text, as on the source.
   const looks = buttonStyles(f);
+  // The source has real buttons here but the analysis gave plain links: turn the first ones into actions.
+  const realButtons = looks.filter((v) => v !== "ghost").length;
+  if (!c.actions?.length && realButtons && c.links?.length && s.role !== "navigation" && s.role !== "footer") {
+    c.actions = c.links.slice(0, realButtons);
+    c.links = c.links.slice(realButtons);
+    if (!c.links.length) delete c.links;
+  }
   if (c.actions?.length && looks.length) {
     c.actions = c.actions.map((a, i) => ({ ...a, variant: looks[i] ?? a.variant }));
   }
@@ -186,7 +201,7 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   }
 
   // A thin bar at the very top (announcement) renders as a one-line banner.
-  if (opts.first && f.h <= 72 && s.role !== "navigation") s.variant = "banner";
+  if ((opts.first || f.y < 80) && f.h <= 72 && s.role !== "navigation" && s.role !== "footer") s.variant = "banner";
 
   const itemBg = cssColorToHex(f.group?.item_bg);
   if (itemBg && s.role !== "navigation" && s.role !== "footer") measured.item_background = itemBg;
@@ -206,6 +221,10 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   }
   // Footer link columns: headings on one row.
   if (s.role === "footer") {
+    // No logo and nothing left of the first column heading: no brand column.
+    const firstHead = f.texts.filter((t) => t.heading > 0 || t.weight >= 600).sort((a, b) => a.x - b.x)[0];
+    const hasLogo = f.media.some((m) => m.kind === "logo" && (!firstHead || m.x < firstHead.x));
+    if (!hasLogo && !c.brand?.logo && !c.subtitle && firstHead && firstHead.x < 260) measured.no_brand = true;
     const heads = f.texts.filter((t) => (t.heading > 0 || t.weight >= 600) && !t.link);
     const row = heads.length ? heads.filter((t) => Math.abs(t.y - heads[0].y) < 12) : [];
     const cols = (c.items?.length ?? 0) || row.length;

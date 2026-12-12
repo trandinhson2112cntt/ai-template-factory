@@ -7,14 +7,15 @@ import { Brand } from "./navigation";
 export default function Footer({ section, site }: SectionProps) {
   const c = section.content;
   const groups = c.items ?? [];
+  const brand = !(section.layout.measured?.no_brand && groups.length);
   return (
     <SectionShell section={section} as="footer" innerClassName="items-stretch text-left">
-      <div className={cn("grid w-full gap-[var(--section-gap)]", groups.length ? "lg:grid-cols-[1fr_3fr]" : "")}>
-        <div className="flex flex-col gap-3">
+      <div className={cn("grid w-full gap-[var(--section-gap)]", groups.length && brand ? "lg:grid-cols-[1fr_3fr]" : "")}>
+        {brand && <div className="flex flex-col gap-3">
           <Brand section={section} site={site} />
           {c.subtitle && <p className="max-w-xs type-small text-muted-foreground">{c.subtitle}</p>}
           <Actions actions={c.actions} size="sm" />
-        </div>
+        </div>}
         {!!groups.length && (
           <div className={cn(gridCols({ ...section.layout.columns, compact: Math.max(2, section.layout.columns.compact) }), "gap-[var(--section-gap)]")}>
             {groups.map((g, i) => (

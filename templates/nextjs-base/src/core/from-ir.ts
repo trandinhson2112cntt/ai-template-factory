@@ -298,7 +298,9 @@ function withFacts(ir: UiIr, screenIndex: number, sections: IrSection[], screenI
     const f = byIndex.get(sections[j].index + offset);
     const next = byIndex.get(sections[j].index + offset + 1);
     if (s.role === "navigation" && f && !f.background && next?.cover && next.cover.y < 0 && out[j + 1]) {
-      s.layout.measured = { ...s.layout.measured, overlay: true };
+      // Over footage: same text colour as the cover's text (white on dark video).
+      const coverText = out[j + 1].layout.measured?.text;
+      s.layout.measured = { ...s.layout.measured, overlay: true, ...(coverText ? { text: coverText } : {}) };
       s.layout.background = { ...s.layout.background, kind: "none", token: "" };
       const m = out[j + 1].layout.measured ?? {};
       const lift = Math.round(-next.cover.y);
