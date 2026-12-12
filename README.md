@@ -6,6 +6,7 @@ Desktop app (Tauri): paste a URL, the app crawls it locally, Claude turns it int
 - Step 2: Style Guide / Flow Map / Feature Spec / TemplateSpec schemas ([docs/SPEC.md](docs/SPEC.md)) and the `templates/nextjs-base` generator.
 - Step 4 (MVP): **1 URL → landing page with a simple editor + export**, including animation crawl. See [MVP: editor + export](#mvp-editor--export).
 - Step 5: first plugins, **Cart + Admin** on a shared Keystone 8 backend with Stripe in test mode. See [Plugins: Cart + Admin](#plugins-cart--admin).
+- Landing page + waitlist (Cloudflare Pages + D1): [apps/landing](apps/landing/README.md).
 
 ```
 ┌──────────── Tauri app (src-tauri, ui/) ────────────┐
