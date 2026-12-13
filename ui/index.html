@@ -59,6 +59,30 @@
   .dot { width:8px; height:8px; border-radius:50%; margin-top:5px; background:var(--muted); flex:none; }
   .dot.on { background:var(--ok); } .dot.off { background:var(--danger); }
   .pill { font-size:11px; padding:2px 7px; border-radius:99px; background:#262b35; color:var(--muted); }
+  /* click-to-edit + block styles */
+  .flash { animation: flash 1.4s ease-out; }
+  @keyframes flash { 0%, 30% { box-shadow: 0 0 0 2px #f97316; border-color:#f97316; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .sec.picked { border-color:#f97316; }
+  .media { display:grid; grid-template-columns:64px 1fr; gap:8px; align-items:start; margin-top:8px; padding:8px; border:1px dashed var(--line); border-radius:8px; }
+  .media .thumb { width:64px; height:48px; border-radius:6px; background:#262b35 center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:18px; }
+  .media label { margin-top:0; }
+  .media .row button { padding:4px 8px; font-size:12px; }
+  .tag { font-size:10px; padding:1px 6px; border-radius:99px; background:#262b35; color:var(--muted); margin-left:6px; text-transform:none; letter-spacing:0; }
+  details.st { border-top:1px solid var(--line); margin-top:10px; padding-top:6px; }
+  details.st > summary { cursor:pointer; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; list-style:none; display:flex; align-items:center; gap:6px; }
+  details.st > summary::before { content:"▸"; } details.st[open] > summary::before { content:"▾"; }
+  details.st > summary .tag { margin-left:auto; }
+  .chips { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; }
+  .chip { display:flex; flex-direction:column; align-items:center; gap:5px; padding:7px 4px 6px; background:var(--panel); border:1px solid var(--line); border-radius:8px; font-size:11px; color:var(--muted); }
+  .chip:hover { color:var(--text); border-color:#3a4150; }
+  .chip.on { border-color:var(--accent); color:var(--text); background:#1b2638; }
+  .sw { width:44px; height:28px; display:flex; align-items:center; justify-content:center; gap:3px; }
+  .sw i { display:block; }
+  .chk { display:flex; align-items:center; gap:6px; margin-top:8px; color:var(--muted); font-size:12px; text-transform:none; letter-spacing:0; }
+  .chk input { width:auto; appearance:auto; -webkit-appearance:checkbox; }
+  .imgbar { border:1px solid var(--line); border-radius:9px; padding:8px 10px; margin-bottom:10px; background:var(--panel2); }
+  .imgbar .row { flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .imgbar button { font-size:12px; padding:5px 9px; }
 </style>
 </head>
 <body>
@@ -97,7 +121,23 @@
       <button data-tab="plugins">Tính năng</button>
       <button data-tab="export">Xuất</button>
     </div>
-    <div class="pane on" id="pane-content"><div id="sections" class="muted">Chưa mở dự án.</div></div>
+    <div class="pane on" id="pane-content">
+      <details class="imgbar" id="imgbar" style="display:none">
+        <summary style="cursor:pointer"><b>Ảnh thật cho trang</b> <span class="muted">(demo)</span></summary>
+        <p class="muted" style="margin:6px 0 0;font-size:12px">Ảnh lấy từ trang nguồn và kho ảnh miễn phí (Openverse, dự phòng LoremFlickr), chỉ để demo: thay bằng ảnh của bạn trước khi đăng. Ảnh bạn tự dán link sẽ không bị thay.</p>
+        <label>Chủ đề ảnh (tiếng Anh, dùng khi ô ảnh chưa có từ khoá)</label>
+        <input id="imgTopic" placeholder="vd: yoga studio class, coffee shop interior">
+        <div class="row">
+          <button data-media="auto" title="Chỉ điền các ô đang trống">Điền ô trống</button>
+          <button data-media="stock" title="Thay mọi ảnh (trừ ảnh bạn tự đặt) bằng ảnh stock">Thay bằng ảnh stock</button>
+          <button data-media="source" title="Dùng lại ảnh của trang nguồn ở đúng vị trí">Ảnh trang nguồn</button>
+          <button data-media="clear" title="Bỏ ảnh, về ô màu">Xoá ảnh</button>
+        </div>
+        <p id="imgInfo" class="muted" style="font-size:12px;margin:6px 0 0"></p>
+      </details>
+      <p class="muted" id="pickHint" style="display:none;font-size:12px;margin:0 0 8px">Mẹo: bấm vào bất kỳ phần nào trên trang bên phải để sửa nó ở đây.</p>
+      <div id="sections" class="muted">Chưa mở dự án.</div>
+    </div>
     <div class="pane" id="pane-style"><div id="styleForm" class="muted">Chưa mở dự án.</div></div>
     <div class="pane" id="pane-ai">
       <p class="muted">AI (Claude Code, Cursor Agent hoặc API key, chọn ở góc trên) viết lại toàn bộ chữ trên trang cho sản phẩm của bạn. Bố cục, số section, số nút và số thẻ giữ nguyên.</p>
@@ -227,6 +267,9 @@ async function openProject(id) {
   renderSections();
   renderStyle();
   renderPlugins();
+  $("imgbar").style.display = "";
+  $("pickHint").style.display = "";
+  $("imgTopic").value = cur.site.meta.image_topic ?? "";
 }
 async function created(r) { await loadProjects(r.project.id); await openProject(r.project.id); }
 $("createUrl").onclick = async () => {
@@ -275,7 +318,65 @@ $("pluginsBtn").onclick = async () => {
 // ---- preview -----------------------------------------------------------------------------
 document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => ($("preview").style.width = b.dataset.w)));
 $("reload").onclick = () => { if (cur) $("preview").src = cur.preview_url + "?t=" + Date.now(); };
-function scrollPreviewTo(id) { if (cur) $("preview").src = cur.preview_url.replace(/\/$/, "") + "/#" + id; }
+// The preview page has a click-to-edit bridge (templates/nextjs-base/src/components/edit-bridge.tsx):
+// it posts {type:"studio:pick", section, path, kind} when the user clicks something, and accepts
+// {type:"studio:select", section, path} to outline / scroll to a block.
+let bridgeReady = false;
+let picked = null; // { section, path }
+function postSel(section, path, scroll = true) {
+  picked = section ? { section, path: path ?? null } : null;
+  $("preview").contentWindow?.postMessage({ type: "studio:select", section, path: path ?? null, scroll }, "*");
+}
+function scrollPreviewTo(id, path) {
+  if (!cur) return;
+  if (bridgeReady) postSel(id, path);
+  else $("preview").src = cur.preview_url.replace(/\/$/, "") + "/#" + id;
+}
+$("preview").addEventListener("load", () => (bridgeReady = false));
+window.addEventListener("message", (e) => {
+  if (!cur || e.source !== $("preview").contentWindow || !e.data) return;
+  if (e.data.type === "studio:ready") { bridgeReady = true; if (picked) postSel(picked.section, picked.path, false); }
+  if (e.data.type === "studio:pick") { bridgeReady = true; picked = { section: e.data.section, path: e.data.path }; revealInPanel(e.data.section, e.data.path, e.data.kind); }
+});
+
+/** Content path from the preview -> the editor field that holds it. */
+function fieldPathFor(path) {
+  if (!path) return null;
+  if (path === "brand") return "brand.name";
+  if (/^(actions|links)\.\d+$/.test(path)) return path + ".label";
+  return path;
+}
+const STYLE_FOR_KIND = { image: "image", card: "card", button: "button", text: "text", link: "nav", brand: "nav" };
+function revealInPanel(sectionId, path, kind) {
+  const i = sections().findIndex((s) => s.id === sectionId);
+  if (i < 0) return;
+  document.querySelector('.tabs button[data-tab="content"]').click();
+  document.querySelectorAll(".sec").forEach((el) => el.classList.toggle("picked", el.dataset.i === String(i)));
+  const sec = document.querySelector(`.sec[data-i="${i}"]`);
+  sec.classList.add("open");
+  // Open the matching style group (footer links -> footer styles).
+  let group = STYLE_FOR_KIND[kind];
+  if (group === "nav" && sections()[i].role === "footer") group = "footer";
+  if (kind === "card" && !sec.querySelector('details.st[data-group="card"]')) group = "items";
+  sec.querySelectorAll("details.st").forEach((d) => (d.open = d.dataset.group === group));
+  const fp = fieldPathFor(path);
+  const base = `s.${i}.content.${fp}`;
+  const target = fp && (sec.querySelector(`[data-path="${base}"]`) ?? sec.querySelector(`[data-path^="${base}."]`) ?? sec.querySelector(`[data-mediabox="${fp}"]`));
+  const el = target ?? sec.querySelector(".hd");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  const box = target?.closest(".media, .item, div") ?? sec;
+  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+  if (target && /^(INPUT|TEXTAREA)$/.test(target.tagName)) target.focus({ preventScroll: true });
+}
+// Focusing a field outlines its block in the preview.
+$("sections").addEventListener("focusin", (e) => {
+  const p = e.target.dataset?.path;
+  if (!p || !bridgeReady) return;
+  const [, i, , ...rest] = p.split(".");
+  let path = rest.join(".").replace(/\.(label|href|name|alt|src|query|title|description|value|quote|author|price|eyebrow)$/, "");
+  if (path === "brand") path = "brand";
+  postSel(sections()[i].id, path, true);
+});
 
 // ---- content editor ----------------------------------------------------------------------
 const ROLE_VI = { navigation: "Thanh điều hướng", hero: "Hero", stats: "Số liệu", features: "Tính năng", footer: "Chân trang", pricing: "Bảng giá", faq: "Hỏi đáp", testimonials: "Đánh giá", call_to_action: "Kêu gọi hành động", logo_cloud: "Logo đối tác", content_list: "Danh sách", product_grid: "Lưới sản phẩm" };
@@ -297,12 +398,18 @@ function renderSections() {
       if (c[k] !== undefined) body += field(`${base}.${k}`, lbl, c[k], area);
     if (c.brand) body += field(`${base}.brand.name`, "Tên thương hiệu", c.brand.name);
     (c.actions ?? []).forEach((a, j) => { body += `<div class="grid2">${field(`${base}.actions.${j}.label`, `Nút ${j + 1}`, a.label)}${field(`${base}.actions.${j}.href`, "Link", a.href)}</div>`; });
+    (c.links ?? []).forEach((a, j) => { body += `<div class="grid2">${field(`${base}.links.${j}.label`, `Liên kết ${j + 1}`, a.label)}${field(`${base}.links.${j}.href`, "Link", a.href)}</div>`; });
+    if (c.background) body += mediaBox(i, "background", c.background, "Ảnh nền");
+    if (c.media) body += mediaBox(i, "media", c.media, "Ảnh");
     (c.items ?? []).forEach((it, j) => {
       body += `<div class="item"><span class="muted">Mục ${j + 1}</span>`;
       for (const k of ["title", "description", "value", "label", "price", "quote", "author"])
-        if (it[k] !== undefined) body += field(`${base}.items.${j}.${k}`, k, it[k], k === "description" || k === "quote");
+        if (it[k] !== undefined) body += field(`${base}.items.${j}.${k}`, ITEM_VI[k] ?? k, it[k], k === "description" || k === "quote");
+      (it.links ?? []).forEach((l, x) => { body += `<div class="grid2">${field(`${base}.items.${j}.links.${x}.label`, `Liên kết ${x + 1}`, l.label)}${field(`${base}.items.${j}.links.${x}.href`, "Link", l.href)}</div>`; });
+      if (it.media) body += mediaBox(i, `items.${j}.media`, it.media, "Ảnh của mục");
       body += `</div>`;
     });
+    body += styleEditor(i, s);
     body += `<label>Hiệu ứng</label><div class="grid3">
       <select data-motion="${i}.entrance" title="Xuất hiện">${opts(ENTRANCES, m.entrance)}</select>
       <select data-motion="${i}.hover" title="Hover">${opts(HOVERS, m.hover)}</select>
@@ -310,7 +417,7 @@ function renderSections() {
       <div class="grid2"><div><label>Thời lượng (ms)</label><input type="number" data-motion="${i}.duration_ms" value="${m.duration_ms}"></div>
       <div><label>So le (ms)</label><input type="number" data-motion="${i}.stagger_ms" value="${m.stagger_ms}"></div></div>`;
     return `<div class="sec ${open.has(String(i)) ? "open" : ""}" data-i="${i}">
-      <div class="hd"><span class="name">${esc(c.title || c.brand?.name || ROLE_VI[s.role] || s.role)}</span><span class="role">${s.role}</span>
+      <div class="hd"><span class="name">${esc(c.title || c.brand?.name || ROLE_VI[s.role] || s.role)}</span>${s.style && Object.keys(s.style).length ? '<span class="tag" title="Section có kiểu dáng riêng">kiểu</span>' : ""}<span class="role">${s.role}</span>
         <button class="icon" data-act="up" title="Lên">↑</button><button class="icon" data-act="down" title="Xuống">↓</button>
         <button class="icon" data-act="dup" title="Nhân đôi">⧉</button><button class="icon" data-act="del" title="Xoá">✕</button></div>
       <div class="bd">${body}</div></div>`;
@@ -323,11 +430,235 @@ function setPath(obj, path, val) {
   for (const k of keys.slice(0, -1)) o = o[k];
   o[keys.at(-1)] = val;
 }
+function getPath(obj, path) { return path.split(".").reduce((o, k) => o?.[k], obj); }
+const ITEM_VI = { title: "Tiêu đề", description: "Mô tả", value: "Giá trị", label: "Nhãn", price: "Giá", quote: "Trích dẫn", author: "Tác giả" };
+const ORIGIN_VI = { source: "ảnh trang nguồn", stock: "ảnh stock", user: "ảnh của bạn" };
+
+/** Photo slot editor: thumbnail, URL, keywords, "another photo", remove. */
+function mediaBox(i, path, m, label) {
+  const p = `s.${i}.content.${path}`;
+  const thumb = m.src && m.kind !== "video" ? `style="background-image:url('${esc(m.src).replace(/'/g, "%27")}')"` : "";
+  return `<div class="media" data-mediabox="${path}">
+    <div class="thumb" ${thumb}>${m.src ? (m.kind === "video" ? "▶" : "") : "🖼"}</div>
+    <div><label>${label}${m.origin ? `<span class="tag">${ORIGIN_VI[m.origin] ?? m.origin}</span>` : ""}</label>
+      <input data-path="${p}.src" value="${esc(m.src ?? "")}" placeholder="Dán link ảnh https://… (để trống = ô màu)">
+      <div class="grid2" style="margin-top:6px"><input data-path="${p}.query" value="${esc(m.query ?? "")}" placeholder="Từ khoá ảnh (tiếng Anh)" title="Từ khoá tìm ảnh stock">
+      <div class="row"><button data-do="pick" data-mp="${i}|${path}" title="Lấy ảnh stock khác theo từ khoá">Ảnh khác</button><button data-do="rmimg" data-mp="${i}|${path}" title="Bỏ ảnh">✕</button></div></div>
+      ${m.credit ? `<div class="muted" style="font-size:11px;margin-top:4px">${esc(m.credit)}</div>` : ""}
+    </div></div>`;
+}
+
+// ---- block styles (section.style; schema in templates/nextjs-base/src/core/styles.ts) --------
+const SHADOWS = [["", "—"], ["none", "Không"], ["sm", "Nhẹ"], ["md", "Vừa"], ["lg", "Đậm"], ["xl", "Rất đậm"]];
+const sw = (css) => `<span class="sw"><i style="${css}"></i></span>`;
+const IMG = "width:40px;height:26px;background:linear-gradient(135deg,#6b8fd6,#c58bd8);";
+const CARD = "width:40px;height:26px;";
+const BTN = "width:38px;height:14px;";
+const STYLE_DEFS = {
+  text: { label: "Chữ", variants: [
+      ["default", "Mặc định", sw("width:30px;height:5px;background:#cfd5e2;border-radius:2px;box-shadow:0 8px 0 -1px #6b7383")],
+      ["display", "Tiêu đề lớn", sw("width:40px;height:10px;background:#e7e9ee;border-radius:2px")],
+      ["elegant", "Thanh lịch", sw("width:34px;height:3px;background:#e7e9ee;border-radius:2px")],
+      ["compact", "Gọn", sw("width:22px;height:4px;background:#cfd5e2;border-radius:2px")],
+      ["accent", "Nhấn màu", sw("width:34px;height:7px;background:#3b82f6;border-radius:2px")],
+      ["uppercase", "IN HOA", '<span class="sw" style="font-weight:700;font-size:10px;letter-spacing:.08em;color:#e7e9ee">ABC</span>']],
+    fields: [["align", "Căn lề", "select", [["", "—"], ["start", "Trái"], ["center", "Giữa"], ["end", "Phải"]]],
+      ["title_scale", "Cỡ tiêu đề (x)", "number", { min: 0.5, max: 2.5, step: 0.05, ph: "1" }],
+      ["title_weight", "Độ đậm", "select", [["", "—"], ["300", "Mảnh"], ["400", "Thường"], ["600", "Đậm vừa"], ["700", "Đậm"], ["800", "Rất đậm"]]],
+      ["color", "Màu tiêu đề", "select", [["", "—"], ["primary", "Màu chính"], ["accent", "Nhấn"], ["muted", "Nhạt"]]],
+      ["eyebrow", "Dòng nhỏ", "select", [["", "—"], ["plain", "Thường"], ["pill", "Viên"], ["line", "Có vạch"]]]] },
+  button: { label: "Nút", variants: [
+      ["default", "Mặc định", sw(BTN + "background:#3b82f6;border-radius:4px")],
+      ["solid", "Đặc", sw(BTN + "background:#3b82f6;border-radius:4px")],
+      ["outline", "Viền", sw(BTN + "border:2px solid #e7e9ee;border-radius:4px")],
+      ["ghost", "Trong suốt", sw(BTN + "background:#2a2f3a;border-radius:4px")],
+      ["pill", "Viên thuốc", sw(BTN + "background:#3b82f6;border-radius:99px")],
+      ["square", "Vuông", sw(BTN + "background:#3b82f6")],
+      ["gradient", "Chuyển màu", sw(BTN + "background:linear-gradient(90deg,#3b82f6,#a855f7);border-radius:99px")],
+      ["raised", "Nổi 3D", sw(BTN + "background:#3b82f6;border-radius:4px;box-shadow:0 3px 0 #1e40af")],
+      ["underline", "Gạch chân", sw("width:30px;height:2px;background:#e7e9ee;margin-top:10px")]],
+    fields: [["size", "Kích thước", "select", [["", "—"], ["sm", "Nhỏ"], ["md", "Vừa"], ["lg", "Lớn"], ["xl", "Rất lớn"]]],
+      ["radius", "Bo góc (px)", "number", { min: 0, max: 999, ph: "auto" }],
+      ["border_width", "Viền (px)", "number", { min: 0, max: 16, ph: "auto" }],
+      ["shadow", "Bóng", "select", SHADOWS],
+      ["uppercase", "Chữ in hoa", "check"], ["full_width", "Rộng hết khung", "check"]] },
+  card: { label: "Thẻ", variants: [
+      ["default", "Mặc định", sw(CARD + "border:1px solid #4a5160;border-radius:5px")],
+      ["elevated", "Nổi", sw(CARD + "background:#2a2f3a;border-radius:5px;box-shadow:0 4px 8px #000a")],
+      ["outline", "Viền", sw(CARD + "border:2px solid #8b93a5;border-radius:5px")],
+      ["filled", "Nền màu", sw(CARD + "background:#3a4150;border-radius:5px")],
+      ["glass", "Kính mờ", sw(CARD + "background:#ffffff22;border:1px solid #ffffff55;border-radius:5px")],
+      ["minimal", "Tối giản", sw("width:30px;height:4px;background:#8b93a5;box-shadow:0 7px 0 #4a5160")],
+      ["accent_top", "Gạch màu trên", sw(CARD + "border:1px solid #4a5160;border-top:4px solid #3b82f6;border-radius:4px")],
+      ["gradient", "Chuyển màu", sw(CARD + "background:linear-gradient(140deg,#1e3a8a,#2a2f3a 70%);border-radius:5px")],
+      ["inverted", "Đảo màu", sw(CARD + "background:#e7e9ee;border-radius:5px")]],
+    fields: [["radius", "Bo góc (px)", "number", { min: 0, max: 999, ph: "auto" }],
+      ["border_width", "Viền (px)", "number", { min: 0, max: 16, ph: "auto" }],
+      ["border_color", "Màu viền", "color"],
+      ["shadow", "Bóng", "select", SHADOWS],
+      ["padding", "Đệm trong", "select", [["", "—"], ["sm", "Nhỏ"], ["md", "Vừa"], ["lg", "Lớn"]]],
+      ["align", "Căn nội dung", "select", [["", "—"], ["start", "Trái"], ["center", "Giữa"]]]] },
+  image: { label: "Ảnh", variants: [
+      ["default", "Mặc định", sw(IMG + "border-radius:5px")],
+      ["plain", "Phẳng", sw(IMG)],
+      ["rounded", "Bo góc", sw(IMG + "border-radius:7px")],
+      ["soft", "Bo mềm + bóng", sw(IMG + "border-radius:10px;box-shadow:0 4px 8px #000a")],
+      ["circle", "Tròn", sw("width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6b8fd6,#c58bd8)")],
+      ["framed", "Khung", sw(IMG + "border:3px solid #e7e9ee;border-radius:4px")],
+      ["polaroid", "Polaroid", sw("width:30px;height:24px;background:linear-gradient(135deg,#6b8fd6,#c58bd8);border:3px solid #fff;border-bottom-width:8px")],
+      ["tilted", "Nghiêng", sw(IMG + "border-radius:5px;transform:rotate(-6deg)")],
+      ["outline_offset", "Viền tách", sw("width:34px;height:20px;background:linear-gradient(135deg,#6b8fd6,#c58bd8);border-radius:4px;outline:2px solid #3b82f6;outline-offset:2px")]],
+    fields: [["radius", "Bo góc (px)", "number", { min: 0, max: 999, ph: "auto" }],
+      ["border_width", "Viền (px)", "number", { min: 0, max: 16, ph: "0" }],
+      ["border_color", "Màu viền", "color"],
+      ["shadow", "Bóng", "select", SHADOWS],
+      ["aspect", "Tỉ lệ khung", "select", [["", "Theo nguồn"], ["1/1", "1:1"], ["4/3", "4:3"], ["3/2", "3:2"], ["16/9", "16:9"], ["21/9", "21:9"], ["3/4", "3:4 dọc"], ["4/5", "4:5 dọc"]]],
+      ["fit", "Cách lấp khung", "select", [["", "—"], ["cover", "Cắt cho đầy"], ["contain", "Vừa khung"]]],
+      ["hover_zoom", "Phóng to khi rê chuột", "check"]] },
+  items: { label: "Bố cục các mục", key: "layout", variants: [
+      ["grid", "Lưới", '<span class="sw"><i style="width:12px;height:12px;background:#8b93a5;border-radius:2px;box-shadow:15px 0 #8b93a5,0 14px #8b93a5,15px 14px #8b93a5;margin-right:15px;margin-bottom:14px"></i></span>'],
+      ["carousel", "Carousel", '<span class="sw"><i style="width:10px;height:18px;background:#4a5160;border-radius:2px"></i><i style="width:18px;height:22px;background:#8b93a5;border-radius:2px"></i><i style="width:10px;height:18px;background:#4a5160;border-radius:2px"></i></span>'],
+      ["list", "Danh sách", sw("width:38px;height:5px;background:#8b93a5;border-radius:2px;box-shadow:0 8px 0 #8b93a5,0 -8px 0 #8b93a5")]],
+    fields: [["per_view", "Số mục mỗi lượt (carousel)", "number", { min: 1, max: 6, ph: "3" }],
+      ["gap", "Khoảng cách", "select", [["", "—"], ["sm", "Hẹp"], ["md", "Vừa"], ["lg", "Rộng"]]],
+      ["autoplay", "Tự chạy (carousel)", "check"]] },
+  nav: { label: "Thanh điều hướng", variants: [
+      ["default", "Mặc định", sw("width:40px;height:4px;background:linear-gradient(90deg,#e7e9ee 30%,transparent 30% 55%,#8b93a5 55%)")],
+      ["centered", "Căn giữa", sw("width:16px;height:4px;background:#e7e9ee;box-shadow:0 7px 0 6px #8b93a5")],
+      ["split", "Logo giữa", sw("width:40px;height:4px;background:linear-gradient(90deg,#8b93a5 30%,transparent 30% 38%,#e7e9ee 38% 62%,transparent 62% 70%,#8b93a5 70%)")],
+      ["floating", "Thanh nổi", sw("width:40px;height:12px;border:1px solid #8b93a5;border-radius:99px;box-shadow:0 3px 6px #000a")],
+      ["minimal", "Tối giản", sw("width:40px;height:4px;background:linear-gradient(90deg,#e7e9ee 30%,transparent 30% 85%,#8b93a5 85%)")],
+      ["underline", "Gạch chân", sw("width:36px;height:3px;background:linear-gradient(90deg,#3b82f6 30%,transparent 30%)")]],
+    fields: [["sticky", "Dính khi cuộn", "check"], ["border", "Đường kẻ dưới", "check"], ["shadow", "Bóng", "select", SHADOWS]] },
+  footer: { label: "Chân trang", variants: [
+      ["default", "Nhiều cột", sw("width:8px;height:16px;background:#8b93a5;box-shadow:12px 0 #8b93a5,24px 0 #8b93a5;margin-right:24px")],
+      ["centered", "Căn giữa", sw("width:20px;height:4px;background:#e7e9ee;box-shadow:0 8px 0 6px #8b93a5")],
+      ["minimal", "Một dòng", sw("width:40px;height:4px;background:#8b93a5")],
+      ["big_brand", "Tên lớn", '<span class="sw" style="font-weight:800;font-size:15px;color:#e7e9ee">Aa</span>']],
+    fields: [["inverted", "Nền tối (đảo màu)", "check"]] },
+};
+/** Which style groups make sense for a section. */
+function styleGroups(s) {
+  const c = s.content, g = [];
+  const hasImg = !!(c.media || c.background || (c.items ?? []).some((it) => it.media) || ["gallery", "team", "product_grid"].includes(s.role));
+  if (s.role === "navigation" || (c.brand && s.role === "hero")) g.push("nav");
+  if (s.role === "footer") g.push("footer");
+  if (s.role !== "navigation") g.push("text");
+  if (c.actions?.length) g.push("button");
+  if (c.items?.length && !["navigation", "footer", "faq", "logo_cloud", "stats", "steps"].includes(s.role)) g.push("card");
+  if (hasImg) g.push("image");
+  if ((c.items?.length ?? 0) >= 2 && !["navigation", "footer", "faq", "content_list"].includes(s.role)) g.push("items");
+  return g;
+}
+function styleEditor(i, s) {
+  const groups = styleGroups(s);
+  if (!groups.length) return "";
+  return `<label style="margin-top:14px">Kiểu dáng</label>` + groups.map((g) => {
+    const def = STYLE_DEFS[g], cur = s.style?.[g] ?? {}, vkey = def.key ?? "variant";
+    const active = cur[vkey] ?? def.variants[0][0];
+    const chips = def.variants.map(([v, label, swatch]) => `<button class="chip ${v === active ? "on" : ""}" data-do="stv" data-sv="${i}|${g}|${vkey}|${v}">${swatch}${label}</button>`).join("");
+    const fields = def.fields.map(([k, label, type, o]) => {
+      const name = `${i}|${g}|${k}`, v = cur[k];
+      if (type === "check") return `<label class="chk"><input type="checkbox" data-st="${name}" ${v ? "checked" : ""}> ${label}</label>`;
+      if (type === "select") return `<div><label>${label}</label><select data-st="${name}">${o.map(([x, l]) => `<option value="${x}" ${String(v ?? "") === x ? "selected" : ""}>${l}</option>`).join("")}</select></div>`;
+      if (type === "color") return `<div><label>${label}</label><div class="color"><input type="color" data-st="${name}" value="${v ?? "#cccccc"}"><button class="icon" data-do="stclr" data-sv="${name}" title="Bỏ màu">✕</button></div></div>`;
+      return `<div><label>${label}</label><input type="number" data-st="${name}" min="${o.min}" max="${o.max}" step="${o.step ?? 1}" placeholder="${o.ph ?? ""}" value="${v ?? ""}"></div>`;
+    });
+    const checks = fields.filter((f) => f.startsWith('<label class="chk"')).join("");
+    const rest = fields.filter((f) => !f.startsWith('<label class="chk"')).join("");
+    const changed = Object.keys(cur).length;
+    return `<details class="st" data-group="${g}"><summary>${def.label}${changed ? `<span class="tag">${esc(def.variants.find((x) => x[0] === active)?.[1] ?? "tuỳ chỉnh")}</span>` : ""}</summary>
+      <div class="chips">${chips}</div><div class="grid2">${rest}</div>${checks}
+      <div class="row" style="margin-top:8px"><button data-do="stall" data-sv="${i}|${g}" title="Dùng kiểu này cho mọi section có ${def.label.toLowerCase()}">Áp dụng cho mọi section</button><span class="grow"></span><button data-do="streset" data-sv="${i}|${g}">Đặt lại</button></div>
+    </details>`;
+  }).join("");
+}
+function styleOf(i, g) { const s = sections()[i]; s.style ??= {}; return (s.style[g] ??= {}); }
+function tidyStyle(i) {
+  const s = sections()[i];
+  if (!s.style) return;
+  for (const [g, v] of Object.entries(s.style)) if (!v || !Object.keys(v).length) delete s.style[g];
+  if (!Object.keys(s.style).length) delete s.style;
+}
+function setStyle(t) {
+  const [i, g, k] = t.dataset.st.split("|");
+  const st = styleOf(i, g);
+  let v = t.type === "checkbox" ? t.checked : t.value;
+  if (t.type === "number") v = t.value === "" ? undefined : Number(t.value);
+  if (k === "title_weight" && v) v = Number(v);
+  if (v === "" || v === false || v === undefined || Number.isNaN(v)) delete st[k]; else st[k] = v;
+  tidyStyle(i);
+  scheduleSave();
+}
+// Style chips, "another photo", remove photo, reset / apply-to-all.
+$("sections").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-do]");
+  if (!b) return;
+  e.preventDefault();
+  const [i, g, k, v] = (b.dataset.sv ?? b.dataset.mp ?? "").split("|");
+  const keepOpen = () => { renderSections(); const d = document.querySelector(`.sec[data-i="${i}"] details.st[data-group="${g}"]`); if (d) d.open = true; };
+  if (b.dataset.do === "stv") {
+    const st = styleOf(i, g);
+    if (v === STYLE_DEFS[g].variants[0][0] && k === "variant") delete st[k]; else st[k] = v;
+    tidyStyle(i); keepOpen(); scheduleSave(true);
+  } else if (b.dataset.do === "stclr") {
+    delete styleOf(i, g)[k]; tidyStyle(i); keepOpen(); scheduleSave(true);
+  } else if (b.dataset.do === "streset") {
+    if (sections()[i].style) delete sections()[i].style[g];
+    tidyStyle(i); keepOpen(); scheduleSave(true);
+  } else if (b.dataset.do === "stall") {
+    const src = structuredClone(sections()[i].style?.[g] ?? {});
+    let n = 0;
+    sections().forEach((s, j) => {
+      if (!styleGroups(s).includes(g)) return;
+      s.style ??= {};
+      if (Object.keys(src).length) s.style[g] = structuredClone(src); else delete s.style[g];
+      tidyStyle(j); n++;
+    });
+    keepOpen(); scheduleSave(true); status(`Đã áp dụng kiểu ${STYLE_DEFS[g].label.toLowerCase()} cho ${n} section`);
+  } else if (b.dataset.do === "rmimg") {
+    const path = g; // "media" | "background" | "items.N.media"
+    const m = getPath(sections()[i].content, path);
+    delete m.src; delete m.origin; delete m.credit; if (m.kind === "video") m.kind = "image";
+    renderSections(); scheduleSave(true);
+  } else if (b.dataset.do === "pick") {
+    const path = g, m = getPath(sections()[i].content, path);
+    const query = m.query || cur.site.meta.image_topic || sections()[i].content.title || "photo";
+    b.disabled = true;
+    try {
+      const r = await invoke("pick_media", { query, seed: (pickSeeds[`${i}|${path}`] = (pickSeeds[`${i}|${path}`] ?? 0) + 1), aspect: m.aspect ?? null });
+      Object.assign(m, { src: r.src, origin: "stock", kind: "image" });
+      if (r.credit) m.credit = r.credit; else delete m.credit;
+      renderSections(); scheduleSave(true);
+    } catch (err) { status(String(err).slice(0, 200), true); }
+    finally { b.disabled = false; }
+  }
+});
+const pickSeeds = {};
+// Whole-page photo actions.
+document.querySelectorAll("[data-media]").forEach((b) => (b.onclick = async () => {
+  if (!cur) return;
+  const mode = b.dataset.media;
+  const r = await busy(mode === "clear" ? "Xoá ảnh" : "Lấy ảnh", () => invoke("fill_media", { id: cur.meta.id, mode, topic: $("imgTopic").value }));
+  cur.site = r.site;
+  renderSections();
+  $("imgInfo").textContent = mode === "clear" ? `Đã bỏ ${r.cleared} ảnh.` : `Đã điền ${r.filled} ảnh${r.from_source ? `, ${r.from_source} section dùng ảnh trang nguồn` : ""}.`;
+}));
+
 $("sections").addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset.path) {
     const [, i, ...rest] = t.dataset.path.split(".");
     setPath(sections()[i], rest.join("."), t.value);
+    if (rest.at(-1) === "src") {
+      const m = getPath(sections()[i], rest.slice(0, -1).join("."));
+      if (t.value.trim()) { m.origin = "user"; delete m.credit; } else { delete m.src; delete m.origin; delete m.credit; }
+      const th = t.closest(".media")?.querySelector(".thumb");
+      if (th) th.style.backgroundImage = m.src ? `url("${m.src.replace(/"/g, "")}")` : "";
+    }
+  } else if (t.dataset.st) {
+    setStyle(t);
+    return;
   } else if (t.dataset.motion) {
     const [i, k] = t.dataset.motion.split(".");
     const s = sections()[i];
@@ -340,7 +671,7 @@ $("sections").addEventListener("click", (e) => {
   const sec = e.target.closest(".sec"); if (!sec) return;
   const i = Number(sec.dataset.i), list = sections(), act = e.target.dataset.act;
   if (!act) {
-    if (e.target.closest(".hd")) { sec.classList.toggle("open"); scrollPreviewTo(list[i].id); }
+    if (e.target.closest(".hd")) { sec.classList.toggle("open"); document.querySelectorAll(".sec").forEach((el) => el.classList.toggle("picked", el === sec)); scrollPreviewTo(list[i].id); }
     return;
   }
   if (act === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];

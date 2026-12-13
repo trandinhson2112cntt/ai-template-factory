@@ -116,16 +116,18 @@ test("analyze: IR output is the same shape through a CLI provider", { skip }, as
 });
 
 test("rewriteCopy: copy patch goes through the provider and keeps the layout", { skip }, async () => {
-  const site = { meta: { name: "Old", description: "d", language: "en" }, screens: [{ sections: [{ id: "hero", role: "hero", content: { title: "Placeholder", actions: [{ label: "Go" }] } }] }] };
+  const site = { meta: { name: "Old", description: "d", language: "en" }, screens: [{ sections: [{ id: "hero", role: "hero", content: { title: "Placeholder", actions: [{ label: "Go" }], media: { alt: "x" } } }] }] };
   process.env.FAKE_OUTPUT = JSON.stringify({
-    site_name: "Roastery", site_description: "Fresh coffee",
-    sections: [{ id: "hero", eyebrow: null, title: "Fresh beans weekly", subtitle: null, body: null, legal: null, action_labels: ["Shop now"], link_labels: [], field_labels: [], items: [] }],
+    site_name: "Roastery", site_description: "Fresh coffee", image_topic: "coffee roastery",
+    sections: [{ id: "hero", eyebrow: null, title: "Fresh beans weekly", subtitle: null, body: null, legal: null, action_labels: ["Shop now"], link_labels: [], field_labels: [], items: [], image_query: "barista pouring latte" }],
   });
   const r = await rewriteCopy({ site, brief: "coffee", language: "en" });
   assert.equal(r.provider, "claude-code");
   assert.equal(r.site.meta.name, "Roastery");
   assert.equal(r.site.screens[0].sections[0].content.title, "Fresh beans weekly");
   assert.equal(r.site.screens[0].sections[0].content.actions[0].label, "Shop now");
+  assert.equal(r.site.meta.image_topic, "coffee roastery");
+  assert.equal(r.site.screens[0].sections[0].content.media.query, "barista pouring latte");
 });
 
 test("extractJson and resultEvent tolerate chatter and NDJSON", () => {

@@ -1,7 +1,8 @@
 // Layout facts of the source page: WHERE things are and how they look, never WHAT they say.
 // Text blocks, buttons, media boxes, inputs and repeated card groups, with page coordinates,
-// font size/weight/colour and character counts. No text strings, no image URLs: the generated
-// site keeps the source layout with new content (no copied text, logos or images).
+// font size/weight/colour and character counts. No text strings. Photo URLs (media[].src,
+// video poster) are recorded so a demo page can show the source's photos in the same slots
+// (the user replaces them before publishing); logos and icons never get a URL.
 // Runs inside the page via page.evaluate, so extractLayoutInPage must be self-contained.
 
 export function extractLayoutInPage({ maxH }) {
@@ -35,6 +36,12 @@ export function extractLayoutInPage({ maxH }) {
   const INLINE_TAGS = new Set(["span", "strong", "em", "b", "i", "small", "sup", "sub", "br", "mark", "abbr", "time", "code", "u"]);
   const SKIP = new Set(["script", "style", "noscript", "template", "svg", "path", "head", "iframe", "select", "option"]);
   const inNav = (el) => !!el.closest("nav,header,[role=navigation],[role=banner]");
+  const httpUrl = (u) => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : undefined; } catch { return undefined; } };
+  // Biggest candidate of a srcset (lazy loaders often keep the real image there).
+  const fromSrcset = (ss) => (ss || "").split(",").map((p) => p.trim().split(/\s+/)).filter((p) => p[0])
+    .sort((a, b) => (parseFloat(b[1]) || 0) - (parseFloat(a[1]) || 0))[0]?.[0];
+  const imgSrc = (el) => httpUrl(el.currentSrc || el.src || el.dataset?.src || fromSrcset(el.srcset || el.dataset?.srcset));
+  const bgUrl = (bi) => { const m = /url\((['"]?)(.*?)\1\)/.exec(bi || ""); return m ? httpUrl(m[2]) : undefined; };
 
   const texts = [], buttons = [], media = [], inputs = [], groups = [];
   const all = document.body ? [...document.body.querySelectorAll("*")] : [];
@@ -96,14 +103,15 @@ export function extractLayoutInPage({ maxH }) {
     if (!visible(el, r) || r.width < 16 || r.height < 12) continue;
     const cs = getComputedStyle(el);
     const kind = tag === "img" ? "image" : tag === "video" ? "video" : tag === "svg" ? (r.width >= 60 ? "logo" : "icon") : "canvas";
-    media.push({ ...box(r), kind, radius: parseFloat(cs.borderTopLeftRadius) || 0, nav: inNav(el), link: !!el.closest("a") });
+    const urls = kind === "image" ? { src: imgSrc(el) } : kind === "video" ? { src: httpUrl(el.currentSrc || el.src || el.querySelector("source")?.src), poster: el.poster ? httpUrl(el.poster) : undefined } : {};
+    media.push({ ...box(r), kind, radius: parseFloat(cs.borderTopLeftRadius) || 0, nav: inNav(el), link: !!el.closest("a"), ...urls });
   }
   for (const el of all) {
     const bi = getComputedStyle(el).backgroundImage;
     if (!bi || !bi.includes("url(")) continue;
     const r = el.getBoundingClientRect();
     if (r.width * r.height < 20_000 || !visible(el, r)) continue;
-    media.push({ ...box(r), kind: "image", background: true, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, nav: inNav(el), link: false });
+    media.push({ ...box(r), kind: "image", background: true, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, nav: inNav(el), link: false, src: bgUrl(bi) });
   }
 
   for (const el of document.querySelectorAll("input:not([type=hidden]):not([type=submit]),textarea,select")) {

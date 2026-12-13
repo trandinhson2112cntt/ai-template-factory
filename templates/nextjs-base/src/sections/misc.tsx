@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check } from "lucide-react";
-import { Actions, Body, CodeCard, FieldInput, FieldsForm, Icon, LinkButton, MediaBox, SectionHeading, titleProps, SectionShell, gridCols } from "@/components/blocks";
+import { Actions, Body, CodeCard, FieldInput, FieldsForm, Icon, ItemsGrid, LinkButton, MediaBox, SectionHeading, titleProps, SectionShell, gridCols } from "@/components/blocks";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ export function Stats({ section }: SectionProps) {
   const counters = (
     <dl className={cn(split ? "grid grid-cols-1 gap-[var(--section-gap)] sm:grid-cols-2" : gridCols(section.layout.columns), "w-full gap-[var(--section-gap)]")}>
       {items.map((it, i) => (
-        <div key={i} className={cn("flex flex-col-reverse gap-1", !split && section.layout.alignment === "center" && "items-center")}>
+        <div key={i} data-edit={`items.${i}`} className={cn("flex flex-col-reverse gap-1", !split && section.layout.alignment === "center" && "items-center")}>
           <dt className="type-small text-muted-foreground">{it.label ?? it.description}</dt>
           <dd className="flex items-center gap-2 type-h2">
             {it.icon && <Icon name={it.icon} className="size-6 text-primary" />}
@@ -57,9 +57,9 @@ export function Pricing({ section }: SectionProps) {
   return (
     <SectionShell section={section}>
       <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align="center" />
-      <div className={cn(gridCols(section.layout.columns, 4), "w-full items-stretch gap-[var(--section-gap)] text-left")}>
+      <ItemsGrid section={section} cap={4} className="items-stretch">
         {(c.items ?? []).map((it, i) => (
-          <Card key={i} className={cn(it.highlighted && "border-2 border-primary shadow-2")}>
+          <Card key={i} data-edit={`items.${i}`} className={cn(it.highlighted && "border-2 border-primary shadow-2")}>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>{it.title}</CardTitle>
@@ -81,7 +81,7 @@ export function Pricing({ section }: SectionProps) {
             </CardFooter>
           </Card>
         ))}
-      </div>
+      </ItemsGrid>
     </SectionShell>
   );
 }
@@ -94,7 +94,7 @@ export function Faq({ section }: SectionProps) {
       <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={!split && section.layout.alignment === "center" ? "center" : "start"} className="text-left" />
       <Accordion className="w-full max-w-3xl text-left">
         {(c.items ?? []).map((it, i) => (
-          <AccordionItem key={i} title={it.title} name={section.id}>{it.description}</AccordionItem>
+          <div key={i} data-edit={`items.${i}`}><AccordionItem title={it.title} name={section.id}>{it.description}</AccordionItem></div>
         ))}
       </Accordion>
     </SectionShell>
@@ -141,7 +141,7 @@ export function FormSection({ section }: SectionProps) {
         <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} />
         <Body text={c.body} className="text-muted-foreground" />
         {(c.items ?? []).map((it, i) => (
-          <p key={i} className="flex items-center gap-3 type-body"><Icon name={it.icon ?? "circle"} className="size-5 text-primary" />{it.title ?? it.value}</p>
+          <p key={i} data-edit={`items.${i}`} className="flex items-center gap-3 type-body"><Icon name={it.icon ?? "circle"} className="size-5 text-primary" />{it.title ?? it.value}</p>
         ))}
       </div>
       <Card className="w-full"><CardContent><FieldsForm fields={c.fields ?? []} submit={c.actions?.[0]} /></CardContent></Card>
@@ -173,9 +173,9 @@ export function Banner({ section }: SectionProps) {
   const text = [c.title, c.subtitle].filter(Boolean).join(" ");
   return (
     <SectionShell section={section} padding="var(--space-2)" className="flex flex-col justify-center" innerClassName="max-w-none flex-row flex-wrap items-center justify-center gap-5 text-center">
-      {text && <p className="type-body font-medium">{text}</p>}
+      {text && <p data-edit="title" className="type-body font-medium">{text}</p>}
       {(c.actions?.length ? c.actions : c.links ?? []).slice(0, 1).map((a, i) => (
-        <a key={i} href={a.href} className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-background py-2 pl-4 pr-2 type-small font-semibold text-foreground">
+        <a key={i} href={a.href} data-edit={c.actions?.length ? `actions.${i}` : `links.${i}`} className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-background py-2 pl-4 pr-2 type-small font-semibold text-foreground">
           {a.label}
           <span className="flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground"><ArrowUpRight className="size-3.5" aria-hidden /></span>
         </a>
@@ -193,14 +193,14 @@ export function Generic({ section }: SectionProps) {
       <Body text={c.body} />
       {c.media && <MediaBox media={c.media} />}
       {!!c.items?.length && (
-        <div className={cn(gridCols(section.layout.columns), "w-full gap-[var(--section-gap)] text-left")}>
+        <ItemsGrid section={section}>
           {c.items.map((it, i) => (
-            <Card key={i}>
+            <Card key={i} data-edit={`items.${i}`}>
               <CardTitle>{it.title ?? it.value}</CardTitle>
               {(it.description ?? it.label) && <CardDescription>{it.description ?? it.label}</CardDescription>}
             </Card>
           ))}
-        </div>
+        </ItemsGrid>
       )}
       {c.fields?.length ? <FieldsForm fields={c.fields} submit={c.actions?.[0]} className="max-w-md" /> : <Actions actions={c.actions} />}
     </SectionShell>

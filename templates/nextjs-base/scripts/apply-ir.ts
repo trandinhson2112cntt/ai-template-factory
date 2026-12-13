@@ -16,7 +16,7 @@ import { emitCss, googleFontsHrefs } from "../src/theme/emit-css.ts";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { name: { type: "string" }, "tokens-only": { type: "boolean" } },
+  options: { name: { type: "string" }, "tokens-only": { type: "boolean" }, "no-source-images": { type: "boolean" } },
 });
 if (!positionals[0]) {
   console.error("usage: npm run apply-ir -- <ui-ir.json> [--name NAME] [--tokens-only]");
@@ -32,7 +32,7 @@ writeFileSync(join(root, "src/theme/theme.json"), JSON.stringify({ ...tokens, fo
 console.log(`tokens: ${Object.keys(tokens.color).length} colours, ${tokens.space.length} space steps -> src/theme/tokens.css`);
 
 if (!values["tokens-only"]) {
-  const site = Site.parse(siteFromIr(ir, values.name));
+  const site = Site.parse(siteFromIr(ir, values.name, { sourceImages: !values["no-source-images"] }));
   writeFileSync(join(root, "src/content/site.json"), JSON.stringify(site, null, 2) + "\n");
   for (const sc of site.screens)
     console.log(`screen ${sc.id} (${sc.path}): ${sc.sections.map((s) => s.role).join(", ")}`);

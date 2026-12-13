@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { site } from "@/content/load";
 import { enabledPlugins } from "@/plugins";
 import { MotionObserver } from "@/components/motion-observer";
+import { EditBridge } from "@/components/edit-bridge";
 import theme from "@/theme/theme.json";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {wrapped}
         <MotionObserver />
+        {process.env.NEXT_PUBLIC_STUDIO_EDIT === "1" && <EditBridge />}
       </body>
     </html>
   );

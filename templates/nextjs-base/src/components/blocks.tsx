@@ -4,9 +4,11 @@ import * as React from "react";
 import { icons, ImageIcon, type LucideProps } from "lucide-react";
 import type { Field, Item, Layout, Link, Media, Section } from "@/core/site";
 import { luminance, onColor, tokenVar } from "@/core/tokens";
+import { styleAttrs } from "@/core/styles";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { CarouselControls } from "@/components/carousel-controls";
 
 /* ---------- layout ---------- */
 
@@ -59,9 +61,11 @@ export function SectionShell({
   className,
   innerClassName,
   padding,
+  style,
   children,
 }: {
   section: Section;
+  style?: React.CSSProperties;
   as?: "section" | "header" | "footer" | "nav";
   className?: string;
   innerClassName?: string;
@@ -73,9 +77,13 @@ export function SectionShell({
   const band = onBand(section);
   const m = layout.measured;
   const cover = section.content.background;
+  const st = styleAttrs(section.style);
   return (
     <Tag
       id={section.id}
+      data-section-id={section.id}
+      data-has-background={cover ? "" : undefined}
+      {...st.attrs}
       data-section-role={section.role}
       data-section-variant={section.variant ?? "default"}
       data-ir-index={section.source?.index}
@@ -114,6 +122,8 @@ export function SectionShell({
         ...(section.motion
           ? { ["--motion-duration" as string]: `${section.motion.duration_ms}ms`, ["--motion-stagger" as string]: `${section.motion.stagger_ms}ms` }
           : {}),
+        ...st.vars,
+        ...style,
       }}
     >
       {cover && <CoverMedia media={cover} dark={!!m?.text && luminance(m.text) > 0.5} />}
@@ -183,17 +193,19 @@ export function SectionHeading({
     ? { ["--title-size" as string]: `${titleSize}px`, ...(titleWidth ? { ["--title-w" as string]: `${titleWidth + 8}px` } : {}), ...(titleWeight ? { fontWeight: titleWeight } : {}) }
     : undefined;
   return (
-    <div className={cn("flex max-w-3xl flex-col gap-3", align === "center" && "mx-auto items-center text-center", titleSize && titleSize > 64 && "max-w-5xl", className)}>
-      {eyebrow && <p className="type-small font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>}
+    <div data-slot="heading" className={cn("flex max-w-3xl flex-col gap-3", align === "center" && "mx-auto items-center text-center", titleSize && titleSize > 64 && "max-w-5xl", className)}>
+      {eyebrow && <p data-slot="eyebrow" data-edit="eyebrow" className="type-small font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>}
       {title && (
         <H
+          data-slot="title"
+          data-edit="title"
           style={sized}
           className={cn(level === 1 ? "type-h1 md:type-display" : "type-h2", "whitespace-pre-line text-balance", titleSize && "lg:text-[length:var(--title-size)]", titleSize && titleWidth && "lg:max-w-[var(--title-w)]", titleSize && titleSize > 64 && "lg:leading-[0.9]")}
         >
           {title}
         </H>
       )}
-      {subtitle && <p className={cn(level === 1 ? "type-body-lg" : "type-body", "text-pretty text-muted-foreground")}>{subtitle}</p>}
+      {subtitle && <p data-slot="subtitle" data-edit="subtitle" className={cn(level === 1 ? "type-body-lg" : "type-body", "text-pretty text-muted-foreground")}>{subtitle}</p>}
     </div>
   );
 }
@@ -201,16 +213,16 @@ export function SectionHeading({
 export function Body({ text, className }: { text?: string; className?: string }) {
   if (!text) return null;
   return (
-    <div className={cn("flex flex-col gap-4 type-body", className)}>
+    <div data-edit="body" className={cn("flex flex-col gap-4 type-body", className)}>
       {text.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
     </div>
   );
 }
 
-export function LinkButton({ link, size, className }: { link: Link; size?: "sm" | "md" | "lg"; className?: string }) {
+export function LinkButton({ link, size, className, edit }: { link: Link; size?: "sm" | "md" | "lg"; className?: string; edit?: string }) {
   return (
     <Button asChild variant={link.variant ?? "primary"} size={size} className={className}>
-      <a href={link.href}>
+      <a href={link.href} data-edit={edit}>
         {link.label}
         <Icon name={link.icon} />
       </a>
@@ -221,24 +233,25 @@ export function LinkButton({ link, size, className }: { link: Link; size?: "sm" 
 export function Actions({ actions, className, size = "lg" }: { actions?: Link[]; className?: string; size?: "sm" | "md" | "lg" }) {
   if (!actions?.length) return null;
   return (
-    <div className={cn("flex flex-wrap gap-3", className)}>
-      {actions.map((a, i) => <LinkButton key={i} link={{ ...a, variant: a.variant ?? (i === 0 ? "primary" : "outline") }} size={size} />)}
+    <div data-slot="actions" className={cn("flex flex-wrap gap-3", className)}>
+      {actions.map((a, i) => <LinkButton key={i} edit={`actions.${i}`} link={{ ...a, variant: a.variant ?? (i === 0 ? "primary" : "outline") }} size={size} />)}
     </div>
   );
 }
 
 /** Image, or a neutral token-coloured placeholder when no src is given yet. */
-export function MediaBox({ media, className, rounded = true }: { media?: Media; className?: string; rounded?: boolean }) {
+export function MediaBox({ media, className, rounded = true, edit = "media" }: { media?: Media; className?: string; rounded?: boolean; edit?: string }) {
   if (!media) return null;
-  const style = { aspectRatio: media.aspect ?? "16/10" };
+  const style = { ["--media-aspect" as string]: media.aspect ?? "16/10", aspectRatio: "var(--st-img-aspect, var(--media-aspect))" };
   if (media.src && media.kind === "video")
-    return <video data-slot="media" src={media.src} aria-label={media.alt} autoPlay muted loop playsInline style={style} className={cn("w-full object-cover", rounded && "rounded-lg", className)} />;
+    return <video data-slot="media" data-edit={edit} src={media.src} aria-label={media.alt} autoPlay muted loop playsInline style={style} className={cn("w-full object-cover", rounded && "rounded-lg", className)} />;
   if (media.src)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img data-slot="media" src={media.src} alt={media.alt} style={style} className={cn("w-full object-cover", rounded && "rounded-lg", className)} />;
+    return <img data-slot="media" data-edit={edit} src={media.src} loading="lazy" referrerPolicy="no-referrer" alt={media.alt} style={style} className={cn("w-full object-cover", rounded && "rounded-lg", className)} />;
   return (
     <div
       data-slot="media"
+      data-edit={edit}
       role="img"
       aria-label={media.alt}
       style={style}
@@ -272,7 +285,7 @@ export function CoverMedia({ media, dark }: { media: Media; dark: boolean }) {
         <video src={media.src} autoPlay muted loop playsInline className={fill} aria-label={media.alt} />
       ) : media.src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={media.src} alt={media.alt} className={fill} />
+        <img src={media.src} alt={media.alt} className={fill} referrerPolicy="no-referrer" />
       ) : media.tones?.length ? (
         <Tones tones={media.tones} />
       ) : null}
@@ -337,5 +350,31 @@ export function CodeCard({ code, className }: { code: NonNullable<Section["conte
       </pre>
       {code.language && <div className="border-t px-4 py-2 type-caption text-muted-foreground">{code.language}</div>}
     </div>
+  );
+}
+
+/**
+ * Container of a section's repeated items. Grid by default; section.style.items can turn it into
+ * a carousel (scroll-snap track + arrows) or a single-column list (CSS in globals.css).
+ */
+export function ItemsGrid({
+  section,
+  className,
+  cap,
+  as: Tag = "div",
+  children,
+}: {
+  section: Section;
+  className?: string;
+  cap?: number;
+  as?: "div" | "ol" | "ul" | "dl";
+  children: React.ReactNode;
+}) {
+  const layout = section.style?.items?.layout ?? "grid";
+  return (
+    <>
+      <Tag data-slot="items" className={cn(gridCols(section.layout.columns, cap), "w-full gap-[var(--section-gap)] text-left", className)}>{children}</Tag>
+      {layout === "carousel" && <CarouselControls autoplay={section.style?.items?.autoplay} />}
+    </>
   );
 }

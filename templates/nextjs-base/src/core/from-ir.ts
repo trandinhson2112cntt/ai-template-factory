@@ -279,7 +279,7 @@ function roleFit(role: SectionRole, f: LayoutFacts | undefined, last: boolean): 
 }
 
 /** Apply layout facts (first screen only), matched by index, shifted by -1/+1 when that fits the roles much better. */
-function withFacts(ir: UiIr, screenIndex: number, sections: IrSection[], screenId: string): Section[] {
+function withFacts(ir: UiIr, screenIndex: number, sections: IrSection[], screenId: string, sourceImages = true): Section[] {
   const facts = screenIndex === 0 ? ir.source?.layout?.sections ?? [] : [];
   const byIndex = new Map(facts.map((f) => [f.index, f]));
   const lastIndex = Math.max(...facts.map((f) => f.index), -1);
@@ -291,7 +291,7 @@ function withFacts(ir: UiIr, screenIndex: number, sections: IrSection[], screenI
   const out = sections.map((s, j) => {
     const base = sectionFromIr(screenId, s);
     const f = byIndex.get(s.index + offset);
-    return f ? applyLayoutFacts(base, f, ir.design_tokens, { first: j === 0 }) : base;
+    return f ? applyLayoutFacts(base, f, ir.design_tokens, { first: j === 0, sourceImages }) : base;
   });
   // A transparent header drawn over the next section's photo/video: overlay it.
   out.forEach((s, j) => {
@@ -310,7 +310,8 @@ function withFacts(ir: UiIr, screenIndex: number, sections: IrSection[], screenI
   return out;
 }
 
-export function siteFromIr(ir: UiIr, name?: string): Site {
+/** opts.sourceImages (default true): fill media slots with the source page's photos (demo use). */
+export function siteFromIr(ir: UiIr, name?: string, opts: { sourceImages?: boolean } = {}): Site {
   return {
     version: SITE_VERSION,
     meta: {
@@ -324,7 +325,7 @@ export function siteFromIr(ir: UiIr, name?: string): Site {
       path: i === 0 ? "/" : `/${sc.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
       title: sc.name,
       description: i === 0 ? ir.app.summary : undefined,
-      sections: withFacts(ir, i, [...sc.sections].sort((a, b) => a.index - b.index), sc.id),
+      sections: withFacts(ir, i, [...sc.sections].sort((a, b) => a.index - b.index), sc.id, opts.sourceImages !== false),
     })),
     plugins: [],
   };

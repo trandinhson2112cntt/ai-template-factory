@@ -118,6 +118,16 @@ async fn rewrite_copy(app: tauri::AppHandle, id: String, brief: String, language
 }
 
 #[tauri::command]
+async fn fill_media(app: tauri::AppHandle, id: String, mode: String, topic: Option<String>) -> Result<Value, String> {
+    with_studio(app, move |s| s.fill_media(&id, &mode, topic.as_deref())).await
+}
+
+#[tauri::command]
+async fn pick_media(app: tauri::AppHandle, query: String, seed: u32, aspect: Option<String>) -> Result<Value, String> {
+    with_studio(app, move |s| s.pick_media(&query, seed, aspect.as_deref())).await
+}
+
+#[tauri::command]
 async fn export_project(app: tauri::AppHandle, id: String, kind: String) -> Result<String, String> {
     let dest = app.path().download_dir().ok().filter(|d| d.is_dir());
     with_studio(app, move |s| {
@@ -131,7 +141,7 @@ fn main() {
     tauri::Builder::default()
         .manage(AppState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
-            save_api_key, has_api_key, llm_status, set_llm_provider, init_runtime, list_projects, create_from_url, create_from_ir,
+            save_api_key, has_api_key, llm_status, set_llm_provider, init_runtime, list_projects, create_from_url, create_from_ir, fill_media, pick_media,
             open_project, set_plugins, save_site, save_tokens, rewrite_copy, export_project
         ])
         .run(tauri::generate_context!())

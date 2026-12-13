@@ -9,11 +9,12 @@ import { TopBar } from "./navigation";
 /** Path / journey cards that sit on the hero (glass cards on a cover photo). */
 function HeroCards({ items, onCover }: { items: Item[]; onCover: boolean }) {
   return (
-    <div className="grid w-full gap-3 md:grid-cols-[repeat(var(--cards),minmax(0,1fr))]" style={{ ["--cards" as string]: Math.min(4, items.length) }}>
+    <div data-slot="items" className="grid w-full gap-3 md:grid-cols-[repeat(var(--cards),minmax(0,1fr))]" style={{ ["--cards" as string]: Math.min(4, items.length) }}>
       {items.map((it, i) => (
         <a
           key={i}
           data-slot="item"
+          data-edit={`items.${i}`}
           href={it.href ?? it.cta?.href ?? "#"}
           className={cn(
             "relative flex min-h-28 flex-col items-center justify-center gap-1 rounded-[var(--radius-lg)] px-6 py-6 text-center transition",
@@ -83,9 +84,11 @@ function CoverHero({ section, site }: SectionProps) {
         className={cn("flex flex-1 flex-col items-center justify-center gap-6", m?.title_top !== undefined && "lg:justify-start lg:pt-[var(--title-top)]")}
         style={m?.title_top !== undefined ? { ["--title-top" as string]: `${Math.max(0, m.title_top - 48)}px` } : undefined}
       >
-        {c.eyebrow && <p className="type-small font-semibold uppercase tracking-wider">{c.eyebrow}</p>}
+        {c.eyebrow && <p data-slot="eyebrow" data-edit="eyebrow" className="type-small font-semibold uppercase tracking-wider">{c.eyebrow}</p>}
         {c.title && (
           <h1
+            data-slot="title"
+            data-edit="title"
             className={cn("max-w-4xl whitespace-pre-line text-balance type-h1 md:type-display", m?.title_size && "lg:text-[length:var(--title-size)] lg:leading-[0.88]", m?.title_width && "lg:max-w-[var(--title-w)]")}
             style={m?.title_size ? {
               ["--title-size" as string]: `${m.title_size}px`,
@@ -96,12 +99,12 @@ function CoverHero({ section, site }: SectionProps) {
             {c.title}
           </h1>
         )}
-        {!items.length && c.subtitle && <p className="max-w-2xl type-body-lg">{c.subtitle}</p>}
+        {!items.length && c.subtitle && <p data-slot="subtitle" data-edit="subtitle" className="max-w-2xl type-body-lg">{c.subtitle}</p>}
         {!items.length && <Actions actions={c.actions} className="justify-center" />}
       </div>
       {!!items.length && (
         <div className="flex w-full flex-col items-center gap-5">
-          {c.subtitle && <p className="type-h2 font-medium">{c.subtitle}</p>}
+          {c.subtitle && <p data-slot="subtitle" data-edit="subtitle" className="type-h2 font-medium">{c.subtitle}</p>}
           <HeroCards items={items} onCover />
           {!c.brand && <Actions actions={c.actions} className="justify-center" />}
         </div>
