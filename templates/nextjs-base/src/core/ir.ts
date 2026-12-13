@@ -108,7 +108,8 @@ export interface IrDesignTokens {
 }
 
 /** Measured by the crawler (core/src/layout.rs), not by the AI: geometry, counts and colours of one
- *  screenshot section. y values are relative to the section top. No source text or image URLs. */
+ *  screenshot section. y values are relative to the section top. No source text; image URLs
+ *  (media[].src / poster) only so demo pages can show the source's photos (see fidelity.ts). */
 export interface LayoutBox { x: number; y: number; w: number; h: number }
 export interface LayoutFacts {
   index: number;
@@ -118,11 +119,11 @@ export interface LayoutFacts {
   span?: number;
   background: string | null;
   text_color: string | null;
-  cover: (LayoutBox & { kind: "image" | "video" | "canvas"; colors?: string[] }) | null;
+  cover: (LayoutBox & { kind: "image" | "video" | "canvas"; colors?: string[]; src?: string; poster?: string }) | null;
   largest_text: (LayoutBox & { size: number; weight: number; chars: number; align: string; color: string }) | null;
   texts: (LayoutBox & { size: number; weight: number; chars: number; align: string; color: string; heading: number; link: boolean; nav: boolean })[];
   buttons: (LayoutBox & { chars: number; icon_only: boolean; card?: boolean; has_media?: boolean; button: boolean; filled: boolean; bordered?: boolean; bg: string | null; color: string; radius: number; nav: boolean; dropdown: boolean })[];
-  media: (LayoutBox & { kind: "image" | "video" | "canvas" | "logo"; colors?: string[]; radius: number; nav: boolean })[];
+  media: (LayoutBox & { kind: "image" | "video" | "canvas" | "logo"; colors?: string[]; radius: number; nav: boolean; src?: string; poster?: string; background?: boolean })[];
   inputs: (LayoutBox & { type: string; radius: number; border: string | null; nav: boolean })[];
   panel?: (LayoutBox & { bg: string | null; radius: number }) | null;
   group: (LayoutBox & { items: LayoutBox[]; item_bg: string | null; item_radius: number; item_blur: boolean }) | null;

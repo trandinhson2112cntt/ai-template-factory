@@ -127,6 +127,7 @@ URL ─► crawl (+ motion) ─► Rust prepare ─► Claude ─► UI IR 0.3 �
 ```
 
 - **Editor (ui/index.html, Vietnamese UI).** Tabs: *Nội dung* (per-section text, actions, items, reorder/duplicate/delete, motion per section; autosave), *Giao diện* (8 colours, fonts, radius, motion speed and easing → rewrites `design_tokens` and re-applies tokens only), *AI viết* (brief + language → Claude rewrites the copy only, the structure is kept), *Xuất* (source zip or static HTML zip). Preview has Desktop / Tablet / Phone widths.
+- **Click to edit.** Click anything in the preview (a heading, card, button, photo, link) and the left panel opens that section, scrolls to the field and focuses it; focusing a field outlines its block in the preview. See [Visual editing and block styles](#visual-editing-and-block-styles).
 - **Runtime.** The first project installs the template once (~615 MB `node_modules`, re-installed only when the template hash changes). Projects only store a few small JSON/CSS files, so 100 projects stay small.
 - **Export.** *Source*: template + project files + `studio/ir.json`, builds standalone with `npm ci && npm run build`. *Static*: `next build` with `output: "export"`, ready for Cloudflare Pages / Netlify / S3. Zips go to Downloads (or `<data>/exports/` when there is no Downloads folder).
 - **CLI (same code as the app):**
@@ -138,6 +139,34 @@ cargo run -p studio-core --bin studio -- project list
 cargo run -p studio-core --bin studio -- project export <id> [--static]
 cargo run -p studio-core --bin studio -- project copy <id> --brief "quán cà phê ở Đà Lạt" --lang vi
 ```
+
+### Visual editing and block styles
+
+**Preview ↔ panel.** `next dev` runs with `NEXT_PUBLIC_STUDIO_EDIT=1`, which mounts `src/components/edit-bridge.tsx` in the preview (never in exports). Rendered blocks carry `data-section-id` and `data-edit="<content path>"` (`title`, `actions.0`, `links.2`, `items.1`, `items.1.media`, `background`...). Hover outlines a block, a click posts `{type:"studio:pick", section, path, kind}` to the app (links don't navigate in edit mode); the app answers with `{type:"studio:select"}` to outline / scroll.
+
+**Block styles.** Each section can have `style` in site.json (schema `src/core/styles.ts`): a variant from a small library plus adjustable values. The editor shows the groups that apply to the section under *Kiểu dáng*, with *Áp dụng cho mọi section* and *Đặt lại*.
+
+| Block | Variants | Values |
+|---|---|---|
+| `image` | default, plain, rounded, soft, circle, framed, polaroid, tilted, outline_offset | radius, border width/colour, shadow, aspect, fit, hover zoom |
+| `card` | default, elevated, outline, filled, glass, minimal, accent_top, gradient, inverted | radius, border width/colour, shadow, padding, align |
+| `text` | default, display, elegant, compact, accent, uppercase | align, title scale, weight, title colour, eyebrow (plain/pill/line) |
+| `button` | default, solid, outline, ghost, pill, square, gradient, raised, underline | size sm–xl, radius, border, shadow, uppercase, full width |
+| `items` | grid, carousel (scroll-snap + arrows, optional autoplay), list | items per view, gap |
+| `nav` | default, centered, split, floating, minimal, underline | sticky, bottom border, shadow |
+| `footer` | default, centered, minimal, big_brand | inverted (dark band) |
+
+`SectionShell` turns the style into `data-st-*` attributes and `--st-*` variables; `globals.css` ("Block styles") does the rest, and only values the user set override the template (each set value also gets a presence attribute such as `data-st-card-r`). Navigation and footer variants change the markup (`navigation.tsx`, `footer.tsx`).
+
+### Demo photos
+
+For demos the generated page shows real photos instead of grey placeholders. **They are not checked for licences: replace them before publishing.**
+
+1. **Source photos.** The crawl records photo URLs (`<img>` incl. srcset / lazy `data-src`, CSS background images, video file or poster) in the layout facts; `apply-ir` puts them in the matching slots: cover → `content.background`, the photo inside each repeated card → `items[i].media`, the section's main photo → `content.media`. Logos, icons and navigation images are never used. `apply-ir --no-source-images` turns this off.
+2. **Stock photos** (`sidecar/media.mjs`) fill the slots that are still empty: Openverse search (CC images, no key) by the slot's English keywords (`media.query`), else the site's `meta.image_topic`, else a default per role; if Openverse is unreachable or rate-limited, a LoremFlickr URL with the same keywords. *AI viết* also writes English image keywords, and stock photos are refreshed to match the new copy.
+3. Each media slot records `origin` (`source` / `stock` / `user`). A URL the user pastes is `user` and is never replaced.
+
+In the app: *Nội dung → Ảnh thật cho trang* (fill empty, replace with stock, source photos again, remove all) and, per photo, a URL field, keywords, *Ảnh khác* (another stock photo) and ✕. CLI: `studio project media <id> [--mode auto|stock|source|refresh|clear] [--topic "yoga studio"]`. `STUDIO_MEDIA=off` skips stock photos when a project is created.
 
 ### Animation crawl
 
@@ -156,11 +185,11 @@ UI IR 0.3 adds `design_tokens.motion` (fast/normal/slow ms, easing, intensity) a
 
 ## Layout fidelity and similarity score
 
-The generated page keeps the source **layout** with **new content**: no text, logos or images are copied from the source. To make it still look like the source, the crawler measures layout facts and the template follows them.
+The generated page keeps the source **layout** with **new content**: no text or logos are copied from the source. Photos are the exception, for demos only (see [Demo photos](#demo-photos)). To make it still look like the source, the crawler measures layout facts and the template follows them.
 
 | Step | What it does |
 |---|---|
-| `sidecar/layout.mjs` (crawl) | `layout.json`: boxes of text blocks (size, weight, colour, character count, never the text), buttons (filled / outline / text, menu or not), media boxes (kind, never the URL), inputs, repeated card groups |
+| `sidecar/layout.mjs` (crawl) | `layout.json`: boxes of text blocks (size, weight, colour, character count, never the text), buttons (filled / outline / text, menu or not), media boxes (kind; photo URL for demo photos), inputs, repeated card groups |
 | `core/src/layout.rs` (prepare) | buckets the facts into the screenshot sections: height, space to the next section, background colour, full-bleed photo/video behind the content (with a 4x3 grid of average colours for a placeholder of the same tone), card count and size, counts of links / buttons / inputs. A one-line summary per section goes to the AI. |
 | `sidecar/analyze.mjs` (AI) | writes realistic NEW copy about as long as the source's, with one slot per nav link, button and card (`nav_link_1`, `item_2_title`...), and an announcement bar as its own section |
 | `pipeline::attach_layout` | stores the facts in the IR as `source.layout` |
@@ -207,7 +236,7 @@ backends/keystone-commerce/                  Keystone 8 + Postgres + Stripe test
 5. **Anti-bot / cookie banners / lazy content.** Local crawl helps, but banners still cover the hero; need a "dismiss overlays" step and record mode.
 6. **Very long pages** are capped at 16,000 px.
 7. **Keychain on Linux** needs a Secret Service (GNOME Keyring/KWallet); falls back to `ANTHROPIC_API_KEY`.
-8. **Copyright:** the IR stores structure, measured layout facts (geometry, counts, average colours) and new copy only; no source text, logos or image URLs. Screenshots stay local.
+8. **Copyright:** the IR stores structure, measured layout facts (geometry, counts, average colours, photo URLs) and new copy; no source text or logos. Pages show the source's photos and stock photos for demo use only, with no licence check: replace them before publishing. Screenshots stay local.
 9. **Claude Code / Cursor Agent providers tested against fake CLIs only** (same protocol, see `sidecar/test/fixtures`); flags were checked against the real `claude` 2.1.346, which accepts them. Cursor's CLI flags (`-p --output-format json`) are from its docs, not a live run.
 10. **MVP not yet tested with a real API key.** Crawl, motion capture, preview, editor and both exports were tested locally; the Claude calls (analysis and copy rewrite) were tested against a mock of the Messages API only.
 11. **First-run install** of the runtime needs network and ~615 MB; to ship, pre-build `node_modules` into the installer or use a smaller runtime.

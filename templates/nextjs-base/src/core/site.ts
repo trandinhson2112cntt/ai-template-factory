@@ -4,6 +4,7 @@
 // Platform-neutral (no React/Next), so a mobile target can render the same file.
 import { z } from "zod";
 import { SECTION_ROLES } from "./ir.ts";
+import { SectionStyle } from "./styles.ts";
 
 export const SITE_VERSION = "0.1";
 
@@ -21,6 +22,10 @@ export const Media = z.object({
   aspect: z.string().optional().describe("CSS aspect ratio, e.g. '16/9'"),
   tones: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).max(16).optional()
     .describe("Placeholder colours (row-major grid, 4 per row) so an empty slot has the tone of the source's media"),
+  query: z.string().optional().describe("English stock-photo keywords for this slot, e.g. 'yoga class outdoors'"),
+  origin: z.enum(["source", "stock", "user"]).optional()
+    .describe("Where src came from: the reference page, a stock photo search (demo only), or the user"),
+  credit: z.string().optional().describe("Title · author · licence of a stock photo"),
 });
 
 export const Field = z.object({
@@ -133,6 +138,7 @@ export const Section = z.object({
   layout: Layout,
   content: SectionContent,
   motion: Motion.optional(),
+  style: SectionStyle.optional().describe("Look of the blocks in this section (image, card, text, button, items, nav, footer)"),
   source: z.object({ screen: z.string(), index: z.number().int(), confidence: z.number() }).optional(),
 });
 
@@ -151,6 +157,7 @@ export const Site = z.object({
     language: z.string(),
     description: z.string(),
     source_url: z.string().optional(),
+    image_topic: z.string().optional().describe("English keywords for stock photos when a slot has none"),
   }),
   screens: z.array(Screen).min(1),
   plugins: z.array(z.string()).describe("Enabled plugin ids, see src/plugins"),

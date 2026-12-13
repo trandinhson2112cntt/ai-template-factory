@@ -156,7 +156,9 @@ export async function startPreview({ runtimeDir, port = 4377, env }) {
   const log = createWriteStream(path.join(runtimeDir, ".studio-preview.log"));
   const nextBin = path.join(runtimeDir, "node_modules", "next", "dist", "bin", "next");
   const child = spawn(process.execPath, [nextBin, "dev", "-p", String(port), "-H", "127.0.0.1"], {
-    cwd: runtimeDir, env: { ...process.env, ...extra, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+    cwd: runtimeDir,
+    // NEXT_PUBLIC_STUDIO_EDIT turns on the click-to-edit bridge (preview only, never in exports).
+    env: { ...process.env, ...extra, NEXT_PUBLIC_STUDIO_EDIT: "1", NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout.pipe(log);
   child.stderr.pipe(log);
@@ -182,7 +184,7 @@ export async function buildStatic({ runtimeDir, env }) {
   const nextBin = path.join(runtimeDir, "node_modules", "next", "dist", "bin", "next");
   await run(process.execPath, [nextBin, "build"], {
     cwd: runtimeDir,
-    env: { ...siteEnv(env), STUDIO_EXPORT: "static", STUDIO_DIST_DIR: distRel, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...siteEnv(env), NEXT_PUBLIC_STUDIO_EDIT: "", STUDIO_EXPORT: "static", STUDIO_DIST_DIR: distRel, NEXT_TELEMETRY_DISABLED: "1" },
   });
   return { dir: path.join(runtimeDir, distRel) };
 }

@@ -12,6 +12,7 @@ import { analyze } from "./analyze.mjs";
 import * as studio from "./studio.mjs";
 import { rewriteCopy } from "./copywrite.mjs";
 import * as llm from "./llm.mjs";
+import { fillProjectMedia, pickMedia } from "./media.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
 
@@ -28,6 +29,8 @@ async function handle(req) {
     case "project.open": return studio.openProject(req);
     case "project.saveSite": return studio.saveSite(req);
     case "project.rewriteCopy": return rewriteCopy(req);
+    case "media.fill": return fillProjectMedia(req);
+    case "media.pick": return pickMedia(req);
     case "preview.start": return studio.startPreview(req);
     case "preview.stop": return studio.stopPreview();
     case "export.static": return studio.buildStatic(req);

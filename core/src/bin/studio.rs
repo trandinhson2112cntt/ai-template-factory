@@ -136,6 +136,12 @@ fn main() -> Result<()> {
                     let r = st.rewrite_copy(id, &brief, value("--lang").as_deref())?;
                     serde_json::json!({ "usage": r["usage"], "provider": r["provider"] })
                 }
+                Some("media") => {
+                    // studio project media <id> [--mode auto|stock|source|refresh|clear] [--topic "yoga studio"]
+                    let id = args.get(2).ok_or_else(|| anyhow::anyhow!("missing id"))?;
+                    let r = st.fill_media(id, value("--mode").as_deref().unwrap_or("auto"), value("--topic").as_deref())?;
+                    serde_json::json!({ "filled": r["filled"], "cleared": r["cleared"], "from_source": r["from_source"] })
+                }
                 Some("plugins") => match args.get(2) {
                     // studio project plugins            -> plugins the template offers
                     // studio project plugins <id> --enable cart,admin [--store-url http://localhost:3000]
@@ -146,7 +152,7 @@ fn main() -> Result<()> {
                         serde_json::json!({ "plugins": r["site"]["plugins"], "store_api_url": r["meta"]["store_api_url"], "backends": st.enabled_backends(id)? })
                     }
                 },
-                _ => bail!("usage: studio project new|list|show|score|export|copy|plugins"),
+                _ => bail!("usage: studio project new|list|show|score|export|copy|media|plugins"),
             };
             println!("{}", serde_json::to_string_pretty(&out)?);
         }

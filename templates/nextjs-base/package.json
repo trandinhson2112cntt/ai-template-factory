@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "apply-ir": "node scripts/apply-ir.ts",
     "check-site": "node scripts/check-site.ts",
-    "export-schema": "node scripts/export-schema.ts"
+    "export-schema": "node scripts/export-schema.ts",
+    "test": "node --test test/*.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.3",

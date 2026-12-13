@@ -82,7 +82,54 @@ export function mainTextColor(f: LayoutFacts): string | undefined {
   return [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: IrDesignTokens, opts: { first?: boolean } = {}): Section {
+type MediaFact = LayoutFacts["media"][number];
+const VIDEO_FILE = /\.(mp4|webm|mov)(\?|#|$)/i;
+
+/** A usable photo URL for a measured media box: the image itself, or a video's poster frame. */
+function photoOf(m: Pick<MediaFact, "kind" | "src" | "poster">): { src: string; kind?: "video" } | null {
+  if (m.kind === "video") {
+    if (m.src && VIDEO_FILE.test(m.src)) return { src: m.src, kind: "video" };
+    return m.poster ? { src: m.poster } : null;
+  }
+  return m.kind === "image" && m.src ? { src: m.src } : null;
+}
+
+/**
+ * Put the source page's own photos into the media slots (demo use: the user replaces them later).
+ * Cover photo/video -> content.background, the section's main photo -> content.media, the photo
+ * inside each repeated card -> items[i].media. Logos, icons and nav images are never used.
+ */
+export function attachSourceImages(s: Section, f: LayoutFacts): void {
+  const c = s.content;
+  if (["navigation", "logo_cloud"].includes(s.role)) return;
+  if (c.background && !c.background.src && f.cover) {
+    const p = photoOf(f.cover);
+    if (p) c.background = { ...c.background, src: p.src, kind: p.kind ?? "image", origin: "source" };
+  }
+  const photos = f.media.filter((m) => m.kind !== "logo" && !m.nav && photoOf(m) && m !== f.cover && !(f.cover && m.src === f.cover.src));
+  const inBox = (m: MediaFact, b: { x: number; y: number; w: number; h: number }) => m.x + m.w / 2 >= b.x && m.x + m.w / 2 <= b.x + b.w && m.y + m.h / 2 >= b.y && m.y + m.h / 2 <= b.y + b.h;
+  const cards = f.group?.items ?? [];
+  const used = new Set<MediaFact>();
+  if (c.items?.length && cards.length) {
+    const wantsMedia = ["gallery", "product_grid", "team", "features", "testimonials", "content_list", "other"].includes(s.role);
+    c.items.forEach((it, i) => {
+      const box = cards[i];
+      if (!box || it.media?.src) return;
+      const m = photos.filter((p) => inBox(p, box) && !used.has(p)).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+      if (!m || (!it.media && (!wantsMedia || m.w * m.h < 12_000))) return;
+      used.add(m);
+      const p = photoOf(m)!;
+      it.media = { ...(it.media ?? { alt: it.title ?? "Photo", aspect: `${Math.round(m.w)}/${Math.round(m.h)}` }), src: p.src, ...(p.kind ? { kind: p.kind } : {}), origin: "source" };
+    });
+  }
+  if (c.media && !c.media.src) {
+    const m = photos.filter((p) => !used.has(p) && !cards.some((b) => inBox(p, b))).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+    const p = m && photoOf(m);
+    if (p) c.media = { ...c.media, src: p.src, ...(p.kind ? { kind: p.kind } : {}), origin: "source" };
+  }
+}
+
+export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: IrDesignTokens, opts: { first?: boolean; sourceImages?: boolean } = {}): Section {
   const s: Section = structuredClone(section);
   let f = facts;
   const c = s.content;
@@ -236,5 +283,6 @@ export function applyLayoutFacts(section: Section, facts: LayoutFacts, tokens: I
   // Where the main heading sits in a tall band (a cover hero puts it near the top, not centred).
   if (titleBox && f.h > 500) measured.title_top = Math.max(0, Math.round(titleBox.y));
   s.layout.measured = measured;
+  if (opts.sourceImages !== false) attachSourceImages(s, f);
   return s;
 }

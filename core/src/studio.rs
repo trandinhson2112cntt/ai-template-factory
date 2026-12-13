@@ -184,6 +184,13 @@ impl Studio {
         self.sidecar
             .call(json!({ "cmd": "project.applyIr", "runtimeDir": runtime, "projectDir": dir, "name": name }))
             .context("apply-ir failed")?;
+        // Demo photos: the source page's photos are already in place (apply-ir); empty slots get
+        // stock photos. Best effort, and off with STUDIO_MEDIA=off.
+        if std::env::var("STUDIO_MEDIA").map_or(true, |v| v != "off") {
+            if let Err(e) = self.fill_media(&id, "auto", None) {
+                eprintln!("stock photos skipped: {e:#}");
+            }
+        }
         Ok(meta)
     }
 
@@ -289,6 +296,25 @@ impl Studio {
         self.touch(id)
     }
 
+    /// Real photos in the media slots, for demo use (see sidecar/media.mjs for the modes:
+    /// auto = fill empty slots with stock photos, stock, source, refresh, clear).
+    /// `topic`: English keywords for slots without their own (None keeps the saved one).
+    pub fn fill_media(&mut self, id: &str, mode: &str, topic: Option<&str>) -> Result<Value> {
+        let runtime = self.runtime()?;
+        let mut req = json!({ "cmd": "media.fill", "projectDir": self.project_dir(id), "runtimeDir": runtime, "mode": mode });
+        if let Some(t) = topic {
+            req["topic"] = json!(t.trim());
+        }
+        let r = self.sidecar.call(req)?;
+        self.save_site(id, &r["site"])?;
+        Ok(r)
+    }
+
+    /// Another stock photo for one slot (the editor's "Ảnh khác" button).
+    pub fn pick_media(&mut self, query: &str, seed: u32, aspect: Option<&str>) -> Result<Value> {
+        self.sidecar.call(json!({ "cmd": "media.pick", "query": query, "seed": seed, "aspect": aspect }))
+    }
+
     /// Claude rewrites the placeholder copy for the user's product (structure unchanged).
     pub fn rewrite_copy(&mut self, id: &str, brief: &str, language: Option<&str>) -> Result<Value> {
         let dir = self.project_dir(id);
@@ -299,6 +325,10 @@ impl Studio {
             "site": site, "brief": brief, "language": language,
         }))?;
         self.save_site(id, &r["site"])?;
+        // New copy comes with English image keywords: new stock photos to match (source photos stay).
+        if let Err(e) = self.fill_media(id, "refresh", None) {
+            eprintln!("media refresh after copy failed: {e:#}");
+        }
         Ok(r)
     }
 

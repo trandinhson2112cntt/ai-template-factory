@@ -20,6 +20,10 @@
         },
         "source_url": {
           "type": "string"
+        },
+        "image_topic": {
+          "description": "English keywords for stock photos when a slot has none",
+          "type": "string"
         }
       },
       "required": [
@@ -361,6 +365,23 @@
                                 "type": "string",
                                 "pattern": "^#[0-9a-fA-F]{6}$"
                               }
+                            },
+                            "query": {
+                              "description": "English stock-photo keywords for this slot, e.g. 'yoga class outdoors'",
+                              "type": "string"
+                            },
+                            "origin": {
+                              "description": "Where src came from: the reference page, a stock photo search (demo only), or the user",
+                              "type": "string",
+                              "enum": [
+                                "source",
+                                "stock",
+                                "user"
+                              ]
+                            },
+                            "credit": {
+                              "description": "Title · author · licence of a stock photo",
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -417,6 +438,23 @@
                             "type": "string",
                             "pattern": "^#[0-9a-fA-F]{6}$"
                           }
+                        },
+                        "query": {
+                          "description": "English stock-photo keywords for this slot, e.g. 'yoga class outdoors'",
+                          "type": "string"
+                        },
+                        "origin": {
+                          "description": "Where src came from: the reference page, a stock photo search (demo only), or the user",
+                          "type": "string",
+                          "enum": [
+                            "source",
+                            "stock",
+                            "user"
+                          ]
+                        },
+                        "credit": {
+                          "description": "Title · author · licence of a stock photo",
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -544,6 +582,23 @@
                                   "type": "string",
                                   "pattern": "^#[0-9a-fA-F]{6}$"
                                 }
+                              },
+                              "query": {
+                                "description": "English stock-photo keywords for this slot, e.g. 'yoga class outdoors'",
+                                "type": "string"
+                              },
+                              "origin": {
+                                "description": "Where src came from: the reference page, a stock photo search (demo only), or the user",
+                                "type": "string",
+                                "enum": [
+                                  "source",
+                                  "stock",
+                                  "user"
+                                ]
+                              },
+                              "credit": {
+                                "description": "Title · author · licence of a stock photo",
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -749,6 +804,23 @@
                             "type": "string",
                             "pattern": "^#[0-9a-fA-F]{6}$"
                           }
+                        },
+                        "query": {
+                          "description": "English stock-photo keywords for this slot, e.g. 'yoga class outdoors'",
+                          "type": "string"
+                        },
+                        "origin": {
+                          "description": "Where src came from: the reference page, a stock photo search (demo only), or the user",
+                          "type": "string",
+                          "enum": [
+                            "source",
+                            "stock",
+                            "user"
+                          ]
+                        },
+                        "credit": {
+                          "description": "Title · author · licence of a stock photo",
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -815,6 +887,330 @@
                     "hover",
                     "loop"
                   ],
+                  "additionalProperties": false
+                },
+                "style": {
+                  "description": "Look of the blocks in this section (image, card, text, button, items, nav, footer)",
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "type": "object",
+                      "properties": {
+                        "variant": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "plain",
+                            "rounded",
+                            "soft",
+                            "circle",
+                            "framed",
+                            "polaroid",
+                            "tilted",
+                            "outline_offset"
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 999,
+                          "description": "Corner radius, px (999 = fully round)"
+                        },
+                        "border_width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 16,
+                          "description": "Border width, px"
+                        },
+                        "border_color": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "shadow": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "sm",
+                            "md",
+                            "lg",
+                            "xl"
+                          ]
+                        },
+                        "aspect": {
+                          "description": "Override aspect ratio, e.g. '16/9'",
+                          "type": "string",
+                          "pattern": "^\\d+(\\.\\d+)?\\/\\d+(\\.\\d+)?$"
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "cover",
+                            "contain"
+                          ]
+                        },
+                        "hover_zoom": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "variant": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "elevated",
+                            "outline",
+                            "filled",
+                            "glass",
+                            "minimal",
+                            "accent_top",
+                            "gradient",
+                            "inverted"
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 999,
+                          "description": "Corner radius, px (999 = fully round)"
+                        },
+                        "border_width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 16,
+                          "description": "Border width, px"
+                        },
+                        "border_color": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "shadow": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "sm",
+                            "md",
+                            "lg",
+                            "xl"
+                          ]
+                        },
+                        "padding": {
+                          "type": "string",
+                          "enum": [
+                            "sm",
+                            "md",
+                            "lg"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "center"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "object",
+                      "properties": {
+                        "variant": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "display",
+                            "elegant",
+                            "compact",
+                            "accent",
+                            "uppercase"
+                          ]
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "center",
+                            "end"
+                          ]
+                        },
+                        "title_scale": {
+                          "description": "Multiplier on the heading size",
+                          "type": "number",
+                          "minimum": 0.5,
+                          "maximum": 2.5
+                        },
+                        "title_weight": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 900
+                        },
+                        "color": {
+                          "description": "Heading colour",
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "primary",
+                            "muted",
+                            "accent"
+                          ]
+                        },
+                        "eyebrow": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill",
+                            "line"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "button": {
+                      "type": "object",
+                      "properties": {
+                        "variant": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "solid",
+                            "outline",
+                            "ghost",
+                            "pill",
+                            "square",
+                            "gradient",
+                            "raised",
+                            "underline"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "sm",
+                            "md",
+                            "lg",
+                            "xl"
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 999,
+                          "description": "Corner radius, px (999 = fully round)"
+                        },
+                        "border_width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 16,
+                          "description": "Border width, px"
+                        },
+                        "shadow": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "sm",
+                            "md",
+                            "lg",
+                            "xl"
+                          ]
+                        },
+                        "uppercase": {
+                          "type": "boolean"
+                        },
+                        "full_width": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "layout": {
+                          "description": "How repeated items (cards, photos, quotes) are laid out",
+                          "type": "string",
+                          "enum": [
+                            "grid",
+                            "carousel",
+                            "list"
+                          ]
+                        },
+                        "per_view": {
+                          "description": "Carousel: items visible at once on wide screens",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        },
+                        "autoplay": {
+                          "type": "boolean"
+                        },
+                        "gap": {
+                          "type": "string",
+                          "enum": [
+                            "sm",
+                            "md",
+                            "lg"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "nav": {
+                      "type": "object",
+                      "properties": {
+                        "variant": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "centered",
+                            "split",
+                            "floating",
+                            "minimal",
+                            "underline"
+                          ]
+                        },
+                        "sticky": {
+                          "type": "boolean"
+                        },
+                        "border": {
+                          "type": "boolean"
+                        },
+                        "shadow": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "sm",
+                            "md",
+                            "lg",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "footer": {
+                      "type": "object",
+                      "properties": {
+                        "variant": {
+                          "type": "string",
+                          "enum": [
+                            "default",
+                            "centered",
+                            "minimal",
+                            "big_brand"
+                          ]
+                        },
+                        "inverted": {
+                          "description": "Dark band (text colour as background)",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
                   "additionalProperties": false
                 },
                 "source": {
