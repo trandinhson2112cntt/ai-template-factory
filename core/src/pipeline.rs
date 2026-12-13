@@ -41,7 +41,7 @@ pub struct Report {
     pub analysis_path: Option<PathBuf>,
 }
 
-fn slug(url: &str) -> String {
+pub fn slug(url: &str) -> String {
     let s: String = url
         .trim_start_matches("https://")
         .trim_start_matches("http://")
@@ -72,6 +72,15 @@ pub fn prepare(crawl_dir: &Path, report: &mut Report) -> Result<PathBuf> {
     let motion_raw: Value = std::fs::read_to_string(crawl_dir.join("motion.json")).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
     let motion = crate::motion::summarize(&motion_raw, &nodes);
     let mut sections_json = serde_json::to_value(&sections)?;
+    // Layout facts (optional: older crawls have no layout.json).
+    let layout_raw: Value = std::fs::read_to_string(crawl_dir.join("layout.json")).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
+    let shot = image::open(crawl_dir.join("screenshot.png")).ok();
+    let page_w = meta["viewport"]["width"].as_f64().unwrap_or(1440.0);
+    let facts = crate::layout::facts(&layout_raw, &boxes, shot.as_ref(), page_w);
+    for (s, f) in sections_json.as_array_mut().unwrap().iter_mut().zip(facts) {
+        s["layout_summary"] = json!(crate::layout::summary(&f));
+        s["layout"] = f;
+    }
     for s in sections_json.as_array_mut().unwrap() {
         let (y, h) = (s["y"].as_u64().unwrap_or(0) as u32, s["h"].as_u64().unwrap_or(0) as u32);
         s["motion_observed"] = crate::motion::for_section(&motion_raw, y, h);
@@ -128,7 +137,8 @@ pub fn run(url: &str, opt: &Options) -> Result<Report> {
     // 1. Crawl (cached 24h)
     let t = Instant::now();
     let cached = if opt.refresh { None } else { cache.get_crawl(url, 24 * 3600)? };
-    if cached.is_some() && run_dir.join("screenshot.png").exists() {
+    // Crawls from before layout facts existed (no layout.json) are taken again.
+    if cached.is_some() && run_dir.join("screenshot.png").exists() && run_dir.join("layout.json").exists() {
         report.crawl_cached = true;
     } else {
         let sc = sidecar.get_or_insert(Sidecar::spawn(&opt.node, &opt.sidecar_dir)?);
@@ -165,7 +175,23 @@ pub fn run(url: &str, opt: &Options) -> Result<Report> {
     report.analyze_ms = Some(t.elapsed().as_millis());
     report.usage = Some(result["usage"].clone());
     report.provider = result["provider"].as_str().map(String::from);
-    std::fs::write(&analysis_path, serde_json::to_vec_pretty(&result["analysis"])?)?;
+    let mut analysis = result["analysis"].clone();
+    attach_layout(&mut analysis, &serde_json::from_slice(&payload_bytes)?);
+    std::fs::write(&analysis_path, serde_json::to_vec_pretty(&analysis)?)?;
     report.analysis_path = Some(analysis_path);
     Ok(report)
+}
+
+/// Copy the measured layout facts into the IR (`source.layout`, one entry per screenshot section,
+/// matched by section index) so generators can reproduce heights, cover media and card rows.
+pub fn attach_layout(ir: &mut Value, payload: &Value) {
+    let Some(sections) = payload["sections"].as_array() else { return };
+    let facts: Vec<Value> = sections.iter().map(|s| s["layout"].clone()).filter(|f| !f.is_null()).collect();
+    if facts.is_empty() || !ir.is_object() {
+        return;
+    }
+    if !ir["source"].is_object() {
+        ir["source"] = json!({});
+    }
+    ir["source"]["layout"] = json!({ "viewport_width": 1440, "page_height": payload["meta"]["pageHeight"], "sections": facts });
 }

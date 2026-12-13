@@ -178,6 +178,137 @@
                     "gap": {
                       "type": "string",
                       "description": "Space token, e.g. 'space.4'"
+                    },
+                    "measured": {
+                      "type": "object",
+                      "properties": {
+                        "height": {
+                          "description": "Section height at wide size, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "background": {
+                          "description": "Background colour when no token matches",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "text": {
+                          "description": "Main text colour when no token matches",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "title_size": {
+                          "description": "Largest heading size at wide size, px",
+                          "type": "number",
+                          "minimum": 8,
+                          "maximum": 240
+                        },
+                        "title_weight": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 1000
+                        },
+                        "content_width": {
+                          "description": "Width of the content block at wide size, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "panel": {
+                          "description": "The section's content sits in a coloured card of this width",
+                          "type": "object",
+                          "properties": {
+                            "background": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "radius": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "width": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "text": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            }
+                          },
+                          "required": [
+                            "background",
+                            "radius",
+                            "width"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "lists": {
+                          "description": "content_list: number of list cards (rows are dealt into them)",
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "overlay": {
+                          "description": "Header drawn over the next section's photo/video (transparent, absolute at wide size)",
+                          "type": "boolean"
+                        },
+                        "fixed": {
+                          "description": "Bar-like section: exact height at wide size, content centred",
+                          "type": "boolean"
+                        },
+                        "item_background": {
+                          "description": "Background of repeated items (cards)",
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "pad_top": {
+                          "description": "Space from the section top to its first element, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "pad_bottom": {
+                          "description": "Space from its last element to the section bottom, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "gap_after": {
+                          "description": "Empty space below the section before the next one, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "title_width": {
+                          "description": "Width of the main heading's box at wide size, px (sets its line breaks)",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "item_height": {
+                          "description": "Typical height of one repeated item (card) at wide size, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "title_top": {
+                          "description": "Distance from the section top to the main heading at wide size, px",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "media_first": {
+                          "description": "Media sits before (left of) the text at wide size",
+                          "type": "boolean"
+                        },
+                        "no_brand": {
+                          "description": "Footer: the source has no brand/logo column",
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -207,12 +338,29 @@
                               "description": "Image URL or /public path; omit to render a neutral placeholder",
                               "type": "string"
                             },
+                            "kind": {
+                              "description": "video: src is a video file (autoplays muted, loops)",
+                              "type": "string",
+                              "enum": [
+                                "image",
+                                "video"
+                              ]
+                            },
                             "alt": {
                               "type": "string"
                             },
                             "aspect": {
                               "description": "CSS aspect ratio, e.g. '16/9'",
                               "type": "string"
+                            },
+                            "tones": {
+                              "description": "Placeholder colours (row-major grid, 4 per row) so an empty slot has the tone of the source's media",
+                              "maxItems": 16,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^#[0-9a-fA-F]{6}$"
+                              }
                             }
                           },
                           "required": [
@@ -246,12 +394,29 @@
                           "description": "Image URL or /public path; omit to render a neutral placeholder",
                           "type": "string"
                         },
+                        "kind": {
+                          "description": "video: src is a video file (autoplays muted, loops)",
+                          "type": "string",
+                          "enum": [
+                            "image",
+                            "video"
+                          ]
+                        },
                         "alt": {
                           "type": "string"
                         },
                         "aspect": {
                           "description": "CSS aspect ratio, e.g. '16/9'",
                           "type": "string"
+                        },
+                        "tones": {
+                          "description": "Placeholder colours (row-major grid, 4 per row) so an empty slot has the tone of the source's media",
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
                         }
                       },
                       "required": [
@@ -356,12 +521,29 @@
                                 "description": "Image URL or /public path; omit to render a neutral placeholder",
                                 "type": "string"
                               },
+                              "kind": {
+                                "description": "video: src is a video file (autoplays muted, loops)",
+                                "type": "string",
+                                "enum": [
+                                  "image",
+                                  "video"
+                                ]
+                              },
                               "alt": {
                                 "type": "string"
                               },
                               "aspect": {
                                 "description": "CSS aspect ratio, e.g. '16/9'",
                                 "type": "string"
+                              },
+                              "tones": {
+                                "description": "Placeholder colours (row-major grid, 4 per row) so an empty slot has the tone of the source's media",
+                                "maxItems": 16,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
                               }
                             },
                             "required": [
@@ -456,6 +638,10 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "group": {
+                            "description": "Starts a new titled list (content_list with several lists)",
+                            "type": "string"
                           }
                         },
                         "additionalProperties": false
@@ -509,8 +695,126 @@
                     },
                     "legal": {
                       "type": "string"
+                    },
+                    "code": {
+                      "description": "A code sample card (developer pages); renders where media would",
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "tabs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "background": {
+                      "description": "Full-bleed media behind the whole section (photo or video hero); text sits on top",
+                      "type": "object",
+                      "properties": {
+                        "src": {
+                          "description": "Image URL or /public path; omit to render a neutral placeholder",
+                          "type": "string"
+                        },
+                        "kind": {
+                          "description": "video: src is a video file (autoplays muted, loops)",
+                          "type": "string",
+                          "enum": [
+                            "image",
+                            "video"
+                          ]
+                        },
+                        "alt": {
+                          "type": "string"
+                        },
+                        "aspect": {
+                          "description": "CSS aspect ratio, e.g. '16/9'",
+                          "type": "string"
+                        },
+                        "tones": {
+                          "description": "Placeholder colours (row-major grid, 4 per row) so an empty slot has the tone of the source's media",
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "alt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
+                  "additionalProperties": false
+                },
+                "motion": {
+                  "type": "object",
+                  "properties": {
+                    "entrance": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "fade",
+                        "fade_up",
+                        "fade_down",
+                        "fade_left",
+                        "fade_right",
+                        "scale",
+                        "blur"
+                      ],
+                      "description": "How the section's children appear when scrolled into view (or on load for the first screen)"
+                    },
+                    "duration_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3000
+                    },
+                    "stagger_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000,
+                      "description": "Delay between repeated children"
+                    },
+                    "hover": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "lift",
+                        "scale",
+                        "glow"
+                      ],
+                      "description": "Hover effect on cards and buttons inside the section"
+                    },
+                    "loop": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "float",
+                        "pulse",
+                        "marquee"
+                      ],
+                      "description": "Continuous motion on the section's media / logo row"
+                    }
+                  },
+                  "required": [
+                    "entrance",
+                    "duration_ms",
+                    "stagger_ms",
+                    "hover",
+                    "loop"
+                  ],
                   "additionalProperties": false
                 },
                 "source": {

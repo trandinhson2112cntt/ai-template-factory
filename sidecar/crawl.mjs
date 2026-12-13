@@ -4,6 +4,7 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { extractLayoutInPage } from "./layout.mjs";
 import { captureHeroFrames, collectKeyframesAndLibraries, detectReveals, sampleHovers, scrollAndSample, snapshotBeforeScroll } from "./motion.mjs";
 
 const VIEWPORT = { width: 1440, height: 900 };
@@ -38,6 +39,8 @@ export async function crawl(url, outDir, opts = {}) {
     await page.waitForTimeout(500);
 
     const extracted = await page.evaluate(extractInPage, { maxH: MAX_PAGE_HEIGHT });
+    // Layout facts (geometry and style only, no text or image URLs) for fidelity.
+    const layout = await page.evaluate(extractLayoutInPage, { maxH: MAX_PAGE_HEIGHT }).catch((e) => ({ error: String(e) }));
     const height = Math.min(extracted.pageHeight, MAX_PAGE_HEIGHT);
 
     const screenshotPath = path.join(outDir, "screenshot.png");
@@ -58,6 +61,7 @@ export async function crawl(url, outDir, opts = {}) {
     await fs.writeFile(path.join(outDir, "page.html"), html);
     await fs.writeFile(path.join(outDir, "styles.json"), JSON.stringify(extracted.nodes));
     await fs.writeFile(path.join(outDir, "sections.json"), JSON.stringify(extracted.sections, null, 2));
+    await fs.writeFile(path.join(outDir, "layout.json"), JSON.stringify(layout));
     const meta = {
       url,
       finalUrl: page.url(),
@@ -167,6 +171,7 @@ function extractInPage({ maxH }) {
         className: (typeof el.className === "string" ? el.className : "").split(/\s+/).slice(0, 4).join(" ") || null,
         x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height),
         heading: heading ? heading.textContent.trim().slice(0, 120) : null,
+        bg: getComputedStyle(el).backgroundColor,
       };
     })
     .filter((s) => s.y < maxH);
@@ -195,4 +200,27 @@ function extractInPage({ maxH }) {
     cssVariables: Object.fromEntries(Object.entries(cssVariables).slice(0, 300)),
     fontFaces: [...new Set(fontFaces)],
   };
+}
+
+/** Full-page screenshot of a generated site at the crawl viewport, for the similarity score.
+ *  Reduced motion so reveal-on-scroll content is visible, and a scroll pass for lazy content. */
+export async function shoot(url, outPath, opts = {}) {
+  const browser = await chromium.launch({ headless: true, ...launchOptions() });
+  try {
+    const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(url, { waitUntil: "load", timeout: 90000 });
+    await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+    await page.evaluate(async (maxH) => {
+      for (let y = 0; y < Math.min(document.body.scrollHeight, maxH); y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+      window.scrollTo(0, 0);
+    }, MAX_PAGE_HEIGHT);
+    await page.evaluate(() => document.fonts?.ready).catch(() => {});
+    await page.waitForTimeout(opts.settleMs ?? 400);
+    const height = Math.min(await page.evaluate(() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)), MAX_PAGE_HEIGHT);
+    await page.screenshot({ path: outPath, fullPage: true, clip: { x: 0, y: 0, width: VIEWPORT.width, height }, animations: "disabled" });
+    return { path: outPath, height };
+  } finally {
+    await browser.close();
+  }
 }

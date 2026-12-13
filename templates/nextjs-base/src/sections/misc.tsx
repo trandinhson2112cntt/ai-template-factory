@@ -1,5 +1,5 @@
-import { Check } from "lucide-react";
-import { Actions, Body, FieldInput, FieldsForm, Icon, LinkButton, MediaBox, SectionHeading, SectionShell, gridCols } from "@/components/blocks";
+import { ArrowUpRight, Check } from "lucide-react";
+import { Actions, Body, CodeCard, FieldInput, FieldsForm, Icon, LinkButton, MediaBox, SectionHeading, titleProps, SectionShell, gridCols } from "@/components/blocks";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,14 +36,14 @@ export function Stats({ section }: SectionProps) {
       {split ? (
         <div className="grid w-full items-center gap-[var(--section-gap)] text-left md:grid-cols-2">
           <div className="flex flex-col gap-3">
-            <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
+            <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} />
             <Body text={c.body} />
           </div>
           {counters}
         </div>
       ) : (
         <>
-          <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={section.layout.alignment === "center" ? "center" : "start"} />
+          <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={section.layout.alignment === "center" ? "center" : "start"} />
           {counters}
           <Actions actions={c.actions} />
         </>
@@ -56,7 +56,7 @@ export function Pricing({ section }: SectionProps) {
   const c = section.content;
   return (
     <SectionShell section={section}>
-      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align="center" />
+      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align="center" />
       <div className={cn(gridCols(section.layout.columns, 4), "w-full items-stretch gap-[var(--section-gap)] text-left")}>
         {(c.items ?? []).map((it, i) => (
           <Card key={i} className={cn(it.highlighted && "border-2 border-primary shadow-2")}>
@@ -91,7 +91,7 @@ export function Faq({ section }: SectionProps) {
   const split = section.layout.alignment === "split" || section.layout.columns.wide > 1;
   return (
     <SectionShell section={section} innerClassName={split ? "lg:grid lg:grid-cols-[1fr_2fr] lg:items-start" : undefined}>
-      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={!split && section.layout.alignment === "center" ? "center" : "start"} className="text-left" />
+      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={!split && section.layout.alignment === "center" ? "center" : "start"} className="text-left" />
       <Accordion className="w-full max-w-3xl text-left">
         {(c.items ?? []).map((it, i) => (
           <AccordionItem key={i} title={it.title} name={section.id}>{it.description}</AccordionItem>
@@ -107,7 +107,7 @@ export function CallToAction({ section }: SectionProps) {
   return (
     <SectionShell section={section}>
       <div className={cn("flex w-full flex-col gap-6", center ? "items-center text-center" : "text-left md:flex-row md:items-center md:justify-between")}>
-        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={center ? "center" : "start"} />
+        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={center ? "center" : "start"} />
         <Actions actions={c.actions} className={center ? "justify-center" : undefined} />
       </div>
       {c.media && <MediaBox media={c.media} />}
@@ -121,7 +121,7 @@ export function Newsletter({ section }: SectionProps) {
   const submit = c.actions?.[0];
   return (
     <SectionShell section={section}>
-      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={section.layout.alignment === "center" ? "center" : "start"} />
+      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={section.layout.alignment === "center" ? "center" : "start"} />
       <form className="flex w-full max-w-md flex-col gap-3 sm:flex-row" action={submit?.href ?? "#"}>
         <FieldInput field={email} className="h-11" />
         <Button type="submit" size="lg">{submit?.label ?? "Subscribe"}</Button>
@@ -138,7 +138,7 @@ export function FormSection({ section }: SectionProps) {
   return (
     <SectionShell section={section} innerClassName={split ? "md:grid md:grid-cols-2 md:items-start" : "max-w-2xl"}>
       <div className="flex flex-col gap-4 text-left">
-        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
+        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} />
         <Body text={c.body} className="text-muted-foreground" />
         {(c.items ?? []).map((it, i) => (
           <p key={i} className="flex items-center gap-3 type-body"><Icon name={it.icon ?? "circle"} className="size-5 text-primary" />{it.title ?? it.value}</p>
@@ -151,15 +151,35 @@ export function FormSection({ section }: SectionProps) {
 
 export function RichContent({ section }: SectionProps) {
   const c = section.content;
-  const split = !!c.media && section.layout.alignment === "split";
+  const split = (!!c.media || !!c.code) && section.layout.alignment === "split";
+  const m = section.layout.measured;
+  const media = c.media ? <MediaBox media={c.media} /> : c.code ? <CodeCard code={c.code} /> : null;
   return (
     <SectionShell section={section} innerClassName={split ? "md:grid md:grid-cols-2 md:items-center" : undefined}>
+      {m?.media_first && media}
       <article className="flex flex-col gap-5 text-left">
-        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} />
+        <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} titleSize={m?.title_size} titleWeight={m?.title_weight} titleWidth={m?.title_width} />
         <Body text={c.body} />
         <Actions actions={c.actions} size="md" />
       </article>
-      {c.media && <MediaBox media={c.media} />}
+      {!m?.media_first && media}
+    </SectionShell>
+  );
+}
+
+/** One-line bar (announcement / notice above the navigation): short text and a small pill link. */
+export function Banner({ section }: SectionProps) {
+  const c = section.content;
+  const text = [c.title, c.subtitle].filter(Boolean).join(" ");
+  return (
+    <SectionShell section={section} padding="var(--space-2)" className="flex flex-col justify-center" innerClassName="max-w-none flex-row flex-wrap items-center justify-center gap-5 text-center">
+      {text && <p className="type-body font-medium">{text}</p>}
+      {(c.actions?.length ? c.actions : c.links ?? []).slice(0, 1).map((a, i) => (
+        <a key={i} href={a.href} className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-background py-2 pl-4 pr-2 type-small font-semibold text-foreground">
+          {a.label}
+          <span className="flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground"><ArrowUpRight className="size-3.5" aria-hidden /></span>
+        </a>
+      ))}
     </SectionShell>
   );
 }
@@ -169,7 +189,7 @@ export function Generic({ section }: SectionProps) {
   const c = section.content;
   return (
     <SectionShell section={section}>
-      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={section.layout.alignment === "center" ? "center" : "start"} />
+      <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={section.layout.alignment === "center" ? "center" : "start"} />
       <Body text={c.body} />
       {c.media && <MediaBox media={c.media} />}
       {!!c.items?.length && (

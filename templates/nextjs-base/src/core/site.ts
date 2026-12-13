@@ -16,8 +16,11 @@ export const Link = z.object({
 
 export const Media = z.object({
   src: z.string().optional().describe("Image URL or /public path; omit to render a neutral placeholder"),
+  kind: z.enum(["image", "video"]).optional().describe("video: src is a video file (autoplays muted, loops)"),
   alt: z.string(),
   aspect: z.string().optional().describe("CSS aspect ratio, e.g. '16/9'"),
+  tones: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).max(16).optional()
+    .describe("Placeholder colours (row-major grid, 4 per row) so an empty slot has the tone of the source's media"),
 });
 
 export const Field = z.object({
@@ -47,6 +50,7 @@ export const Item = z.object({
   cta: Link.optional(),
   highlighted: z.boolean().optional(),
   links: z.array(Link).optional().describe("Footer link groups, nav dropdowns"),
+  group: z.string().optional().describe("Starts a new titled list (content_list with several lists)"),
 });
 
 export const SectionContent = z.object({
@@ -61,6 +65,12 @@ export const SectionContent = z.object({
   items: z.array(Item).optional(),
   fields: z.array(Field).optional(),
   legal: z.string().optional(),
+  code: z.object({
+    text: z.string(),
+    language: z.string().optional(),
+    tabs: z.array(z.string()).optional(),
+  }).optional().describe("A code sample card (developer pages); renders where media would"),
+  background: Media.optional().describe("Full-bleed media behind the whole section (photo or video hero); text sits on top"),
 });
 
 export const Layout = z.object({
@@ -75,6 +85,33 @@ export const Layout = z.object({
   }),
   padding_y: z.string().describe("Space token, e.g. 'space.6'"),
   gap: z.string().describe("Space token, e.g. 'space.4'"),
+  /** Measured on the source at 1440 px (layout facts). Optional: hand-made sites leave it out. */
+  measured: z.object({
+    height: z.number().int().min(0).optional().describe("Section height at wide size, px"),
+    background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Background colour when no token matches"),
+    text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Main text colour when no token matches"),
+    title_size: z.number().min(8).max(240).optional().describe("Largest heading size at wide size, px"),
+    title_weight: z.number().int().min(100).max(1000).optional(),
+    content_width: z.number().int().min(0).optional().describe("Width of the content block at wide size, px"),
+    panel: z.object({
+      background: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      radius: z.number().min(0),
+      width: z.number().int().min(0),
+      text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    }).optional().describe("The section's content sits in a coloured card of this width"),
+    lists: z.number().int().min(1).max(12).optional().describe("content_list: number of list cards (rows are dealt into them)"),
+    overlay: z.boolean().optional().describe("Header drawn over the next section's photo/video (transparent, absolute at wide size)"),
+    fixed: z.boolean().optional().describe("Bar-like section: exact height at wide size, content centred"),
+    item_background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Background of repeated items (cards)"),
+    pad_top: z.number().int().min(0).optional().describe("Space from the section top to its first element, px"),
+    pad_bottom: z.number().int().min(0).optional().describe("Space from its last element to the section bottom, px"),
+    gap_after: z.number().int().min(0).optional().describe("Empty space below the section before the next one, px"),
+    title_width: z.number().int().min(0).optional().describe("Width of the main heading's box at wide size, px (sets its line breaks)"),
+    item_height: z.number().int().min(0).optional().describe("Typical height of one repeated item (card) at wide size, px"),
+    title_top: z.number().int().min(0).optional().describe("Distance from the section top to the main heading at wide size, px"),
+    media_first: z.boolean().optional().describe("Media sits before (left of) the text at wide size"),
+    no_brand: z.boolean().optional().describe("Footer: the source has no brand/logo column"),
+  }).optional(),
 });
 
 /** Motion for a section. Platform-neutral: web renders it with CSS, mobile with Reanimated/Animated. */

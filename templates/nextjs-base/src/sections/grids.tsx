@@ -1,16 +1,16 @@
 // Repeating-item sections. Each reads content.items and lays them out with the
 // IR's per-size-class columns (compact / regular / wide).
 import { Quote, Star } from "lucide-react";
-import { Actions, Icon, ItemLink, LinkButton, MediaBox, SectionHeading, SectionShell, gridCols } from "@/components/blocks";
+import { Actions, Icon, ItemLink, LinkButton, MediaBox, SectionHeading, titleProps, SectionShell, gridCols } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Section } from "@/core/site";
+import type { Item, Section } from "@/core/site";
 import { cn } from "@/lib/utils";
 import type { SectionProps } from "./types";
 
 function Header({ section }: { section: Section }) {
   const c = section.content;
-  return <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={section.layout.alignment === "center" ? "center" : "start"} />;
+  return <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} {...titleProps(section)} align={section.layout.alignment === "center" ? "center" : "start"} />;
 }
 
 function Grid({ section, className, children, cap }: { section: Section; className?: string; children: React.ReactNode; cap?: number }) {
@@ -126,16 +126,27 @@ export function ContentList({ section }: SectionProps) {
   const cols = section.layout.columns;
   const multi = Math.max(cols.compact, cols.regular, cols.wide) > 1;
   // With several columns, deal rows into one card per column (like a dashboard of lists).
-  const groups = multi ? Math.max(1, cols.wide) : 1;
-  const perGroup = Math.ceil(items.length / groups);
+  // Titled lists (item.group starts one) or rows dealt evenly into one card per column.
+  const titled = items.some((it) => it.group);
+  let chunks: Item[][];
+  if (titled) {
+    chunks = [];
+    for (const it of items) (it.group || !chunks.length ? chunks.push([it]) : chunks[chunks.length - 1].push(it));
+  } else {
+    const groups = section.layout.measured?.lists ?? (multi ? Math.max(1, cols.wide) : 1);
+    const perGroup = Math.ceil(items.length / groups);
+    chunks = Array.from({ length: groups }, (_, g) => items.slice(g * perGroup, (g + 1) * perGroup));
+  }
   return (
     <SectionShell section={section}>
       <Header section={section} />
       <Grid section={section}>
-        {Array.from({ length: groups }, (_, g) => (
-          <Card key={g} className="gap-0 p-0">
+        {chunks.map((rows, g) => (
+          <div key={g} className="flex flex-col gap-3">
+          {rows[0]?.group && <h3 className="type-h4">{rows[0].group}</h3>}
+          <Card className="gap-0 p-0">
             <ul className="divide-y divide-border">
-              {items.slice(g * perGroup, (g + 1) * perGroup).map((it, i) => (
+              {rows.map((it, i) => (
                 <li key={i} className="flex items-start justify-between gap-4 px-5 py-4">
                   <div className="flex min-w-0 flex-col gap-1">
                     {it.eyebrow && <span className="type-caption text-muted-foreground">{it.eyebrow}</span>}
@@ -147,6 +158,7 @@ export function ContentList({ section }: SectionProps) {
               ))}
             </ul>
           </Card>
+          </div>
         ))}
       </Grid>
       <Actions actions={section.content.actions} size="md" />

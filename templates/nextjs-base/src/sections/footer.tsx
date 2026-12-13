@@ -1,4 +1,4 @@
-import { Actions, Icon, SectionShell, gridCols } from "@/components/blocks";
+import { Actions, Icon, SectionShell, gridCols, hasIcon } from "@/components/blocks";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { SectionProps } from "./types";
@@ -7,14 +7,15 @@ import { Brand } from "./navigation";
 export default function Footer({ section, site }: SectionProps) {
   const c = section.content;
   const groups = c.items ?? [];
+  const brand = !(section.layout.measured?.no_brand && groups.length);
   return (
     <SectionShell section={section} as="footer" innerClassName="items-stretch text-left">
-      <div className={cn("grid w-full gap-[var(--section-gap)]", groups.length ? "lg:grid-cols-[1fr_3fr]" : "")}>
-        <div className="flex flex-col gap-3">
+      <div className={cn("grid w-full gap-[var(--section-gap)]", groups.length && brand ? "lg:grid-cols-[1fr_3fr]" : "")}>
+        {brand && <div className="flex flex-col gap-3">
           <Brand section={section} site={site} />
           {c.subtitle && <p className="max-w-xs type-small text-muted-foreground">{c.subtitle}</p>}
           <Actions actions={c.actions} size="sm" />
-        </div>
+        </div>}
         {!!groups.length && (
           <div className={cn(gridCols({ ...section.layout.columns, compact: Math.max(2, section.layout.columns.compact) }), "gap-[var(--section-gap)]")}>
             {groups.map((g, i) => (
@@ -38,7 +39,13 @@ export default function Footer({ section, site }: SectionProps) {
             <div className="flex gap-4">
               {(c.links ?? []).map((l, i) => (
                 <a key={i} href={l.href} aria-label={l.label} className="type-small text-muted-foreground hover:text-current">
-                  {l.icon ? <Icon name={l.icon} className="size-5" /> : l.label}
+                  {hasIcon(l.icon) ? (
+                    <Icon name={l.icon} className="size-5" />
+                  ) : l.icon ? (
+                    <span className="flex size-8 items-center justify-center rounded-full border border-current/40 type-caption uppercase">{l.label.slice(0, 1)}</span>
+                  ) : (
+                    l.label
+                  )}
                 </a>
               ))}
             </div>

@@ -75,7 +75,7 @@ npm run spec:test
 npm run sidecar:test   # LLM provider layer, against fake claude / cursor-agent CLIs
 ```
 
-Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_LLM_PROVIDER` (overrides the saved choice), `STUDIO_CLAUDE_BIN` / `STUDIO_CURSOR_BIN` (CLI paths if not auto-found), `STUDIO_CLAUDE_CODE_MODEL`, `STUDIO_CURSOR_MODEL`, `STUDIO_CURSOR_ARGS` (extra flags for `cursor-agent`), `STUDIO_DATA_DIR`, `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
+Env: `CHROME_PATH` (Chrome binary if not auto-found), `STUDIO_MODEL` (default `claude-opus-5-5`), `STUDIO_LLM_PROVIDER` (overrides the saved choice), `STUDIO_CLAUDE_BIN` / `STUDIO_CURSOR_BIN` (CLI paths if not auto-found), `STUDIO_CLAUDE_CODE_MODEL`, `STUDIO_CURSOR_MODEL`, `STUDIO_CURSOR_ARGS` (extra flags for `cursor-agent`), `STUDIO_DATA_DIR`, `STUDIO_PREVIEW_PORT` (CLI preview port, default 4377), `STUDIO_SIDECAR_DIR`, `STUDIO_NODE`.
 
 Outputs per URL in `runs/<slug>/`: `screenshot.png`, `page.html`, `styles.json`, `sections.json`, `sections/*.jpg`, `payload.json` (what goes to Claude), `analysis.json` (UI IR).
 
@@ -154,6 +154,32 @@ cargo run -p studio-core --bin studio -- project copy <id> --brief "quán cà ph
 
 UI IR 0.3 adds `design_tokens.motion` (fast/normal/slow ms, easing, intensity) and `section.animations[]` (trigger load / scroll_into_view / scroll_progress / hover / click / loop, effect, duration, stagger, easing). The template maps them to `data-motion-*` attributes and pure CSS (an IntersectionObserver adds `is-inview`); everything is off under `prefers-reduced-motion`. Claude is told to map only observed motion, never invent it. Canvas/WebGL and scroll-jacking effects are not reproduced, only noted.
 
+## Layout fidelity and similarity score
+
+The generated page keeps the source **layout** with **new content**: no text, logos or images are copied from the source. To make it still look like the source, the crawler measures layout facts and the template follows them.
+
+| Step | What it does |
+|---|---|
+| `sidecar/layout.mjs` (crawl) | `layout.json`: boxes of text blocks (size, weight, colour, character count, never the text), buttons (filled / outline / text, menu or not), media boxes (kind, never the URL), inputs, repeated card groups |
+| `core/src/layout.rs` (prepare) | buckets the facts into the screenshot sections: height, space to the next section, background colour, full-bleed photo/video behind the content (with a 4x3 grid of average colours for a placeholder of the same tone), card count and size, counts of links / buttons / inputs. A one-line summary per section goes to the AI. |
+| `sidecar/analyze.mjs` (AI) | writes realistic NEW copy about as long as the source's, with one slot per nav link, button and card (`nav_link_1`, `item_2_title`...), and an announcement bar as its own section |
+| `pipeline::attach_layout` | stores the facts in the IR as `source.layout` |
+| `src/core/fidelity.ts` (template) | applies them: section height and padding, gap to the next section, background band colour (nearest design token, else the measured colour), cover hero with title position / size / line width, cards per row and height, button styles, menu chevrons, search field, banner variant for a thin top bar, photo side in two-column sections |
+
+**Similarity score** (`core/src/similarity.rs`): both pages are screenshotted at 1440 px (the generated one with reduced motion) and compared at 1/4 scale over the source's height (a shorter or longer page loses points).
+
+- `layout`: SSIM of both pages blurred to ~12 px detail: where the dark/light masses, bands, headings, cards and media sit. Different words in the same place still match; a missing hero or a band in the wrong place does not.
+- `color`: colour agreement over 96 x 96 px blocks.
+- Empty space counts little: areas that are flat and equal in both pages get a low weight, so a mostly white page cannot score high just because the source is mostly white too.
+- `score = (layout + color) / 2`, in percent; `above_fold` is the same on the first 900 px; `detail` is plain SSIM at 4 px, for reference (it stays lower by design because the words and photos differ).
+
+```bash
+studio project score <id>                    # preview + screenshot + score; writes projects/<id>/fidelity/{output,diff}.png, score.json
+studio similarity source.png generated.png --diff diff.png
+```
+
+`diff.png` is source | generated | difference heat map (red = different).
+
 ## Plugins: Cart + Admin
 
 Business features are ready-made plugins; the AI only restyles them. Step 5 ships two that share one backend:
@@ -181,7 +207,7 @@ backends/keystone-commerce/                  Keystone 8 + Postgres + Stripe test
 5. **Anti-bot / cookie banners / lazy content.** Local crawl helps, but banners still cover the hero; need a "dismiss overlays" step and record mode.
 6. **Very long pages** are capped at 16,000 px.
 7. **Keychain on Linux** needs a Secret Service (GNOME Keyring/KWallet); falls back to `ANTHROPIC_API_KEY`.
-8. **Copyright:** the IR stores structure and paraphrased placeholders only; screenshots stay local.
+8. **Copyright:** the IR stores structure, measured layout facts (geometry, counts, average colours) and new copy only; no source text, logos or image URLs. Screenshots stay local.
 9. **Claude Code / Cursor Agent providers tested against fake CLIs only** (same protocol, see `sidecar/test/fixtures`); flags were checked against the real `claude` 2.1.346, which accepts them. Cursor's CLI flags (`-p --output-format json`) are from its docs, not a live run.
 10. **MVP not yet tested with a real API key.** Crawl, motion capture, preview, editor and both exports were tested locally; the Claude calls (analysis and copy rewrite) were tested against a mock of the Messages API only.
 11. **First-run install** of the runtime needs network and ~615 MB; to ship, pre-build `node_modules` into the installer or use a smaller runtime.

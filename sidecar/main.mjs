@@ -2,11 +2,12 @@
 // Sidecar entry point.
 //   node main.mjs serve                       JSON-lines RPC on stdin/stdout (used by Rust/Tauri)
 //   node main.mjs crawl <url> <outDir>        one-shot crawl
+//   node main.mjs shoot <url> <out.png>      full-page screenshot (similarity score)
 //   node main.mjs analyze <payload.json>      one-shot analysis (key from ANTHROPIC_API_KEY)
 //   node main.mjs schema                      print the JSON Schema sent to Claude
 //   node main.mjs llm                         which LLM providers (Claude Code, Cursor Agent, API key) are usable
 import readline from "node:readline";
-import { crawl } from "./crawl.mjs";
+import { crawl, shoot } from "./crawl.mjs";
 import { analyze } from "./analyze.mjs";
 import * as studio from "./studio.mjs";
 import { rewriteCopy } from "./copywrite.mjs";
@@ -18,6 +19,7 @@ async function handle(req) {
   switch (req.cmd) {
     case "ping": return { pong: true };
     case "crawl": return crawl(req.url, req.outDir, { headless: req.headless });
+    case "shoot": return shoot(req.url, req.outPath);
     case "analyze": return analyze({ apiKey: req.apiKey, provider: req.provider, payloadPath: req.payloadPath, effort: req.effort });
     case "llm.detect": return llm.detect({ apiKey: req.apiKey, provider: req.provider, refresh: req.refresh });
     // MVP project runtime (see studio.mjs)
@@ -50,6 +52,8 @@ if (cmd === "serve") {
   });
 } else if (cmd === "crawl") {
   console.log(JSON.stringify(await handle({ cmd, url: args[0], outDir: args[1] }), null, 2));
+} else if (cmd === "shoot") {
+  console.log(JSON.stringify(await handle({ cmd, url: args[0], outPath: args[1] }), null, 2));
 } else if (cmd === "analyze") {
   console.log(JSON.stringify(await handle({ cmd, payloadPath: args[0], provider: process.env.STUDIO_LLM_PROVIDER }), null, 2));
 } else if (cmd === "llm") {
